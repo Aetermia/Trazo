@@ -35,7 +35,7 @@ export async function listStops(supabase: SupabaseClient, routeId: string) {
   const { data, error } = await supabase
     .from("route_stops")
     .select(`
-      id, position, stay_minutes, note,
+      id, position, stay_minutes, note, place_id,
       places!inner(name, lat, lng, osm_category, category_group, address, opening_hours)
     `)
     .eq("route_id", routeId)
@@ -48,6 +48,7 @@ export async function listStops(supabase: SupabaseClient, routeId: string) {
 export function toStopDetail(stop: StopRow): RouteStopDetail {
   return {
     stopId: stop.id,
+    placeId: stop.place_id,
     position: stop.position,
     stayMinutes: stop.stay_minutes,
     note: stop.note,

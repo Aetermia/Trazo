@@ -9,11 +9,13 @@ export function PlaceSearch({ onPick }: { onPick: (place: PlaceOption) => void }
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PlaceOption[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searched, setSearched] = useState(false);
 
   async function run() {
     setSearching(true);
     setResults(await searchPlaces(query));
     setSearching(false);
+    setSearched(true);
   }
 
   return (
@@ -26,8 +28,29 @@ export function PlaceSearch({ onPick }: { onPick: (place: PlaceOption) => void }
           </div>
         )}
       </Field>
-      <SearchResults results={results} onPick={onPick} onClear={() => setResults([])} />
+      <SearchOutcome searched={searched} searching={searching} results={results} onPick={onPick} onClear={() => setResults([])} />
     </section>
+  );
+}
+
+interface SearchOutcomeProps {
+  searched: boolean;
+  searching: boolean;
+  results: PlaceOption[];
+  onPick: (place: PlaceOption) => void;
+  onClear: () => void;
+}
+
+function SearchOutcome({ searched, searching, results, onPick, onClear }: SearchOutcomeProps) {
+  if (results.length === 0 && searched && !searching) return <NoResults />;
+  return <SearchResults results={results} onPick={onPick} onClear={onClear} />;
+}
+
+function NoResults() {
+  return (
+    <p role="status" className="mt-2 rounded-sm border border-line bg-paper-raised p-3 text-sm text-ink-soft">
+      No encontramos lugares con ese nombre. Probá otra palabra.
+    </p>
   );
 }
 

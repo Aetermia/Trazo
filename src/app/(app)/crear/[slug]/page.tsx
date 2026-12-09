@@ -38,6 +38,7 @@ function toEditorState(draft: NonNullable<Awaited<ReturnType<typeof loadOwnDraft
       placeName: stop.placeName,
       stayMinutes: stop.stayMinutes,
       note: stop.note ?? "",
+      reportsCount: stop.reportsCount,
     })),
   };
 }

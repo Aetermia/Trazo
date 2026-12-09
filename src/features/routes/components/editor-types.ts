@@ -10,6 +10,7 @@ export interface EditorStop {
   placeName: string;
   stayMinutes: number;
   note: string;
+  reportsCount?: number;
 }
 
 export function slugify(text: string): string {

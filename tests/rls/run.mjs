@@ -133,7 +133,9 @@ async function main() {
       .insert({ place_id: placeId, user_id: USER_B, reason: "closed" });
     check("B can insert own place report", !error, error?.message ?? "");
     const { data } = await userA.from("place_reports").select("user_id");
-    check("A cannot read reports of B", (data ?? []).length === 0, `got ${data?.length ?? 0}`);
+    // runner is not the only writer: count only B's reports, not A's own
+    const foreign = (data ?? []).filter((row) => row.user_id === USER_B);
+    check("A cannot read reports of B", foreign.length === 0, `got ${foreign.length}`);
   }
 
   // 12. route_stats honors RLS: anon sees only published

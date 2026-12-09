@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { completeStop } from "@/features/ratings";
 import { idb } from "@/features/offline";
+import { ReportPlaceForm } from "./report-place-form";
 import { Button, Tag } from "@/shared/ui";
 import { LoginHint } from "./login-hint";
 import { StopNav } from "./stop-nav";
@@ -28,6 +29,7 @@ export function StopPanel({ route, walk, distanceMeters, geoError }: StopPanelPr
     <div>
       <StopHeading stop={stop} distanceMeters={distanceMeters} geoError={geoError} />
       {stop.note ? <p className="mt-2 text-sm text-ink-soft">{stop.note}</p> : null}
+      <ReportPlaceForm placeId={stop.placeId} placeName={stop.placeName} />
       <StopActions stopId={stop.stopId} marked={walk.marked.has(stop.stopId)} walk={walk} routeSlug={route.slug} />
       <StopNav route={route} walk={walk} />
     </div>

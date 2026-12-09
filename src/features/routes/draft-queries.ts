@@ -7,6 +7,7 @@ export interface DraftStop {
   stayMinutes: number;
   note: string | null;
   placeName: string;
+  reportsCount: number;
 }
 
 export interface DraftRoute {
@@ -36,17 +37,48 @@ export async function loadOwnDraft(slug: string): Promise<DraftRoute | null> {
     .eq("route_id", route.id)
     .order("position", { ascending: true });
 
-  return {
-    slug: route.slug,
-    title: route.title,
-    description: route.description,
-    stops: (stops ?? []).map((stop) => ({
-      stopId: stop.id,
-      placeId: stop.place_id,
-      position: stop.position,
-      stayMinutes: stop.stay_minutes,
-      note: stop.note,
-      placeName: (stop.places as { name: string }).name,
-    })),
-  };
+  const prepared = toDraftStops(stops ?? []);
+  await attachReportCounts(supabase, prepared);
+
+  return { slug: route.slug, title: route.title, description: route.description, stops: prepared };
+}
+
+function toDraftStops(stops: DraftStopRow[]): DraftStop[] {
+  return stops.map((stop) => ({
+    stopId: stop.id,
+    placeId: stop.place_id,
+    position: stop.position,
+    stayMinutes: stop.stay_minutes,
+    note: stop.note,
+    placeName: (stop.places as { name: string }).name,
+    reportsCount: 0,
+  }));
+}
+
+interface DraftStopRow {
+  id: string;
+  place_id: string;
+  position: number;
+  stay_minutes: number;
+  note: string | null;
+  places: { name: string };
+}
+
+/** Author-visible report counter per stop place (SPEC phase 8). */
+async function attachReportCounts(
+  supabase: Awaited<ReturnType<typeof createSsrClient>>,
+  stops: DraftStop[],
+): Promise<void> {
+  if (stops.length === 0) return;
+  const { data } = await supabase
+    .from("place_report_counts")
+    .select("place_id, reports_count")
+    .in(
+      "place_id",
+      stops.map((stop) => stop.placeId),
+    );
+  const counts = new Map((data ?? []).map((row) => [row.place_id, row.reports_count]));
+  for (const stop of stops) {
+    stop.reportsCount = counts.get(stop.placeId) ?? 0;
+  }
 }

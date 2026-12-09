@@ -25,6 +25,7 @@ export type RouteDetail = Omit<RouteCardData, "stops"> & {
 
 export interface RouteStopDetail {
   stopId: string;
+  placeId: string;
   position: number;
   stayMinutes: number;
   note: string | null;
@@ -55,6 +56,7 @@ export interface RouteStatsRow {
 
 export interface StopRow {
   id: string;
+  place_id: string;
   position: number;
   stay_minutes: number;
   note: string | null;

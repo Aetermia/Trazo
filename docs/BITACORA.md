@@ -250,6 +250,30 @@ request). Regla operativa: usar SIEMPRE `http://127.0.0.1:3000` en local.
 Cualquier mail de prueba genera un usuario nuevo automáticamente por el
 trigger de la fase 1: no hay registro manual.
 
+### Fase 8: calidad del contenido
+
+- **Reportes de lugares** (SPEC 2.10): formulario en el panel de la parada del
+  modo recorrer — motivo (como opciones seleccionables), detalle opcional,
+  envío con aviso de login si no hay sesión. `reportPlace` (creado en fase 5)
+  ahora tiene superficie.
+- **Contador para el autor**: la vista de edición muestra "N reporte(s)" por
+  parada cuyo lugar acumula reportes. Como RLS de `place_reports` solo deja
+  leer los propios, el contador sale de la vista definer
+  `place_report_counts` (migración 0005), que expone SOLO agregados.
+- **Estados con diseño**: `loading.tsx` para `/[ciudad]` (cards esqueléticas
+  con la forma real) y la ficha (header, mapa, lista de paradas);
+  `Skeleton` genérico en `shared/ui`; "sin resultados" en la búsqueda de
+  lugares del editor; vacíos de cuenta y editor ya existentes en fases 5-6.
+
+**Verificado en vivo**: reporte enviado desde recorrer con motivo + detalle
+(persistido en DB), contador del autor refleja "1 reporte" en el editor.
+
+Trompi del día: el check 11 del runner de RLS daba falso negativo porque el
+runner no es el único escritor (mi prueba en vivo había dejado un reporte del
+usuario A). Corregido el check para mirar los reportes de B en particular.
+Lección: al probar RLS con datos vivos, filtrá por el usuario bajo exacto, no
+por "la tabla está vacía" — y documentá que el runner no es idempotente.
+
 ### Fase 7: PWA y offline
 
 - **Manifest** (`app/manifest.ts`): standalone, colores de los tokens, íconos

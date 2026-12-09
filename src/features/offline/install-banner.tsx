@@ -48,7 +48,7 @@ type BannerState = "unknown" | "hidden" | "ios" | "native";
 function useInstallDetection(state: BannerState, setState: (next: BannerState) => void) {
   useEffect(() => {
     setState(readInitialState());
-  }, []);
+  }, [setState]);
 
   useEffect(() => {
     if (state !== "unknown") return;

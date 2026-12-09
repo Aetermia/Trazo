@@ -53,7 +53,7 @@ function EditorStopCard({
   return (
     <li className="flex flex-col gap-2 rounded-sm border border-line bg-paper-raised p-3">
       <div className="flex items-center justify-between gap-2">
-        <StopBadge index={index} name={stop.placeName} />
+        <StopBadge index={index} name={stop.placeName} reports={stop.reportsCount ?? 0} />
         <div className="flex gap-1">
           <ReorderButton label="Subir" disabled={index === 0} onClick={() => onMove(index, -1)} />
           <ReorderButton label="Bajar" disabled={index === total - 1} onClick={() => onMove(index, 1)} />
@@ -65,13 +65,18 @@ function EditorStopCard({
   );
 }
 
-function StopBadge({ index, name }: { index: number; name: string }) {
+function StopBadge({ index, name, reports }: { index: number; name: string; reports: number }) {
   return (
     <span className="flex items-center gap-2 text-sm font-medium">
       <span className="tnum flex h-6 w-6 items-center justify-center rounded-full border border-accent text-xs font-semibold">
         {index + 1}
       </span>
       {name}
+      {reports > 0 ? (
+        <span className="tnum rounded-sm border border-accent px-1.5 py-0.5 text-xs text-accent">
+          {reports} reporte{reports > 1 ? "s" : ""}
+        </span>
+      ) : null}
     </span>
   );
 }
