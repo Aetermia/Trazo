@@ -250,6 +250,34 @@ request). Regla operativa: usar SIEMPRE `http://127.0.0.1:3000` en local.
 Cualquier mail de prueba genera un usuario nuevo automáticamente por el
 trigger de la fase 1: no hay registro manual.
 
+### Fase 6: crear y editar recorridos
+
+- Editor `/crear` (formularios): título, descripción, búsqueda de lugares
+  (tabla `places` cargada de OSM), lista de paradas ordenable con minutos
+  (5 a 480) y nota del autor. Guarda como borrador con `saveDraftRoute`
+  (Server Action: authGuard + zod + upsert + reemplazo de stops).
+- Edición `/crear/[slug]` loads the owner's draft via `loadOwnDraft`;
+  RLS hides other users' drafts (verified anon gets 307 → /ingresar).
+- `/cuenta` now lists the user's routes with status badge, aggregate stats
+  (from route_stats), and publish / unpublish / delete actions. Publish
+  re-validates SPEC 2.8 server-side: a 2-stop draft is refused with a
+  message, a 3-stop route publishes and appears publicly at /tandil.
+- Verified live: create route via UI search ("cafe", "plaza"), reorder,
+  save draft, refused publish message, add 3rd stop, publish, public
+  listing + detail page render, delete/unpublish available.
+
+Trompi del día: zod v4 `.uuid()` is strict RFC (version nibble), and the
+seeded places use zero-prefixed ids — the action validated fine for real
+uuid lookup results but rejected `00000000-...-0001`. Switched the schema
+to `.guid()` (loose 8-4-4-4-12) with a comment explaining why. Also:
+clicking two buttons in the same automation batch saved the stale state —
+React state updates land on the next render, so guard the save against
+double-clicks (pending flag) rather than trusting event order.
+
+Known cosmetic issue: /cuenta logs a non-fatal "unstable value Date.now()"
+prerender warning in prod from supabase's session loader; page renders
+dynamically as intended. Pending polish.
+
 ### Fase 5: modo recorrer y valoraciones
 
 La pieza más interactiva del MVP, con dos trompis arquitectónicos:

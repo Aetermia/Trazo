@@ -5,4 +5,6 @@ export { Walkthrough } from "./walkthrough";
 export { RouteComposition } from "./route-composition";
 export { StopList } from "./stop-list";
 export { RouteTrace } from "./route-trace";
+export { RouteEditor } from "./route-editor";
+export { MyRouteRow } from "./my-route-row";
 export { typeLabel, formatDuration, formatRating } from "./format";
