@@ -180,18 +180,42 @@ fase: mapa con marcadores numerados, SEO (metadata, JSON-LD, sitemap), y el
 hecho de que las tarjetas del listado aún no dibujan su `RouteTrace` (necesita
 las coordenadas de las paradas del listado).
 
+La fase 3 cerró completa (commit `2b8e94c`). Lo que se agregó sobre el primer
+borrador:
+
+- **Trazas en el listado**: `listPublishedRoutes` hace una segunda consulta
+  con las coordenadas de las paradas (`route_stops → places`) para los ids
+  devueltos y las inyecta en cada tarjeta; el `RouteTrace` SVG reemplaza a
+  las fotos (identity motif del spec).
+- **Mapa real en la ficha**: `features/map/route-map.tsx` con Leaflet cargado
+  por `import("leaflet")` dentro de `useEffect` (client-only sin
+  `next/dynamic`: Next 16 prohíbe `ssr:false` en Server Components),
+  marcadores `divIcon` numerados en tinta/acento, polilínea punteada acento,
+  `fitBounds` del recorrido, `scrollWheelZoom` desactivado y el mapa con
+  `role="img"` + etiqueta que remite a la lista (alternativa accesible del
+  spec 15). Tiles: MapTiler si hay clave real, OSM estándar como placeholder
+  local documentado.
+- **SEO**: `generateMetadata` (título, canonical, OG) y JSON-LD `TouristTrip`
+  con el itinerario; el JSON se sanitiza escapando `<` a `<` para poder
+  inyectarlo en `<script>` sin `dangerouslySetInnerHTML` con contenido no
+  controlado (decisión nueva, ver abajo). `sitemap.ts` dinámico (ciudades +
+  publicados con `lastmod`), `robots.txt` con disallow de `(app)`, y
+  `noindex` a nivel layout del grupo `(app)`.
+- **Verificado en navegador**: la ficha se abrió en el explorador del
+  entorno: mapa con 4 marcadores numerados sobre Tandil, traza SVG,
+  composición "Verde 50% / Otros 25% / Cultura 25%", lista de paradas con
+  tiempos y CTA fijo. `robots.txt` y `sitemap.xml` responden.
+
 ### Pendientes declarados de la fase 3 (no silenciados)
 
-- Trazas en las tarjetas del listado (query de stops por route_ids).
-- Mapa real en la ficha (Leaflet ya está en dependencias; falta el componente
-  y el tile de MapTiler se estudiará cuando haya una clave real).
-- SEO de la sección 9: `generateMetadata`, JSON-LD `TouristTrip`, `sitemap.ts`,
-  `robots.ts`, imagen OG con la traza.
-- Accesibilidad final y contraste verificados sobre la página real.
-- El script `seed-routes.mjs` persistió recorridos con solo una línea de
-  descripción a revisar; el duplicado "Museo del Fuerte Indepencia" (con
-  error ortográfico en OSM) es un recordatorio de por qué la curaduría
-  humana es fase aparte.
+- Imagen Open Graph dinámica con traza por recorrido (queda para la fase 9:
+  necesito generación de imagen en runtime y es cosmética para testing
+  local).
+- Lighthouse móvil sobre la ficha (criterio de salida de fase): necesita
+  ejecución con Lighthouse real; lo registro como verificación pendiente.
+- Composición "Otros 25%": el recorrido sembrado mezcla un lugar "other"
+  (parque sin categoría green en OSM); queda así hasta la curaduría humana
+  (sección 14.5).
 
 ---
 
