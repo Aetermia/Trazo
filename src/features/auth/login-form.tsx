@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { requestMagicLink } from "./actions";
-import { Button } from "@/shared/ui";
-import { Field } from "@/shared/ui";
+import { Button, Field } from "@/shared/ui";
 
 /**
  * Magic link login (SPEC phase 4). Email-only for the MVP local flow;
@@ -28,6 +27,14 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+      <LoginFormFields error={error} pending={pending} />
+    </form>
+  );
+}
+
+function LoginFormFields({ error, pending }: { error: string | null; pending: boolean }) {
+  return (
+    <>
       <Field label="Email" error={error ?? undefined}>
         {(id) => (
           <input
@@ -40,8 +47,10 @@ export function LoginForm() {
           />
         )}
       </Field>
-      <SubmitButton pending={pending} />
-    </form>
+      <Button type="submit" disabled={pending}>
+        {pending ? "Enviando…" : "Entrar con enlace"}
+      </Button>
+    </>
   );
 }
 
@@ -56,13 +65,5 @@ function MailSentNotice() {
         En desarrollo el mail llega a Mailpit: http://127.0.0.1:54324
       </p>
     </div>
-  );
-}
-
-function SubmitButton({ pending }: { pending: boolean }) {
-  return (
-    <Button type="submit" disabled={pending}>
-      {pending ? "Enviando…" : "Entrar con enlace"}
-    </Button>
   );
 }
