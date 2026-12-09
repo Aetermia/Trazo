@@ -33,3 +33,16 @@ manifiesto quedan idénticos a lo que pide la sección 8.
 **Consecuencias:** mantenemos ~70 líneas de propio en `sw.js`; al pisar Serwist
 perdimos precache generado, que acá no hacía falta (las páginas se cachean SWR
 al visitarlas y los tiles se descargan bajo demanda).
+
+## D-020 — Paginación del explorador: página offset explícita en lugar de cursor
+
+**Fecha:** fase 9. **Decisión:** `?pagina=N` con `range()` (offset) + enlace
+"Ver más recorridos" cuando hay más resultados que `PAGE_SIZE` (20).
+
+**Por qué:** el orden del explorador se elige entre cuatro columnas
+(`rating_avg`, `published_at`, `completions_count`, `stay_minutes_total`), todas
+mutables y con empates frecuentes: un keyset por cursor estable exigiría
+desempatar por `id` en cada orden y rompería el orden visible. El catálogo es
+curado por ciudad (decenas, no miles), con lo cual el costo teórico del offset
+es irrelevante para el MVP. Si un tipo de contenido crece, migrar a keyset es
+local a `listPublishedRoutes`.

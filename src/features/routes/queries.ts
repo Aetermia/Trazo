@@ -14,7 +14,10 @@ export interface ExploreFilters {
   minRating?: number;
   sort?: SortOption;
   limit?: number;
+  page?: number;
 }
+
+export const PAGE_SIZE = 20;
 
 const SORT_COLUMNS: Record<SortOption, { column: string; ascending: boolean }> = {
   best_rated: { column: "rating_avg", ascending: false },
@@ -44,9 +47,11 @@ export async function listPublishedRoutes(citySlug: string, filters: ExploreFilt
     .from("route_stats")
     .select("*")
     .eq("status", "published");
+  const limit = filters.limit ?? PAGE_SIZE;
+  const from = (Math.max(filters.page ?? 1, 1) - 1) * limit;
   const { data, error } = await applyConditions(base, conditionsOf(filters))
     .order(sort.column, { ascending: sort.ascending, nullsFirst: false })
-    .limit(filters.limit ?? 20);
+    .range(from, from + limit - 1);
 
   if (error) return { ok: false as const, error: error.message };
   return { ok: true as const, routes: await toCards(data, citySlug) };

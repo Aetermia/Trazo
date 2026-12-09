@@ -27,7 +27,9 @@ cp .env.example .env.local
    local, tomalas de `supabase status` después de `supabase start`. Ya vienen
    escritas si el setup local generó el archivo por vos.
 2. `NEXT_PUBLIC_MAPTILER_KEY`: cuenta gratuita en [maptiler.com](https://www.maptiler.com),
-   sección Keys. Sin esta clave el mapa no carga tiles.
+   sección Keys. Sin esta clave el mapa cae a tiles OSM (funciona igual).
+3. `NEXT_PUBLIC_SITE_URL`: URL pública absoluta para canonical y Open Graph.
+   En local alcanza el default.
 
 ## Comandos
 
@@ -62,7 +64,9 @@ proyecto funciona sin ellas:
 5. **Curaduría de contenido**: los lugares importados de OSM y los recorridos
    base de Tandil necesitan revisión humana (cobertura de OSM incompleta en
    comercios; el orden y los tiempos los valida el autor).
-6. **Vercel**: crear el proyecto y el dominio.
+6. **Vercel**: crear el proyecto y el dominio, y configurar las variables
+   `NEXT_PUBLIC_SUPABASE_*`, `NEXT_PUBLIC_MAPTILER_KEY` y
+   `NEXT_PUBLIC_SITE_URL` del proyecto apuntando a Supabase de producción.
 7. **Límites de los planes gratuitos**: Supabase pausa proyectos inactivos;
    verificar los límites vigentes de Supabase y Vercel antes de lanzar.
 

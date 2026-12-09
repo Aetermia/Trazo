@@ -1,5 +1,5 @@
 export type { RouteCardData, RouteDetail, RouteStopDetail } from "./types";
-export { listPublishedRoutes, getRouteBySlug, getWalkthroughRoute } from "./queries";
+export { listPublishedRoutes, getRouteBySlug, getWalkthroughRoute, PAGE_SIZE } from "./queries";
 export type { ExploreFilters, SortOption } from "./queries";
 export { exploreParamsSchema, parseSearchParams, paramsToFilters } from "./schemas";
 export type { ExploreParams } from "./schemas";

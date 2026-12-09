@@ -7,6 +7,7 @@ const routeTypeSchema = z.enum([
 ]);
 
 export const exploreParamsSchema = z.object({
+  pagina: z.coerce.number().int().min(1).max(50).optional(),
   tipo: routeTypeSchema.optional(),
   "min-min": z.coerce.number().int().min(0).optional(),
   "max-min": z.coerce.number().int().min(0).optional(),
@@ -29,6 +30,7 @@ export function parseSearchParams(
   return parsed.success ? parsed.data : {};
 }
 
+
 export function paramsToFilters(params: ExploreParams): ExploreFilters {
   return {
     type: params.tipo as RouteType | undefined,
@@ -38,6 +40,7 @@ export function paramsToFilters(params: ExploreParams): ExploreFilters {
     maxStops: params["max-paradas"],
     minRating: params["min-puntaje"],
     sort: mapSort(params.orden),
+    page: params.pagina,
   };
 }
 
