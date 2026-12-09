@@ -250,6 +250,36 @@ request). Regla operativa: usar SIEMPRE `http://127.0.0.1:3000` en local.
 Cualquier mail de prueba genera un usuario nuevo automáticamente por el
 trigger de la fase 1: no hay registro manual.
 
+### Fase 7: PWA y offline
+
+- **Manifest** (`app/manifest.ts`): standalone, colores de los tokens, íconos
+  192/512 + maskable generados con un script propio (`scripts/make-icons.mjs`,
+  pngjs: papel cálido + trazo tinta + punto acento).
+- **Service worker** en `public/sw.js` (decisión D-019: hecho a mano porque
+  `@serwist/next` es plugin de webpack y este build es Turbopack): estáticos
+  y tiles cache-first, navegaciones stale-while-revalidate, fallback 503.
+- **Descargar para offline** (botón en la ficha): IndexedDB guarda el registro
+  del recorrido y el navegador precachea los tiles del bbox del recorrido
+  (zooms 13–17, tope de 150 tiles/route en `shared/config`) pidiéndolos
+  fetch — las pasa el SW y quedan en `trazo-v1-tiles`. También calienta la
+  página de recorrer (stale-while-revalidate) para que sirva sin red.
+- **Cola de sincronización**: marcar/puntuar sin conexión encola en IDB y se
+  sincroniza al volver la red (evento `online` + al arrancar) vía cliente
+  browser de Supabase; RLS valida la sesión del lado servidor igual.
+- **Instalación**: iOS muestra instrucciones manuales una sola vez
+  (descartable en localStorage); Android/Chromium usan `beforeinstallprompt`.
+
+**Verificado en vivo**: SW registrado y activado; tras descargar un recorrido,
+14 tiles en caché + página de recorrer en caché de páginas; registro en IDB
+persiste y el botón pasa a "Guardado para offline ✓". La prueba de modo avión
+real queda para el dispositivo físico (sección 14), como el resto de PWA.
+
+Trompi del día: la suit de dominio en vitest empezó a fallar porque
+`duration.ts` importaba `distanceMeters` desde el barrel de `shared/lib`, y el
+barrel re-exporta `authGuard` (que evalúa `env` al importar). Dominio a importar
+directo de `shared/lib/geo`: pureza restaurada, y el barrel quedó solo con lo
+server-side.
+
 ### Fase 6: crear y editar recorridos
 
 - Editor `/crear` (formularios): título, descripción, búsqueda de lugares

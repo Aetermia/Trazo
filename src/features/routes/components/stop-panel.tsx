@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { completeStop } from "@/features/ratings";
+import { idb } from "@/features/offline";
 import { Button, Tag } from "@/shared/ui";
 import { LoginHint } from "./login-hint";
 import { StopNav } from "./stop-nav";
@@ -27,7 +28,7 @@ export function StopPanel({ route, walk, distanceMeters, geoError }: StopPanelPr
     <div>
       <StopHeading stop={stop} distanceMeters={distanceMeters} geoError={geoError} />
       {stop.note ? <p className="mt-2 text-sm text-ink-soft">{stop.note}</p> : null}
-      <StopActions stopId={stop.stopId} marked={walk.marked.has(stop.stopId)} walk={walk} />
+      <StopActions stopId={stop.stopId} marked={walk.marked.has(stop.stopId)} walk={walk} routeSlug={route.slug} />
       <StopNav route={route} walk={walk} />
     </div>
   );
@@ -64,29 +65,28 @@ function StopHeading({
   );
 }
 
-function StopActions({ stopId, marked, walk }: { stopId: string; marked: boolean; walk: Walk }) {
-  const [hint, setHint] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  async function mark(rating?: number) {
-    setBusy(true);
-    const result = await completeStop({ stopId, rating });
-    setBusy(false);
-
-    if (result.ok) {
-      walk.mark(stopId);
-      return;
-    }
-    if (result.error === "unauthorized") setHint(true);
-  }
+function StopActions({
+  stopId,
+  marked,
+  walk,
+  routeSlug,
+}: {
+  stopId: string;
+  marked: boolean;
+  walk: Walk;
+  routeSlug: string;
+}) {
+  const [rateOpen, setRateOpen] = useState(false);
+  const { hint, busy, pendingSync, mark } = useMarkStop({ stopId, walk, routeSlug });
 
   return (
     <div className="mt-3">
       {marked ? (
         <p className="tnum text-sm text-accent">✓ Parada marcada como visitada</p>
       ) : (
-        <MarkButtons mark={mark} busy={busy} />
+        <MarkButtons mark={mark} busy={busy} open={rateOpen} onOpenRate={() => setRateOpen(true)} />
       )}
+      {pendingSync ? <OfflinePendingNote /> : null}
       <LoginHint show={hint} />
       <p className="mt-1 text-xs text-ink-faint">
         Puntuar y marcar requieren sesión; el recorrido se puede seguir viendo sin login.
@@ -95,9 +95,71 @@ function StopActions({ stopId, marked, walk }: { stopId: string; marked: boolean
   );
 }
 
-function MarkButtons({ mark, busy }: { mark: (rating?: number) => void; busy: boolean }) {
-  const [open, setOpen] = useState(false);
+function OfflinePendingNote() {
+  return (
+    <p className="mt-1 text-xs text-ink-soft">
+      Marcada sin conexión: se sincroniza al volver la red.
+    </p>
+  );
+}
 
+interface MarkOptions {
+  stopId: string;
+  walk: Walk;
+  routeSlug: string;
+}
+
+type SaveOutcome = "ok" | "unauthorized" | "error" | "offline";
+
+/** Saves a completion; queues in IndexedDB when offline (SPEC section 8). */
+async function saveStop(stopId: string, rating: number | undefined, routeSlug: string): Promise<SaveOutcome> {
+  try {
+    const result = await completeStop({ stopId, rating });
+    if (result.ok) return "ok";
+    return result.error === "unauthorized" ? "unauthorized" : "error";
+  } catch {
+    await idb.queueCompletion({
+      key: `comp:${stopId}`,
+      routeSlug,
+      stopId,
+      rating: rating ?? null,
+    });
+    return "offline";
+  }
+}
+
+/** Mark / rate hook with the offline queue fallback (SPEC section 8). */
+function useMarkStop({ stopId, walk, routeSlug }: MarkOptions) {
+  const [hint, setHint] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [pendingSync, setPendingSync] = useState(false);
+
+  async function mark(rating?: number) {
+    setBusy(true);
+    const outcome = await saveStop(stopId, rating, routeSlug);
+    if (outcome === "ok") walk.mark(stopId);
+    if (outcome === "unauthorized") setHint(true);
+    if (outcome === "offline") {
+      walk.mark(stopId);
+      setPendingSync(true);
+    }
+    setBusy(false);
+  }
+
+  return { hint, busy, pendingSync, mark };
+}
+
+function MarkButtons({
+  mark,
+  busy,
+  open,
+  onOpenRate,
+}: {
+  mark: (rating?: number) => void;
+  busy: boolean;
+  open: boolean;
+  onOpenRate: () => void;
+}) {
   if (open) return <RateGroup onRate={mark} />;
 
   return (
@@ -105,7 +167,7 @@ function MarkButtons({ mark, busy }: { mark: (rating?: number) => void; busy: bo
       <Button onClick={() => mark()} disabled={busy} variant="secondary">
         Marcar como visitada
       </Button>
-      <Button onClick={() => setOpen(true)} disabled={busy} variant="secondary">
+      <Button onClick={onOpenRate} disabled={busy} variant="secondary">
         Puntuar
       </Button>
     </div>

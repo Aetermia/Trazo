@@ -38,10 +38,17 @@ export default async function RouteDetailPage({
         <RouteHeader route={result.route} />
       </header>
       <DetailSections route={result.route} />
+      <OfflineSection
+        slug={result.route.slug}
+        title={result.route.title}
+        stops={result.route.stops}
+      />
       <RecorrerLink slug={result.route.slug} />
     </main>
   );
 }
+
+import { OfflineSection } from "./offline-section";
 
 function DetailSections({ route }: { route: NonNullable<Awaited<ReturnType<typeof getRouteBySlug>>["route"]> }) {
   return (

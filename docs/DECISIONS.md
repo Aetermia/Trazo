@@ -19,3 +19,17 @@
 - **Decisión:** el mapa usa MapTiler cuando existe una clave real; con el placeholder local usa tiles estándar de OSM.
 - **Alternativa descartada:** no renderizar mapa sin clave.
 - **Motivo:** el flujo local tiene que ser probable hoy (pedido explícito del usuario); el cambio a MapTiler es una línea condicional sobre la clave y el spec exige confirmar los términos de cacheo de MapTiler antes de depender del servicio (sección 14.2).
+
+## D-019 — Service worker hecho a mano en lugar de Serwist
+
+**Fecha:** fase 7. **Decisión:** `public/sw.js` vanilla con las estrategias del SPEC
+(cache-first en estáticos y tiles, stale-while-revalidate en navegaciones) en lugar
+de `@serwist/next`.
+
+**Por qué:** `@serwist/next` es un plugin de webpack y este proyecto compila con
+Turbopack (Next 16); la integración no es compatible. Las estrategias y el
+manifiesto quedan idénticos a lo que pide la sección 8.
+
+**Consecuencias:** mantenemos ~70 líneas de propio en `sw.js`; al pisar Serwist
+perdimos precache generado, que acá no hacía falta (las páginas se cachean SWR
+al visitarlas y los tiles se descargan bajo demanda).

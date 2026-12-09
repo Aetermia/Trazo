@@ -2,7 +2,7 @@ import {
   WALK_DETOUR_FACTOR,
   WALK_SPEED_M_PER_MIN,
 } from "@/shared/config";
-import { distanceMeters } from "@/shared/lib";
+import { distanceMeters } from "@/shared/lib/geo";
 import type { LatLng } from "@/shared/types";
 
 export interface StopWithCoords {

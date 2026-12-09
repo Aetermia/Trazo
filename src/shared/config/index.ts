@@ -94,3 +94,8 @@ export const OSM_CATEGORY_GROUPS: Record<string, CategoryGroup> = {
   "tourism=zoo": "other",
   "leisure=resort": "other",
 };
+
+/** Offline tile precache limits (SPEC section 8): zoom 13 to 17 per route. */
+export const OFFLINE_TILE_ZOOM_MIN = 13;
+export const OFFLINE_TILE_ZOOM_MAX = 17;
+export const OFFLINE_MAX_TILES_PER_ROUTE = 150;

@@ -39,6 +39,7 @@
     "eslint-plugin-boundaries": "^7.4.5",
     "jsdom": "^31.0.1",
     "pg": "^8.23.1",
+    "pngjs": "^7.0.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
