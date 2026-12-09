@@ -61,3 +61,20 @@ descartada, motivo (SPEC sección 0).
 - **Decisión:** `fetch-tandil.mjs` recorre una lista de endpoints (mail.ru mirror primero, luego overpass-api.de y osm.ch) con `User-Agent` propio.
 - **Alternativa descartada:** solo overpass-api.de.
 - **Motivo:** la IP compartida de esta máquina está baneada permanentemente por overpass-api.de; los mirrors de la misma red de Overpass sirven datos ODbL idénticos. El repo registra el orden y cualquier endpoint sirve.
+
+## Fase 2
+
+### D-012 Script de seed de recorridos duplica la fórmula de caminata
+- **Decisión:** `seed-routes.mjs` (Node puro, sin TS) repite la fórmula Haversine × 1,3 / 75 en 6 líneas propias.
+- **Alternativa descartada:** compilar el módulo `domain/` TS para el script.
+- **Motivo:** los scripts corren con `node` directo sin pipeline de build; duplicar 6 líneas documentadas es más simple que agregar tsx/ts-node al stack. La fórmula canónica es la de `domain/` y está testeada.
+
+### D-013 Recorridos base de Tandil como borradores
+- **Decisión:** los 3 recorridos base se insertan con `status='draft'` y minutos de permanencia estimados.
+- **Alternativa descartada:** publicarlos directo.
+- **Motivo:** SPEC fase 2 y sección 14.5: el orden y los tiempos reales los valida un autor humano; el agente no publica contenido curado.
+
+### D-014 Seed y fetch con `node` plano + `pg` cliente
+- **Decisión:** scripts de OSM con Node ESM y `pg` en vez de supabase-js.
+- **Alternativa descartada:** `supabase-js` con service role.
+- **Motivo:** importaciones idempotentes con `on conflict` SQL directo; sin JWT que rotar ni API URL que configurar, la DB URL local es estable.
