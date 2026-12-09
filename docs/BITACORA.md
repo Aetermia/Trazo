@@ -217,6 +217,39 @@ borrador:
   (parque sin categoría green en OSM); queda así hasta la curaduría humana
   (sección 14.5).
 
+### Fase 4: autenticación
+
+Implementación y verificación en vivo, todo dentro de esta sesión:
+
+1. **Middleware de sesión** (`src/middleware.ts`): refresca cookies con
+   `@supabase/ssr` y protege `/cuenta` y `/crear` redirigiendo a `/ingresar`
+   con `next=` para volver después del login.
+2. **Login por enlace mágico**: Server Action `requestMagicLink` valida el
+   email con zod y llama a `signInWithOtp`; la página `/ingresar` muestra el
+   formulario y el estado "Revisá tu correo" con la nota de Mailpit.
+   Google OAuth queda documentado como acción humana (sección 14.3).
+3. **Callback**: `/auth/callback/route.ts` canjea `code` por sesión.
+
+**Trompi real del flujo en vivo**: la primera prueba completa falló no por
+código sino por **host**: el navegador entraba por `127.0.0.1:3000` y el
+callback redirigía a `localhost:3000`. Para las cookies son hosts distintos,
+así que la sesión quedaba en un host y el middleware la buscaba en el otro.
+Fix: el callback redirige con `request.nextUrl.origin` (mismo host del
+request). Regla operativa: usar SIEMPRE `http://127.0.0.1:3000` en local.
+
+**Verificado con click-through en el explorador del entorno**:
+- formulario → mail en Mailpit (1 mensaje "Your sign-in link")
+- perfil creado automáticamente por el trigger (`Anon59da` para
+  `nuevo@test.local`)
+- click en el enlace → `/cuenta` mostrando "Sesión activa con
+  nuevo@test.local"
+- pestaña de perfil `incognito` → `/cuenta` redirige a
+  `/ingresar?next=%2Fcuenta` (middleware funciona)
+- botón "Cerrar sesión" → vuelve a `/` y la sesión queda cerrada
+
+Cualquier mail de prueba genera un usuario nuevo automáticamente por el
+trigger de la fase 1: no hay registro manual.
+
 ---
 
 ## Cómo correr este proyecto hoy
