@@ -1,4 +1,4 @@
-import { createSsrClient } from "@/shared/lib/supabase";
+import { createSsrClient } from "@/shared/lib/supabase-server";
 import { signOut } from "@/features/auth";
 import { Button } from "@/shared/ui";
 

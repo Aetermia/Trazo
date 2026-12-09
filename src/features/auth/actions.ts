@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createSsrClient } from "@/shared/lib/supabase";
+import { createSsrClient } from "@/shared/lib/supabase-server";
 
 const emailSchema = z.string().trim().email();
 

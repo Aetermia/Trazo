@@ -3,7 +3,7 @@ export type {
   RouteDetail,
   RouteStopDetail,
 } from "./types";
-export { listPublishedRoutes, getRouteBySlug } from "./queries";
+export { listPublishedRoutes, getRouteBySlug, getWalkthroughRoute } from "./queries";
 export type { ExploreFilters, SortOption } from "./queries";
 export { exploreParamsSchema, parseSearchParams, paramsToFilters } from "./schemas";
 export { routeMetadata, routeJsonLd } from "./metadata";
@@ -12,6 +12,7 @@ export {
   RouteCard,
   RouteList,
   RouteHeader,
+  Walkthrough,
   RouteComposition,
   StopList,
   RouteTrace,

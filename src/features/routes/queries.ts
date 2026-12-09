@@ -1,6 +1,6 @@
-import { createPublicSupabaseClient } from "@/shared/lib/supabase";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { RouteCardData, RouteDetail, RouteStatsRow, RouteStopDetail, StopRow, TraceStop } from "./types";
+import { createPublicSupabaseClient } from "@/shared/lib/supabase-public";
+import type { RouteCardData, RouteDetail, RouteStatsRow, TraceStop } from "./types";
+import { listStops, traceByRouteIds, toStopDetail } from "./stop-queries";
 import type { RouteType } from "@/shared/types";
 
 export type SortOption = "best_rated" | "recent" | "most_completed" | "shortest";
@@ -82,34 +82,31 @@ async function toCards(rows: RouteStatsRow[], citySlug: string) {
   }));
 }
 
-interface TraceRow {
-  route_id: string;
-  position: number;
-  places: { lat: number; lng: number };
-}
 
-/** Minimal stop coordinates for the RouteTrace of listing cards. */
-async function traceByRouteIds(
-  supabase: SupabaseClient,
-  routeIds: string[],
-): Promise<Map<string, TraceStop[]>> {
-  if (routeIds.length === 0) return new Map();
-
+/** Walkthrough loads a published route regardless of city (URL has slug only). */
+export async function getWalkthroughRoute(slug: string) {
+  const supabase = createPublicSupabaseClient();
   const { data, error } = await supabase
-    .from("route_stops")
-    .select("route_id, position, places!inner(lat, lng)")
-    .in("route_id", routeIds)
-    .order("position", { ascending: true });
+    .from("route_stats")
+    .select("*")
+    .eq("status", "published")
+    .eq("slug", slug)
+    .maybeSingle();
 
-  if (error || !data) return new Map();
+  if (error) return { ok: false as const, error: error.message };
+  if (!data) return { ok: false as const, error: "not_found" };
 
-  const byRoute = new Map<string, TraceStop[]>();
-  for (const row of data as unknown as TraceRow[]) {
-    const list = byRoute.get(row.route_id) ?? [];
-    list.push({ position: row.position, lat: row.places.lat, lng: row.places.lng });
-    byRoute.set(row.route_id, list);
-  }
-  return byRoute;
+  const stops = await listStops(supabase, data.route_id);
+  if (!stops.ok) return { ok: false as const, error: stops.error };
+
+  const card = toCard(data, "", []);
+  const detail: RouteDetail = {
+    ...card,
+    description: data.description,
+    publishedAt: data.published_at,
+    stops: stops.rows.map(toStopDetail),
+  };
+  return { ok: true as const, route: detail };
 }
 
 export async function getRouteBySlug(citySlug: string, slug: string) {
@@ -126,7 +123,7 @@ export async function getRouteBySlug(citySlug: string, slug: string) {
   if (!data) return { ok: false as const, error: "not_found" };
 
   const stops = await listStops(supabase, data.route_id);
-  if (!stops.ok) return stops;
+  if (!stops.ok) return { ok: false as const, error: stops.error };
   const card = toCard(data, citySlug, []);
   const detail: RouteDetail = {
     ...card,
@@ -137,19 +134,6 @@ export async function getRouteBySlug(citySlug: string, slug: string) {
   return { ok: true as const, route: detail };
 }
 
-async function listStops(supabase: SupabaseClient, routeId: string) {
-  const { data, error } = await supabase
-    .from("route_stops")
-    .select(`
-      id, position, stay_minutes, note,
-      places!inner(name, lat, lng, osm_category, category_group, address, opening_hours)
-    `)
-    .eq("route_id", routeId)
-    .order("position", { ascending: true });
-
-  if (error) return { ok: false as const, error: error.message };
-  return { ok: true as const, rows: data as unknown as StopRow[] };
-}
 
 function toCard(row: RouteStatsRow, citySlug: string, stops: TraceStop[]): RouteCardData {
   return {
@@ -166,18 +150,3 @@ function toCard(row: RouteStatsRow, citySlug: string, stops: TraceStop[]): Route
   };
 }
 
-function toStopDetail(stop: StopRow): RouteStopDetail {
-  return {
-    stopId: stop.id,
-    position: stop.position,
-    stayMinutes: stop.stay_minutes,
-    note: stop.note,
-    placeName: stop.places.name,
-    placeLat: stop.places.lat,
-    placeLng: stop.places.lng,
-    placeCategory: stop.places.osm_category,
-    categoryGroup: stop.places.category_group,
-    address: stop.places.address,
-    openingHours: stop.places.opening_hours,
-  };
-}

@@ -47,7 +47,7 @@ const eslintConfig = defineConfig([
           patterns: [
             { group: ["@/features/*/*", "@/features/*/*/*"], ...featureIndexOnly },
             { group: ["@/app/**"], message: "Features never import from the app layer." },
-            { group: ["@/shared/*/*", "@/shared/*/*/*", "!@/shared/lib/env", "!@/shared/lib/supabase"], message: "Import shared code via its index.ts barrel." },
+            { group: ["@/shared/*/*", "@/shared/*/*/*", "!@/shared/lib/env", "!@/shared/lib/geo", "!@/shared/lib/supabase-*"], message: "Import shared code via its index.ts barrel." },
           ],
         },
       ],
@@ -64,7 +64,7 @@ const eslintConfig = defineConfig([
             { group: ["@/features/*", "@/features/*/*", "@/features/*/*/*"], message: "domain/ may not import from features, including its own feature barrel." },
             { group: ["@/app/**"], message: "domain/ is pure: no app imports." },
             { group: ["@supabase/*", "@supabase/ssr", "react", "react-dom"], message: "domain/ is pure: no IO, no React, no Supabase." },
-            { group: ["@/shared/*/*", "@/shared/*/*/*", "!@/shared/lib/env", "!@/shared/lib/supabase"], message: "Import shared code via its index.ts barrel." },
+            { group: ["@/shared/*/*", "@/shared/*/*/*", "!@/shared/lib/env", "!@/shared/lib/geo", "!@/shared/lib/supabase-*"], message: "Import shared code via its index.ts barrel." },
           ],
         },
       ],
@@ -79,7 +79,7 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             { group: ["@/features/*/*", "@/features/*/*/*"], ...featureIndexOnly },
-            { group: ["@/shared/*/*", "@/shared/*/*/*", "!@/shared/lib/env", "!@/shared/lib/supabase"], message: "Import shared code via its index.ts barrel." },
+            { group: ["@/shared/*/*", "@/shared/*/*/*", "!@/shared/lib/env", "!@/shared/lib/geo", "!@/shared/lib/supabase-*"], message: "Import shared code via its index.ts barrel." },
           ],
         },
       ],

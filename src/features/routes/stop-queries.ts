@@ -1,0 +1,62 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { RouteStopDetail, StopRow, TraceStop } from "./types";
+
+interface TraceRow {
+  route_id: string;
+  position: number;
+  places: { lat: number; lng: number };
+}
+
+/** Minimal stop coordinates for the RouteTrace of listing cards. */
+export async function traceByRouteIds(
+  supabase: SupabaseClient,
+  routeIds: string[],
+): Promise<Map<string, TraceStop[]>> {
+  if (routeIds.length === 0) return new Map();
+
+  const { data, error } = await supabase
+    .from("route_stops")
+    .select("route_id, position, places!inner(lat, lng)")
+    .in("route_id", routeIds)
+    .order("position", { ascending: true });
+
+  if (error || !data) return new Map();
+
+  const byRoute = new Map<string, TraceStop[]>();
+  for (const row of data as unknown as TraceRow[]) {
+    const list = byRoute.get(row.route_id) ?? [];
+    list.push({ position: row.position, lat: row.places.lat, lng: row.places.lng });
+    byRoute.set(row.route_id, list);
+  }
+  return byRoute;
+}
+
+export async function listStops(supabase: SupabaseClient, routeId: string) {
+  const { data, error } = await supabase
+    .from("route_stops")
+    .select(`
+      id, position, stay_minutes, note,
+      places!inner(name, lat, lng, osm_category, category_group, address, opening_hours)
+    `)
+    .eq("route_id", routeId)
+    .order("position", { ascending: true });
+
+  if (error) return { ok: false as const, error: error.message };
+  return { ok: true as const, rows: data as unknown as StopRow[] };
+}
+
+export function toStopDetail(stop: StopRow): RouteStopDetail {
+  return {
+    stopId: stop.id,
+    position: stop.position,
+    stayMinutes: stop.stay_minutes,
+    note: stop.note,
+    placeName: stop.places.name,
+    placeLat: stop.places.lat,
+    placeLng: stop.places.lng,
+    placeCategory: stop.places.osm_category,
+    categoryGroup: stop.places.category_group,
+    address: stop.places.address,
+    openingHours: stop.places.opening_hours,
+  };
+}
