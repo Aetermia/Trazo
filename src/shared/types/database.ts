@@ -186,7 +186,7 @@ isOneToOne: false
           Views: {
             "route_stats": {
                   Row: {
-                    "city_id": string,"completions_count": number | null,"created_at": string,"primary_type": Database["public"]['Enums']["category_group"] | null,"published_at": string | null,"rating_avg": number | null,"rating_count": number | null,"route_id": string,"slug": string,"status": Database["public"]['Enums']["route_status"],"stay_minutes_total": number | null,"stops_count": number | null,"title": string,"walk_minutes_total": number | null
+                    "city_id": string,"completions_count": number | null,"created_at": string,"description": string | null,"primary_type": Database["public"]['Enums']["category_group"] | null,"published_at": string | null,"rating_avg": number | null,"rating_count": number | null,"route_id": string,"slug": string,"status": Database["public"]['Enums']["route_status"],"stay_minutes_total": number | null,"stops_count": number | null,"title": string,"walk_minutes_total": number | null
                   }
                   ComputedFields: never
                   Relationships: [

@@ -1,3 +1,5 @@
+export type { Database } from "./database";
+
 export type RouteStatus = "draft" | "published";
 
 export type CategoryGroup =

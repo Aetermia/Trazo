@@ -1,0 +1,209 @@
+# Bitácora de construcción de Trazo
+
+Cómo se construyó el proyecto, paso por paso, con el porqué de cada decisión
+grande. Complementa `docs/DECISIONS.md` (que registra solo la decisión: acá va
+el relato, con contexto y tropiezos incluidos).
+
+La fuente de verdad del producto es `SPEC.md`. Esta bitácora documenta el
+proceso del agente.
+
+---
+
+## Sesión 1 — Setup y fases 0 a 3
+
+### Punto de partida
+
+Carpeta con un único archivo: `SPEC.md` (28 KB), spec completo del producto
+escrito antes de escribir una sola línea de código. Decisión de entrada:
+**tratar al spec como fuente de verdad inviolable** y trabajar por sus fases
+0-9 con criterios de salida verificables.
+
+### Entorno inicial (lo que se encontró)
+
+Verificación previa a cualquier instalación:
+
+| Herramienta | Estado inicial |
+|---|---|
+| Node 24 | presente |
+| npm 11 | presente |
+| pnpm | ausente (el shim de corepack falló con EPERM sobre `E:\Node`) |
+| Docker | ausente |
+| Supabase CLI | ausente |
+| Git | presente |
+
+Dos caminos para pnpm: `corepack enable pnpm` (falló por permisos de escritura
+en la carpeta de Node en `E:\Node`) y `npm i -g pnpm` (funcionó, porque el
+prefijo global de npm estaba en `%APPDATA%\npm`). Decisión: instalar vía npm.
+
+**Requisito clave del usuario:** la app tenía que quedar "armada y completa
+para probar localmente". Eso obligaba a una base de datos real local →
+Docker Desktop era obligatorio. El usuario lo instaló (Per-user + WSL 2).
+Quedó en `C:\Users\Ezequ\AppData\Local\Programs\DockerDesktop`, **fuera del
+PATH de Git Bash**: desde entonces, cada comando de shell antepone esa ruta
+al PATH manualmente. Lección: el instalador per-user no exporta PATH para
+shells ya existentes ni para entornos no interactivos.
+
+### Fase 0: cimientos
+
+Orden real de trabajo:
+
+1. `git init` en la raíz (el repo es la carpeta entera, SPEC incluido).
+2. `supabase init` (se ejecutó desde la raíz; la config clásica, no el stack
+   experimental de la CLI 3.5, por estabilidad — ver D-006).
+3. Scaffold de Next.js con `create-next-app` en carpeta temporal y luego
+   movimiento del contenido a la raíz: la carpeta ya tenía SPEC.md y
+   `supabase/`, y `create-next-app` exige un directorio casi vacío.
+4. Dependencias: `@supabase/ssr`, `@supabase/supabase-js`, `zod`, `leaflet`,
+   `react-leaflet`, y en dev: vitest, playwright, `pg`, `@types/leaflet`.
+   Ninguna dependencia fuera del spec sin registrar (`eslint-plugin-boundaries`
+   terminó **quitándose**, ver D-002).
+5. ESLint con las 4 reglas duras del spec (funciones ≤30 líneas, ≤3 params,
+   complejidad ≤8, archivos ≤200) más límites de capas.
+6. Tokens de diseño (papel `#F4EFE6`, tinta `#1C1B18`, acento `#B4501E`),
+   Fraunces + Instrument Sans vía `next/font`, escala de 4 px, radio 5 px.
+7. Dominio puro con tests: duración (Haversine ×1,3 a 75 m/min), tipo derivado
+   por umbral 70%, publicabilidad, umbral de ranking. 20 tests.
+8. Componentes base: `Button`, `Field` (con render-prop para el `id`
+   accesible), `Tag`, `Sheet` (bottom sheet, cota con Escape).
+9. Playwright configurado con un solo viewport móvil (Pixel 5): el spec pide
+   e2e móvil y multi-navegador es presupuesto de CI innecesario (D-001).
+10. CI en GitHub Actions: lint → typecheck → test → build.
+11. README + `docs/DECISIONS.md`.
+
+**Trompis de la fase 0** (todos con test rojo de por medio, como manda el spec):
+
+- Los valores esperados del test de caminata usaban 1000 m para un Δlat de
+  0,0091°; Haversine da 1011,87 m. Error del test, no del código.
+- El caso "69% del umbral" del spec se escribió con 9/10 (que es 90%). Se
+  reemplazó por 9/13 (69,2%), el caso más chico que queda por debajo del
+  umbral, y se agregó un caso 80% arriba del umbral.
+- `LayoutProps</>` no existe en Next 16 sin typed routes: tipado explícito.
+- `eslint-plugin-boundaries` (versión nueva) deprecó la API documentada y
+  produjo falsos positivos inmediatos; se resolvió con `no-restricted-imports`
+  con patrones (el spec permite ambas). Idiom: los patrones prohiben
+  `@/features/*/*` (importar más profundo que el barrel) — el barrel `@/features/x`
+  queda permitido sin necesidad de negaciones.
+
+**Salida de fase:** lint, typecheck, 20 tests, build: todo verde.
+
+### Fase 1: base de datos
+
+1. Cuatro migraciones: esquema (7 tablas, enums, índices), vista
+   `route_stats` con `security_invoker = true`, RLS completa, trigger de
+   perfiles al registrarse un usuario.
+2. La vista `route_stats` concentró los tres conceptos del spec que son
+   fáciles de hacer mal:
+   - **Tipo derivado**: porcentaje de paradas por grupo; el grupo dominante
+     solo si ≥ 70%. `mixed` **no existe en el enum de la base** (es un valor
+     de dominio, no de almacenamiento) → la vista devuelve `primary_type`
+     nulo cuando nadie llega al 70%, y el dominio lo traduce a `mixed` (D-008).
+   - **Completado**: un usuario completó un recorrido cuando marcó TODAS sus
+     paradas. Primer borrador de la vista contaba cualquier completion; se
+     corrigió con un `having count(*) = (select count(*) …)`.
+   - **Valoraciones**: promedio y conteo salen de `stop_completions.rating`
+     (no de todas las filas: `count(rating)`).
+3. RLS (SPEC 5): todas las tablas con `enable row level security`; público
+   lee lo publicado; el autor hace todo con lo suyo; `stop_completions`
+   estrictamente por usuario; reportes con insert propio y lectura propia.
+4. Seed: usuarios de prueba en `auth.users` (con tokens string vacíos y
+   `phone` nulo: GoTrue escanea esas columnas y las exige no-nulas), ciudad
+   Tandil, 7 lugares, un recorrido publicado y un borrador.
+5. **13 verificaciones RLS automatizadas** (`tests/rls/run.mjs`) que se
+   autentican como usuarios reales vía GoTrue local: anónimo no lee borradores
+   ni inserta nada; B no lee ni edita nada de A; A no puede forjar completions
+   de B; `route_stats` oculta borradores del anónimo. 13/13 pasando.
+6. Tipos TS generados con `supabase gen types` a
+   `src/shared/types/database.ts` (exento de las reglas de tamaño: es código
+   generado).
+
+**Salida de fase:** RLS probado; la vista devuelve datos correctos.
+
+### Fase 2: datos de Tandil
+
+1. Script `scripts/osm/fetch-tandil.mjs`: consulta Overpass con el bbox de
+   Tandil, descarta lugares sin nombre, clasifica con el mismo mapeo
+   tag→grupo que `shared/config` (una sola fuente de verdad en la app; el
+   script lo duplica porque corre con Node plano).
+2. **Trompi serio: overpass-api.de tiene esta IP permanentemente baneada**
+   (es una IP compartida de salida). Se probaron mirrors: kumi.systems tenía
+   su base rota ("No such file or directory"), osm.ch servía datos vacíos,
+   y **maps.mail.ru funcionó con datos frescos**. El script ahora prueba
+   endpoints en orden con `User-Agent` propio (D-011). Resultado: 365
+   lugares reales (food 175, culture 126, other 50, resto minoritario).
+3. Importador idempotente `import-places.mjs`: `upsert` por `osm_id`,
+   columna `xmax = 0` para distinguir insert de update. Verificado: segunda
+   corrida → 0 nuevos, 365 actualizados.
+4. `seed-routes.mjs`: 3 recorridos base (espacios verdes, museos del centro,
+   sierras y miradores) armados **solo con lugares importados**, insertados
+   como **borradores** con minutos estimados: la curaduría humana es un
+   requisito explícito del spec (sección 14.5) y el agente no publica
+   contenido por su cuenta (D-013).
+5. El script duplica la fórmula de caminata en 6 líneas en vez de compilar
+   el módulo TS de dominio: los scripts corren con `node` directo y agregar
+   tsx/ts-node al stack cuesta más de lo que ahorra (D-012). La fórmula
+   canónica queda en `domain/`, testeada.
+
+**Salida de fase:** base poblada, seed reproducible con un comando
+(`supabase db reset` + los dos scripts).
+
+### Fase 3: lectura pública (en curso durante esta sesión)
+
+1. Capa de datos: `queries.ts` con resultado tipado `{ ok, ... } | { ok: false, error }`
+   (errores esperados como valores, SPEC 6); filtros de búsqueda construidos
+   programáticamente a partir de las condiciones de zod.
+2. Componentes de feature: `RouteTrace` (SVG con la polilínea normalizada y
+   puntos numerados: es la identidad visual del producto, SPEC 7),
+   `RouteCard`, `RouteList` con estados vacíos reales, `RouteComposition`
+   (porcentajes por grupo), `StopList` (lista numerada con notas del autor).
+3. Páginas: landing `(public)/page.tsx`, explorador `(public)/[city]/page.tsx`
+   con filtros por query param validados con zod (`tipo`, `min-min`, `orden`,
+   …), y ficha `(public)/[city]/[slug]/page.tsx` con composición, paradas y
+   CTA fijo "Recorrer esta traza".
+4. **Trompi arquitectónico con Next 16 y `cacheComponents: true`**: las
+   páginas públicas usaban el cliente SSR de Supabase, que lee `cookies()`.
+   Eso volvía bloqueante el prerender y el build fallaba. Solución de
+   raíz: las páginas públicas no necesitan sesión, así que
+   `createPublicSupabaseClient()` (cliente anónimo sin cookies) alimenta las
+   lecturas públicas, y las páginas declaran `export const instant = false`
+   (ruta bloqueante permitida: todo su contenido viene de la base de todos
+   modos). El cliente con cookies queda reservado para las rutas
+   autenticadas de la fase 4.
+5. La vista `route_stats` no exponía `description`: se corrigió la migración,
+   `db reset` y regeneración de tipos (y ese reset también borró la data de
+   los scripts de OSM, que se reimporta en segundos por ser idempotente).
+
+**Verificado con click-through manual:** landing lista el recorrido
+publicado; la ficha muestra título, métricas (`tnum`), trazo SVG,
+composición (Verde 60% / Gastronomía 20% / Cultura 20%), las 5 paradas con
+minutos y "Recorrer esta traza" apuntando a `/recorrer/…`. Pendiente en la
+fase: mapa con marcadores numerados, SEO (metadata, JSON-LD, sitemap), y el
+hecho de que las tarjetas del listado aún no dibujan su `RouteTrace` (necesita
+las coordenadas de las paradas del listado).
+
+### Pendientes declarados de la fase 3 (no silenciados)
+
+- Trazas en las tarjetas del listado (query de stops por route_ids).
+- Mapa real en la ficha (Leaflet ya está en dependencias; falta el componente
+  y el tile de MapTiler se estudiará cuando haya una clave real).
+- SEO de la sección 9: `generateMetadata`, JSON-LD `TouristTrip`, `sitemap.ts`,
+  `robots.ts`, imagen OG con la traza.
+- Accesibilidad final y contraste verificados sobre la página real.
+- El script `seed-routes.mjs` persistió recorridos con solo una línea de
+  descripción a revisar; el duplicado "Museo del Fuerte Indepencia" (con
+  error ortográfico en OSM) es un recordatorio de por qué la curaduría
+  humana es fase aparte.
+
+---
+
+## Cómo correr este proyecto hoy
+
+```bash
+pnpm install
+supabase start            # requiere Docker Desktop corriendo
+supabase db reset         # migraciones + seed
+node scripts/osm/import-places.mjs tandil
+node scripts/osm/seed-routes.mjs
+pnpm dev                  # http://localhost:3000
+pnpm test                 # unitarios de dominio
+pnpm test:rls             # 13 verificaciones de RLS (requiere env cargado)
+```

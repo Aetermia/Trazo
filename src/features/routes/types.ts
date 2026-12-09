@@ -1,0 +1,70 @@
+export interface TraceStop {
+  position: number;
+  lat: number;
+  lng: number;
+}
+
+export interface RouteCardData {
+  routeId: string;
+  citySlug: string;
+  slug: string;
+  title: string;
+  stopsCount: number;
+  totalMinutes: number;
+  ratingAvg: number | null;
+  ratingCount: number;
+  primaryType: string | null;
+  stops: TraceStop[];
+}
+
+export type RouteDetail = Omit<RouteCardData, "stops"> & {
+  description: string | null;
+  publishedAt: string | null;
+  stops: RouteStopDetail[];
+};
+
+export interface RouteStopDetail {
+  stopId: string;
+  position: number;
+  stayMinutes: number;
+  note: string | null;
+  placeName: string;
+  placeLat: number;
+  placeLng: number;
+  placeCategory: string;
+  categoryGroup: string;
+  address: string | null;
+  openingHours: string | null;
+}
+
+export interface RouteStatsRow {
+  route_id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  status: string;
+  stops_count: number | null;
+  stay_minutes_total: number | null;
+  walk_minutes_total: number | null;
+  rating_avg: number | null;
+  rating_count: number | null;
+  completions_count: number | null;
+  primary_type: string | null;
+  published_at: string | null;
+}
+
+export interface StopRow {
+  id: string;
+  position: number;
+  stay_minutes: number;
+  note: string | null;
+  places: {
+    name: string;
+    lat: number;
+    lng: number;
+    osm_category: string;
+    category_group: string;
+    address: string | null;
+    opening_hours: string | null;
+  };
+}

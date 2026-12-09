@@ -1,0 +1,25 @@
+/* Markers and tiles of RouteMap: numbered chips in ink+paper (SPEC section 7) */
+.route-map .leaflet-container {
+  background: var(--paper-sunken);
+  font-family: var(--font-sans);
+}
+
+.route-map-marker-wrap {
+  background: none;
+  border: none;
+}
+
+.route-map-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--accent);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(28, 27, 24, 0.35);
+}

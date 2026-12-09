@@ -8,7 +8,6 @@ import { createClient } from "@supabase/supabase-js";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const USER_A = "a0000000-0000-0000-0000-00000000000a"; // author of the seed routes
 const USER_B = "e0000000-0000-0000-0000-00000000000e"; // another user

@@ -70,6 +70,7 @@ select
   r.city_id,
   r.slug,
   r.title,
+  r.description,
   r.status,
   r.walk_minutes_total,
   r.published_at,
