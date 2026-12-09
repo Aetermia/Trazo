@@ -39,3 +39,20 @@ descartada, motivo (SPEC sección 0).
 - **Decisión:** la config de Supabase vive en `<repo>/supabase/` a la par del app Next.js (monorepo simple, un solo `package.json`).
 - **Alternativa descartada:** subcarpeta separada `app/`.
 - **Motivo:** el spec define esa estructura (`supabase/`, `src/`, `scripts/`, `docs/`) y la CLI local así lo espera.
+
+## Fase 1
+
+### D-008 `primary_type` nulo en la vista significa `mixed`
+- **Decisión:** `route_stats.primary_type` devuelve `null` cuando ningún grupo alcanza el 70%.
+- **Alternativa descartada:** agregar `mixed` al enum `category_group` de la base.
+- **Motivo:** el enum alimenta columnas FK de `places.category_group` donde `mixed` no es válido; `null` evita ensuciar el enum y la capa de dominio (`deriveRouteType`) ya traduce nulo a `mixed`.
+
+### D-009 Seed con usuarios reales en `auth.users`
+- **Decisión:** los usuarios de prueba de RLS se insertan directo en `auth.users` con tokens vacíos (`''`) y `phone` nulo, password con `crypt`.
+- **Alternativa descartada:** crear usuarios vía API de Auth antes de correr los tests.
+- **Motivo:** `db reset` + seed debe reproducir el estado en un solo comando (SPEC fase 2), y los tokens string de GoTrue no admiten nulos.
+
+### D-010 Composición por grupo calculada en la capa de queries
+- **Decisión:** la vista `route_stats` expone `primary_type` y contadores; la composición porcentual por grupo para la ficha se calcula en `queries.ts` con una consulta propia.
+- **Alternativa descartada:** columnas JSON de composición en la vista.
+- **Motivo:** Postgres 17 + PostgREST devuelven JSON incómodo de tipar con los tipos generados; una consulta con `group by` es directa y tipada.
