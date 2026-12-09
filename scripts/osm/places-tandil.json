@@ -1,0 +1,3655 @@
+{
+  "fetchedAt": "2026-12-09T00:06:00.491Z",
+  "places": [
+    {
+      "osmId": "node/456247901",
+      "name": "Fuerte Independencia",
+      "lat": -37.3404661,
+      "lng": -59.137942,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/456247914",
+      "name": "Información Turística",
+      "lat": -37.3423327,
+      "lng": -59.1318942,
+      "osmCategory": "tourism=information",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/456247969",
+      "name": "Les Oranges",
+      "lat": -37.3248722,
+      "lng": -59.1391022,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/871916241",
+      "name": "La Vereda",
+      "lat": -37.3260949,
+      "lng": -59.1351501,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": "9 de Julio 578",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/871916248",
+      "name": "Bar Tito",
+      "lat": -37.3285473,
+      "lng": -59.1352835,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": "General Rodríguez 417",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/871916260",
+      "name": "Golden",
+      "lat": -37.3267817,
+      "lng": -59.1344972,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "General Pinto 702",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/871916282",
+      "name": "Molly Malone",
+      "lat": -37.326733,
+      "lng": -59.1347515,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1363604810",
+      "name": "Camino de los Pioneros",
+      "lat": -37.3642076,
+      "lng": -59.1389517,
+      "osmCategory": "tourism=information",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1368139053",
+      "name": "Cruz Monte Calvario (12)",
+      "lat": -37.328835,
+      "lng": -59.1549489,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1374328558",
+      "name": "\"El Club del Teatro\"",
+      "lat": -37.3282416,
+      "lng": -59.1385868,
+      "osmCategory": "amenity=theatre",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1374328559",
+      "name": "Teatro del Fuerte",
+      "lat": -37.3300704,
+      "lng": -59.136229,
+      "osmCategory": "amenity=theatre",
+      "categoryGroup": "culture",
+      "address": "Fuerte Independencia 360",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1374328560",
+      "name": "\"La Fábrica\" Sala de Teatro UNICEN",
+      "lat": -37.3286382,
+      "lng": -59.1387621,
+      "osmCategory": "amenity=theatre",
+      "categoryGroup": "culture",
+      "address": "General Pinto 367",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1518901501",
+      "name": "Paca Bar",
+      "lat": -37.3254685,
+      "lng": -59.1341798,
+      "osmCategory": "amenity=pub",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1518962614",
+      "name": "El Atril",
+      "lat": -37.3231304,
+      "lng": -59.1384952,
+      "osmCategory": "amenity=library",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1518967197",
+      "name": "Ginebra",
+      "lat": -37.3238949,
+      "lng": -59.1380078,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1518967217",
+      "name": "Uma Bar",
+      "lat": -37.3234846,
+      "lng": -59.1384991,
+      "osmCategory": "amenity=pub",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1518982795",
+      "name": "Benevento",
+      "lat": -37.3251789,
+      "lng": -59.1339775,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1519966404",
+      "name": "Cervantes, Club De teatro",
+      "lat": -37.3269098,
+      "lng": -59.1362849,
+      "osmCategory": "amenity=theatre",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1520022922",
+      "name": "Pepe´s",
+      "lat": -37.3263613,
+      "lng": -59.1384304,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1520046732",
+      "name": "Davinci",
+      "lat": -37.3263121,
+      "lng": -59.1345804,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1520053738",
+      "name": "Cinema Bar",
+      "lat": -37.3242005,
+      "lng": -59.1361036,
+      "osmCategory": "amenity=pub",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1520157381",
+      "name": "Museo del Fuerte Indepencia",
+      "lat": -37.3205389,
+      "lng": -59.1308718,
+      "osmCategory": "tourism=museum",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1520392313",
+      "name": "Información Turística",
+      "lat": -37.3141235,
+      "lng": -59.117362,
+      "osmCategory": "tourism=information",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1523720099",
+      "name": "Monumento al Libertador José de San Martín",
+      "lat": -37.3326252,
+      "lng": -59.1211139,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1524292037",
+      "name": "Parroquia Santísimo Sacramento",
+      "lat": -37.3294236,
+      "lng": -59.1361929,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1524298565",
+      "name": "Pizza Pizuela",
+      "lat": -37.3263659,
+      "lng": -59.133232,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": "19:30-24:00"
+    },
+    {
+      "osmId": "node/1525237984",
+      "name": "Biblioteca Rivadavia",
+      "lat": -37.3266442,
+      "lng": -59.1377907,
+      "osmCategory": "amenity=library",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525249456",
+      "name": "Peña el Cielito (teatro)",
+      "lat": -37.3330961,
+      "lng": -59.1359062,
+      "osmCategory": "amenity=theatre",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525276077",
+      "name": "Benicio",
+      "lat": -37.3210547,
+      "lng": -59.1305507,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525282281",
+      "name": "Hunter",
+      "lat": -37.3258925,
+      "lng": -59.1314319,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "General Paz 497",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525301445",
+      "name": "Vieja Cantera",
+      "lat": -37.3275657,
+      "lng": -59.1519748,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525327466",
+      "name": "El Criollo",
+      "lat": -37.3257489,
+      "lng": -59.1371065,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525331630",
+      "name": "El Trébol",
+      "lat": -37.3254818,
+      "lng": -59.1422089,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "Mitre 298",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525412932",
+      "name": "Lo + Pancho",
+      "lat": -37.3238542,
+      "lng": -59.1378483,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525417168",
+      "name": "ACA",
+      "lat": -37.3288747,
+      "lng": -59.1349007,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525423230",
+      "name": "Antares Tandil",
+      "lat": -37.3221322,
+      "lng": -59.1368005,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": "Avenida España 745",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1525697243",
+      "name": "Boliche Noli",
+      "lat": -37.3597795,
+      "lng": -59.1228076,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526036305",
+      "name": "Shelter",
+      "lat": -37.3338855,
+      "lng": -59.1326031,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526045483",
+      "name": "Antonino Bar",
+      "lat": -37.3300188,
+      "lng": -59.1362547,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526046608",
+      "name": "Antique",
+      "lat": -37.3254012,
+      "lng": -59.137171,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526049486",
+      "name": "Cafe Bar Tomar",
+      "lat": -37.3294736,
+      "lng": -59.1349669,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526052499",
+      "name": "L'Avenir",
+      "lat": -37.3253844,
+      "lng": -59.1388098,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526052500",
+      "name": "Terraxa",
+      "lat": -37.3240524,
+      "lng": -59.1379041,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": "General Rodríguez 793",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526052511",
+      "name": "Gluck",
+      "lat": -37.3234112,
+      "lng": -59.1385454,
+      "osmCategory": "amenity=pub",
+      "categoryGroup": "food",
+      "address": "General Rodríguez 862",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526052747",
+      "name": "La Cautiva",
+      "lat": -37.3238599,
+      "lng": -59.1399343,
+      "osmCategory": "amenity=pub",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526053505",
+      "name": "Havanna",
+      "lat": -37.3271187,
+      "lng": -59.1351568,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": "General Pinto 674",
+      "openingHours": "Mo-Fr 08:00-21:00;Sa 09:00-21:30;Su,PH closed"
+    },
+    {
+      "osmId": "node/1526055942",
+      "name": "Calabaza",
+      "lat": -37.324964,
+      "lng": -59.1245338,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "Belgrano 587",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1526057341",
+      "name": "Al Ver Veras",
+      "lat": -37.3191178,
+      "lng": -59.1375336,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1527607240",
+      "name": "Tierra de Azafránes",
+      "lat": -37.3239605,
+      "lng": -59.1306701,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1527611274",
+      "name": "Luz de Luna",
+      "lat": -37.3402793,
+      "lng": -59.1378876,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1527731593",
+      "name": "Monumento Granitico \"El Centinela\"",
+      "lat": -37.3549136,
+      "lng": -59.1726868,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1527793766",
+      "name": "El Parador del Centinela (Parrilla)",
+      "lat": -37.3558319,
+      "lng": -59.170841,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1527795109",
+      "name": "Parador del Sol",
+      "lat": -37.3501675,
+      "lng": -59.129766,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1532599012",
+      "name": "Gales",
+      "lat": -37.3496941,
+      "lng": -59.1716715,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1533481282",
+      "name": "Cantina PINK",
+      "lat": -37.3268688,
+      "lng": -59.1379199,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1533482872",
+      "name": "Donatello Pizza",
+      "lat": -37.3242338,
+      "lng": -59.1389764,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1533485268",
+      "name": "Pizza Pink",
+      "lat": -37.3250757,
+      "lng": -59.1407005,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1533488409",
+      "name": "El Rincón de los Amigos",
+      "lat": -37.3226773,
+      "lng": -59.1389891,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1533493606",
+      "name": "Mitad y Mitad",
+      "lat": -37.3349349,
+      "lng": -59.1347028,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1533500727",
+      "name": "Mitad y Mitad",
+      "lat": -37.3246617,
+      "lng": -59.1319607,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1533523635",
+      "name": "Casa de Té, Corazón de las Sierras",
+      "lat": -37.3392603,
+      "lng": -59.1170919,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1534829075",
+      "name": "El Molino",
+      "lat": -37.3329962,
+      "lng": -59.1267985,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1534833975",
+      "name": "Grill Argentino",
+      "lat": -37.3269321,
+      "lng": -59.136461,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "General Rodríguez 552",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1534838125",
+      "name": "Shell Shop Alpamar",
+      "lat": -37.3272319,
+      "lng": -59.1145169,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": "24/7"
+    },
+    {
+      "osmId": "node/1534838663",
+      "name": "Full",
+      "lat": -37.3318221,
+      "lng": -59.1263479,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1534839975",
+      "name": "Full Petrogas",
+      "lat": -37.3136132,
+      "lng": -59.1129403,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1534840437",
+      "name": "El Lucero",
+      "lat": -37.3124139,
+      "lng": -59.114397,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1534844769",
+      "name": "Shell Shop",
+      "lat": -37.324985,
+      "lng": -59.1336228,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537734560",
+      "name": "Huellas del Tandil",
+      "lat": -37.3236649,
+      "lng": -59.1409172,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537737221",
+      "name": "Parrilla El Viejo Sauce",
+      "lat": -37.3637533,
+      "lng": -59.1178235,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537737583",
+      "name": "Casa de Té, El viejo Sauce",
+      "lat": -37.363911,
+      "lng": -59.1179094,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537739444",
+      "name": "La Barraca",
+      "lat": -37.3340161,
+      "lng": -59.1332095,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537760427",
+      "name": "La Querencia, Parrilla (Delivery)",
+      "lat": -37.3300064,
+      "lng": -59.130562,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537766275",
+      "name": "El Estribo",
+      "lat": -37.3256238,
+      "lng": -59.1344926,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "San Martín 759",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537770026",
+      "name": "Servicompra Don Rodolfo",
+      "lat": -37.3255467,
+      "lng": -59.1475776,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537789752",
+      "name": "Dell' Prini Bar",
+      "lat": -37.3263601,
+      "lng": -59.1365532,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537802486",
+      "name": "Café El Patio",
+      "lat": -37.3245496,
+      "lng": -59.1352065,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1537804459",
+      "name": "Confitería de La Terminal",
+      "lat": -37.3208287,
+      "lng": -59.117601,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1538084700",
+      "name": "Q' Tupe",
+      "lat": -37.3289944,
+      "lng": -59.1127992,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1538123766",
+      "name": "Vairoleto, Parrilla",
+      "lat": -37.3266932,
+      "lng": -59.1139403,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1538128113",
+      "name": "Parador Tandil, Parrilla",
+      "lat": -37.3092358,
+      "lng": -59.1160432,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1538131804",
+      "name": "La Rueda, Parrilla",
+      "lat": -37.3188762,
+      "lng": -59.1039207,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1538136228",
+      "name": "La Giralda, Parrilla",
+      "lat": -37.3325695,
+      "lng": -59.1331979,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1538224565",
+      "name": "La Pulpería",
+      "lat": -37.3449944,
+      "lng": -59.159673,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1538274354",
+      "name": "Timbó Parrilla",
+      "lat": -37.3442728,
+      "lng": -59.1564286,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "Avenida Estrada 1300",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1538904534",
+      "name": "La Verdad de la Milanesa",
+      "lat": -37.3329851,
+      "lng": -59.1343037,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1545350333",
+      "name": "Duendes de Almíbar",
+      "lat": -37.3215992,
+      "lng": -59.1532547,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1547862993",
+      "name": "Museo Municipal de Bellas Artes",
+      "lat": -37.3303606,
+      "lng": -59.1373052,
+      "osmCategory": "tourism=museum",
+      "categoryGroup": "culture",
+      "address": "Chacabuco 357",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1548338438",
+      "name": "Museo de Ciencias Naturales",
+      "lat": -37.3250547,
+      "lng": -59.1409221,
+      "osmCategory": "tourism=museum",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1548835803",
+      "name": "Parque Lítico La Movediza",
+      "lat": -37.3078711,
+      "lng": -59.1685165,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549431692",
+      "name": "La Aldea",
+      "lat": -37.3267003,
+      "lng": -59.1365853,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "General Rodríguez 576",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549436853",
+      "name": "Restaurate Sukalde",
+      "lat": -37.3225295,
+      "lng": -59.1302747,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549448398",
+      "name": "Alcanfor Cocina con Amor",
+      "lat": -37.326977,
+      "lng": -59.1422739,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549456123",
+      "name": "La Cuadra",
+      "lat": -37.3337635,
+      "lng": -59.1369944,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549832778",
+      "name": "Museo de Arte Religioso",
+      "lat": -37.3297439,
+      "lng": -59.1361115,
+      "osmCategory": "tourism=museum",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549854962",
+      "name": "Lo del Nono",
+      "lat": -37.3216933,
+      "lng": -59.117047,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549856764",
+      "name": "Manco Paz",
+      "lat": -37.3180845,
+      "lng": -59.1361549,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549861821",
+      "name": "Nuevo Jardín",
+      "lat": -37.33092,
+      "lng": -59.1371456,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549862974",
+      "name": "Trauun Cocina de Autor",
+      "lat": -37.3338066,
+      "lng": -59.1340431,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549867088",
+      "name": "Chapeaux",
+      "lat": -37.340993,
+      "lng": -59.1311138,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1549876976",
+      "name": "Eulogia",
+      "lat": -37.3322871,
+      "lng": -59.1332965,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1696200387",
+      "name": "Réplica de la Piedra Movediza",
+      "lat": -37.3095133,
+      "lng": -59.1695312,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1696200388",
+      "name": "El Rancherio",
+      "lat": -37.3547284,
+      "lng": -59.171172,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1707866730",
+      "name": "Monumento a Juan Fugl",
+      "lat": -37.342557,
+      "lng": -59.1324049,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1707866741",
+      "name": "Monumento Ecuestre del Gral. Martín Rodríguez",
+      "lat": -37.3403186,
+      "lng": -59.1373042,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1707866782",
+      "name": "Monumento a El Fundidor",
+      "lat": -37.3429518,
+      "lng": -59.1271278,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1707872027",
+      "name": "Monumento al Comerciante de Tandil",
+      "lat": -37.3419143,
+      "lng": -59.1300492,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1715681005",
+      "name": "Avión Mirage",
+      "lat": -37.3116076,
+      "lng": -59.1583485,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/1764495572",
+      "name": "Teatro de la Confraternidad Ferroviaria",
+      "lat": -37.3142986,
+      "lng": -59.1345532,
+      "osmCategory": "amenity=theatre",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/2156132407",
+      "name": "Escultura de Molino de viento",
+      "lat": -37.3505448,
+      "lng": -59.1225444,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/2156132412",
+      "name": "Escultra del Quijote y Sancho Panza",
+      "lat": -37.3504816,
+      "lng": -59.1227139,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/2156132417",
+      "name": "Mirador Natural",
+      "lat": -37.3424863,
+      "lng": -59.132318,
+      "osmCategory": "tourism=viewpoint",
+      "categoryGroup": "viewpoint",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/2310682129",
+      "name": "Date un Gusto",
+      "lat": -37.327664,
+      "lng": -59.1160777,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": "Avenida Avellaneda 1697",
+      "openingHours": "Mo-Sa 11:00-14:30,19:30-23:00"
+    },
+    {
+      "osmId": "node/2310682145",
+      "name": "Cabrera Artículos de Pesca",
+      "lat": -37.3270725,
+      "lng": -59.1153216,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/2743593589",
+      "name": "Villa Don Bosco",
+      "lat": -37.37528,
+      "lng": -59.1093127,
+      "osmCategory": "leisure=resort",
+      "categoryGroup": "other",
+      "address": "Avenida Don Bosco 2627",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/2746710003",
+      "name": "Época de Quesos",
+      "lat": -37.3277657,
+      "lng": -59.1409071,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "San Martín 282",
+      "openingHours": "Mo-Su 09:00-23:00"
+    },
+    {
+      "osmId": "node/2821103645",
+      "name": "Figlio",
+      "lat": -37.3345813,
+      "lng": -59.1236018,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3027917365",
+      "name": "Camino Misterioso (o Encantado)",
+      "lat": -37.3394072,
+      "lng": -59.0869828,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3027938709",
+      "name": "Reserva Natural Sierra del Tigre",
+      "lat": -37.3710405,
+      "lng": -59.1268826,
+      "osmCategory": "tourism=zoo",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3028142906",
+      "name": "Valle Escondido",
+      "lat": -37.3679077,
+      "lng": -59.0964362,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3028142911",
+      "name": "Monumento Sagrada Familia",
+      "lat": -37.3500908,
+      "lng": -59.1341015,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3030961239",
+      "name": "Los Robles",
+      "lat": -37.3314802,
+      "lng": -59.1382898,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3030966996",
+      "name": "Braico",
+      "lat": -37.3322434,
+      "lng": -59.1361423,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3106239541",
+      "name": "Cristo de las Sierras",
+      "lat": -37.3771299,
+      "lng": -59.1149287,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3106239542",
+      "name": "Puñon Mapuche",
+      "lat": -37.3495422,
+      "lng": -59.1275486,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3724115566",
+      "name": "El Cerrito",
+      "lat": -37.3321716,
+      "lng": -59.1205402,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3724115712",
+      "name": "Parque Independencia",
+      "lat": -37.3403634,
+      "lng": -59.1380243,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3724118618",
+      "name": "Sendero de La Cascada",
+      "lat": -37.3656077,
+      "lng": -59.1019437,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3766620582",
+      "name": "Cruz y Santuario Virgen de Fatima",
+      "lat": -37.366318,
+      "lng": -59.099821,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831881157",
+      "name": "Figlio",
+      "lat": -37.3267467,
+      "lng": -59.1374971,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": "San Martín 545",
+      "openingHours": "Mo-Fr 08:00-01:00;Sa 08:00-02:00;Su,PH 09:00-00:00"
+    },
+    {
+      "osmId": "node/3831881158",
+      "name": "La Sorbetiere",
+      "lat": -37.3290248,
+      "lng": -59.1352335,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831881159",
+      "name": "Ladran Sancho",
+      "lat": -37.3290722,
+      "lng": -59.1353654,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831881160",
+      "name": "Cheverry Tandil",
+      "lat": -37.3275532,
+      "lng": -59.1358666,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831881176",
+      "name": "Alfonsina Storni",
+      "lat": -37.3226002,
+      "lng": -59.1270841,
+      "osmCategory": "amenity=library",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831881177",
+      "name": "Club Social y Deportivo Talleres",
+      "lat": -37.3226417,
+      "lng": -59.1272061,
+      "osmCategory": "leisure=sports_centre",
+      "categoryGroup": "sport",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831983659",
+      "name": "CITY Café & Resto",
+      "lat": -37.3279302,
+      "lng": -59.1372618,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": "General Pinto 502",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831995059",
+      "name": "Iglu",
+      "lat": -37.3277697,
+      "lng": -59.1357644,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831995060",
+      "name": "Información Turística",
+      "lat": -37.3283155,
+      "lng": -59.1354084,
+      "osmCategory": "tourism=information",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831995061",
+      "name": "Requeterico",
+      "lat": -37.3283045,
+      "lng": -59.1334361,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "Belgrano 721",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3831995062",
+      "name": "Grido",
+      "lat": -37.3276742,
+      "lng": -59.1339961,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3835195167",
+      "name": "Grido",
+      "lat": -37.320516,
+      "lng": -59.1184619,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": "Avenida Buzón",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3835195204",
+      "name": "Iglú",
+      "lat": -37.3311925,
+      "lng": -59.1263574,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3958532555",
+      "name": "Grido",
+      "lat": -37.3277519,
+      "lng": -59.1171104,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3962200821",
+      "name": "Parroquia",
+      "lat": -37.3303209,
+      "lng": -59.134881,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3964664698",
+      "name": "Iglu",
+      "lat": -37.3156744,
+      "lng": -59.1358416,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3964664707",
+      "name": "Figlio",
+      "lat": -37.3177206,
+      "lng": -59.1346934,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3966757661",
+      "name": "Tandil Gourmet",
+      "lat": -37.3315579,
+      "lng": -59.1343987,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3966757667",
+      "name": "Nevada",
+      "lat": -37.3350683,
+      "lng": -59.1365319,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3966757670",
+      "name": "La Yunta",
+      "lat": -37.3407431,
+      "lng": -59.130918,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3966757671",
+      "name": "Chapeaux",
+      "lat": -37.3409414,
+      "lng": -59.1311234,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3966757672",
+      "name": "Rancho Pizza",
+      "lat": -37.3401543,
+      "lng": -59.1310236,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3966757681",
+      "name": "Helados Iglu",
+      "lat": -37.335996,
+      "lng": -59.1321367,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3967336572",
+      "name": "La Casona de Che Papá",
+      "lat": -37.3456927,
+      "lng": -59.1348544,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "Avenida Saavedra Lamas 777",
+      "openingHours": "Mo-Su 10:00-24:00"
+    },
+    {
+      "osmId": "node/3967336573",
+      "name": "Aurelio",
+      "lat": -37.3470431,
+      "lng": -59.1321987,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3969131274",
+      "name": "Parroquia",
+      "lat": -37.3162537,
+      "lng": -59.1224416,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3972491535",
+      "name": "Ciboulette",
+      "lat": -37.3349829,
+      "lng": -59.1247412,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": "Chile 982",
+      "openingHours": "Mo-Sa 09:00-15:00,18:00-22:00"
+    },
+    {
+      "osmId": "node/3987137831",
+      "name": "Aromas",
+      "lat": -37.3266376,
+      "lng": -59.1415601,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3987137838",
+      "name": "Monumento a la Madre",
+      "lat": -37.3367015,
+      "lng": -59.1320667,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3987857576",
+      "name": "El Nuevo Don José",
+      "lat": -37.3273966,
+      "lng": -59.1514413,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3987857578",
+      "name": "La Pulperia",
+      "lat": -37.3273245,
+      "lng": -59.1512309,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3987857580",
+      "name": "Grido",
+      "lat": -37.3299415,
+      "lng": -59.1446153,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3989024836",
+      "name": "Tia Nena",
+      "lat": -37.3261036,
+      "lng": -59.1400596,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3989958241",
+      "name": "Iglu",
+      "lat": -37.3215509,
+      "lng": -59.149594,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3989958244",
+      "name": "Grido",
+      "lat": -37.3200373,
+      "lng": -59.1505044,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3989958246",
+      "name": "Iglu",
+      "lat": -37.3192252,
+      "lng": -59.1509833,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3991324862",
+      "name": "Iglu",
+      "lat": -37.3242879,
+      "lng": -59.1342649,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3991324870",
+      "name": "Sicilia",
+      "lat": -37.3219153,
+      "lng": -59.1403776,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3994027668",
+      "name": "La Orilla",
+      "lat": -37.3469521,
+      "lng": -59.1314676,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3994027669",
+      "name": "Como Locos",
+      "lat": -37.3314879,
+      "lng": -59.1119258,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3994027673",
+      "name": "Pizzería Ramona",
+      "lat": -37.324396,
+      "lng": -59.1355717,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "Sarmiento",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3994027674",
+      "name": "Puesto Chico",
+      "lat": -37.3338737,
+      "lng": -59.1371805,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3994027676",
+      "name": "Sukalde",
+      "lat": -37.3256416,
+      "lng": -59.1347465,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3994614203",
+      "name": "Bar Las Heras",
+      "lat": -37.3214377,
+      "lng": -59.1428925,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3995785227",
+      "name": "Iglu",
+      "lat": -37.3155691,
+      "lng": -59.1502642,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/3996070990",
+      "name": "La Tartamuda",
+      "lat": -37.322349,
+      "lng": -59.1354151,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4002999054",
+      "name": "Feria de Artesanos",
+      "lat": -37.3504785,
+      "lng": -59.1310325,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4027213079",
+      "name": "Centro Clandestino \"Quinta de los Méndez\"",
+      "lat": -37.3348088,
+      "lng": -59.0828794,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4027213080",
+      "name": "Cerro El Centinela",
+      "lat": -37.354932,
+      "lng": -59.1703156,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4027213081",
+      "name": "Dalmiro 1º",
+      "lat": -37.3508413,
+      "lng": -59.1295017,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4027213085",
+      "name": "Juegos para Niños",
+      "lat": -37.3547893,
+      "lng": -59.1708465,
+      "osmCategory": "leisure=playground",
+      "categoryGroup": "green",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4027213088",
+      "name": "Parroquia Del Carmen",
+      "lat": -37.3255506,
+      "lng": -59.1464689,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4027217090",
+      "name": "Sagrado Corazón",
+      "lat": -37.337232,
+      "lng": -59.1415498,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": "Avenida Estrada 53",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4028911814",
+      "name": "Cristo de las Sierras",
+      "lat": -37.3735707,
+      "lng": -59.1143522,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4028911815",
+      "name": "Hotel Dior Restaurante",
+      "lat": -37.3279128,
+      "lng": -59.1356971,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4028911817",
+      "name": "Iglu",
+      "lat": -37.3385044,
+      "lng": -59.1449746,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4028911824",
+      "name": "La Tranquera",
+      "lat": -37.3397039,
+      "lng": -59.1310751,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4028911827",
+      "name": "Monte Calvario",
+      "lat": -37.3278623,
+      "lng": -59.152267,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4028911828",
+      "name": "Nostro",
+      "lat": -37.3266398,
+      "lng": -59.1366152,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030000945",
+      "name": "Parador La Movediza",
+      "lat": -37.3078883,
+      "lng": -59.1694052,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473610",
+      "name": "Cuna de la Aviacion",
+      "lat": -37.335858,
+      "lng": -59.1376542,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473611",
+      "name": "Denominación de Origen Tandil",
+      "lat": -37.3136482,
+      "lng": -59.1167324,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473614",
+      "name": "Homenaje a los Picapedreros",
+      "lat": -37.334365,
+      "lng": -59.1321428,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473618",
+      "name": "Monumento Eduardo Aldasoro",
+      "lat": -37.3506412,
+      "lng": -59.1288112,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473619",
+      "name": "Monumento Santiago Selvetti",
+      "lat": -37.3131942,
+      "lng": -59.144988,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473620",
+      "name": "Monumento a Carlos Jarque",
+      "lat": -37.313385,
+      "lng": -59.1164073,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473621",
+      "name": "Monumento a Facundo Cabral",
+      "lat": -37.3229699,
+      "lng": -59.1048703,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473622",
+      "name": "Monumento a Manuel Belgrano",
+      "lat": -37.3265247,
+      "lng": -59.1279208,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473623",
+      "name": "Monumento a Rene Lavand",
+      "lat": -37.3301043,
+      "lng": -59.1367052,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473624",
+      "name": "Monumento al Gaucho",
+      "lat": -37.3152639,
+      "lng": -59.1185613,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030473625",
+      "name": "Y Que",
+      "lat": -37.3412811,
+      "lng": -59.1311015,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4030531813",
+      "name": "Almacén La Porteña",
+      "lat": -37.3486629,
+      "lng": -59.1992764,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230221",
+      "name": "Aqui No Es",
+      "lat": -37.3365726,
+      "lng": -59.1282562,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230222",
+      "name": "Bautista",
+      "lat": -37.3214969,
+      "lng": -59.135913,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230224",
+      "name": "Blends Casa de Té",
+      "lat": -37.3236039,
+      "lng": -59.1433456,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230228",
+      "name": "Che Papá",
+      "lat": -37.3244895,
+      "lng": -59.1378489,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "General Rodríguez",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230229",
+      "name": "El Firpo",
+      "lat": -37.3325853,
+      "lng": -59.1376903,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230233",
+      "name": "La Tablita de Martin",
+      "lat": -37.3209308,
+      "lng": -59.1415993,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230235",
+      "name": "Macanudo",
+      "lat": -37.328181,
+      "lng": -59.1355203,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230236",
+      "name": "Parrilla Los Robles",
+      "lat": -37.3323902,
+      "lng": -59.1332209,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230238",
+      "name": "Pepe´s",
+      "lat": -37.3263845,
+      "lng": -59.1384232,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230239",
+      "name": "Restó María",
+      "lat": -37.3322797,
+      "lng": -59.0823575,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230246",
+      "name": "Tanto Gusto",
+      "lat": -37.3217223,
+      "lng": -59.1398482,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4032230247",
+      "name": "Umami Espacio Culinario",
+      "lat": -37.3288538,
+      "lng": -59.1391745,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4034041167",
+      "name": "El Don",
+      "lat": -37.3286858,
+      "lng": -59.1131042,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4034041169",
+      "name": "Hotel Plaza Restaurante",
+      "lat": -37.3282766,
+      "lng": -59.1381177,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4034041174",
+      "name": "Museo Vehiculos de Epoca",
+      "lat": -37.3310361,
+      "lng": -59.1291944,
+      "osmCategory": "tourism=museum",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4034041175",
+      "name": "Oliva´s",
+      "lat": -37.3069323,
+      "lng": -59.1432575,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4034041179",
+      "name": "Vieja Cantera",
+      "lat": -37.3275424,
+      "lng": -59.1519268,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4034041180",
+      "name": "Vuelta y Vuelta",
+      "lat": -37.334147,
+      "lng": -59.1420978,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4035866376",
+      "name": "Maria Nieves",
+      "lat": -37.3574036,
+      "lng": -59.1261535,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4203591389",
+      "name": "Casa Oriental",
+      "lat": -37.3363691,
+      "lng": -59.1322089,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4245200286",
+      "name": "Fuente de los Vascos",
+      "lat": -37.342966,
+      "lng": -59.1383378,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4254419431",
+      "name": "Iglesia \"Cuerpo de Cristo\"",
+      "lat": -37.31681,
+      "lng": -59.1529062,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4270898793",
+      "name": "molino lamula",
+      "lat": -37.3132905,
+      "lng": -59.1352236,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": "4 de Abril 1456",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/4936165760",
+      "name": "Stupa Budista",
+      "lat": -37.3408582,
+      "lng": -59.1395487,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5004157482",
+      "name": "Lo de Camila",
+      "lat": -37.3138287,
+      "lng": -59.0986336,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Avenida Juan Antonio Salceda",
+      "openingHours": "Mo-Sa 09:00-14:00,17:00-22:00"
+    },
+    {
+      "osmId": "node/5012932137",
+      "name": "Restaurant Kika",
+      "lat": -37.3256577,
+      "lng": -59.1384733,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5032251113",
+      "name": "Franz Burger",
+      "lat": -37.3255286,
+      "lng": -59.1384621,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": "Sarmiento",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5032252323",
+      "name": "Despensa San Antonio",
+      "lat": -37.3184851,
+      "lng": -59.1233054,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Moreno",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5032252329",
+      "name": "Las Acacias",
+      "lat": -37.3157424,
+      "lng": -59.0950499,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Las Acacias",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5032252330",
+      "name": "El Hornerito",
+      "lat": -37.313211,
+      "lng": -59.1031584,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Labardén",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5036794796",
+      "name": "Autoservicio El Mago",
+      "lat": -37.3145395,
+      "lng": -59.1178356,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Avenida Espora",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5036794813",
+      "name": "Eluney",
+      "lat": -37.3230864,
+      "lng": -59.1317153,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Sarmiento",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5036795079",
+      "name": "El Mercadillo",
+      "lat": -37.3134314,
+      "lng": -59.104906,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Rosales",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5040264856",
+      "name": "Neo Pizza",
+      "lat": -37.3177299,
+      "lng": -59.1217194,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": "Saavedra",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5040264858",
+      "name": "El Gringo",
+      "lat": -37.3124242,
+      "lng": -59.10418,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Labardén",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5040264859",
+      "name": "Autoservicio El Tigre",
+      "lat": -37.3176804,
+      "lng": -59.1141619,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Italia",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5040264860",
+      "name": "Carlitos",
+      "lat": -37.3204079,
+      "lng": -59.1179733,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Italia",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5040266129",
+      "name": "Autoservicio L.A.",
+      "lat": -37.3189585,
+      "lng": -59.11635,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Venezuela",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5040266131",
+      "name": "Acrobacias Serranas",
+      "lat": -37.3210722,
+      "lng": -59.126117,
+      "osmCategory": "leisure=sports_centre",
+      "categoryGroup": "sport",
+      "address": "Sarmiento",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5042149126",
+      "name": "Yrigoyen",
+      "lat": -37.3264356,
+      "lng": -59.138182,
+      "osmCategory": "amenity=pub",
+      "categoryGroup": "food",
+      "address": "Yrigoyen",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5058099276",
+      "name": "Al Paso",
+      "lat": -37.3204615,
+      "lng": -59.1180336,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Italia",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5058099551",
+      "name": "Iglú",
+      "lat": -37.3208035,
+      "lng": -59.1182015,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": "Avenida Buzón",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5065264076",
+      "name": "Norma",
+      "lat": -37.3236596,
+      "lng": -59.1292094,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "San Martín",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5066996369",
+      "name": "Casa de la Historia y la Cultura del Bicentenario",
+      "lat": -37.306591,
+      "lng": -59.1072388,
+      "osmCategory": "tourism=museum",
+      "categoryGroup": "culture",
+      "address": "Avenida Actis 1991",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5066999748",
+      "name": "Lo de Lili",
+      "lat": -37.3149223,
+      "lng": -59.1176834,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Avenida Espora",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5075787266",
+      "name": "Fuerte Aventura",
+      "lat": -37.3259735,
+      "lng": -59.139164,
+      "osmCategory": "amenity=community_centre",
+      "categoryGroup": "culture",
+      "address": "Sarmiento",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5075787536",
+      "name": "Sil Nat",
+      "lat": -37.3192672,
+      "lng": -59.1227982,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": "Moreno",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5257647119",
+      "name": "Hipólito Yrigoyen",
+      "lat": -37.3165421,
+      "lng": -59.1415737,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5494639124",
+      "name": "Ex Centro Clandestino de Detención \"La Huerta\"",
+      "lat": -37.2828736,
+      "lng": -59.2177524,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/5590923621",
+      "name": "Monumento a Pappo (Norberto Napolitano)",
+      "lat": -37.3496821,
+      "lng": -59.1312675,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6276477565",
+      "name": "Vitto Ristorante",
+      "lat": -37.327997,
+      "lng": -59.1375382,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "General Pinto 496",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6409080339",
+      "name": "Ankylosaurus",
+      "lat": -37.3383585,
+      "lng": -59.114299,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6409080342",
+      "name": "Carnotaurus",
+      "lat": -37.3383625,
+      "lng": -59.1135096,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6421033467",
+      "name": "Gigantosaurio",
+      "lat": -37.3374386,
+      "lng": -59.1128297,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6421033468",
+      "name": "Riojasaurus",
+      "lat": -37.3371989,
+      "lng": -59.1132108,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6421033469",
+      "name": "Amargasaurus",
+      "lat": -37.3372173,
+      "lng": -59.1137523,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6461771024",
+      "name": "Monumento a los Pioneros - Carreta",
+      "lat": -37.3419738,
+      "lng": -59.1300648,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6461771025",
+      "name": "Monumento a Fuentealba - SUTEBA",
+      "lat": -37.342686,
+      "lng": -59.1282235,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6461771027",
+      "name": "Rueda de molino",
+      "lat": -37.3424174,
+      "lng": -59.1297711,
+      "osmCategory": "historic=monument",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6474402775",
+      "name": "Cervecería 713",
+      "lat": -37.3222255,
+      "lng": -59.1370968,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": "Avenida España 713",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6474402776",
+      "name": "GLOW Bar & Disco",
+      "lat": -37.3221605,
+      "lng": -59.1369198,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": "Avenida España 737",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6680417232",
+      "name": "Madre de los Cerros",
+      "lat": -37.3505609,
+      "lng": -59.1221152,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6681695121",
+      "name": "Che Papá sobre ruedas",
+      "lat": -37.3455332,
+      "lng": -59.1277362,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6689660625",
+      "name": "Información Turística",
+      "lat": -37.3416831,
+      "lng": -59.1305288,
+      "osmCategory": "tourism=information",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6689819415",
+      "name": "Listo el Pollo",
+      "lat": -37.3236562,
+      "lng": -59.1151271,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/6693596684",
+      "name": "Grupo Scout Pedro Bonifacio Palacios - Almafuerte",
+      "lat": -37.2861744,
+      "lng": -59.1148337,
+      "osmCategory": "amenity=community_centre",
+      "categoryGroup": "culture",
+      "address": "Aeronáutica Argentina 2800",
+      "openingHours": "Sa 15:00-18:00"
+    },
+    {
+      "osmId": "node/6693596800",
+      "name": "Grupo Scout Nuestra Señora del Carmen",
+      "lat": -37.3352212,
+      "lng": -59.1251143,
+      "osmCategory": "amenity=community_centre",
+      "categoryGroup": "culture",
+      "address": "Chile 950",
+      "openingHours": "Sa 15:00-18:00"
+    },
+    {
+      "osmId": "node/6693596838",
+      "name": "Grupo Scout La Movediza",
+      "lat": -37.3068251,
+      "lng": -59.1716231,
+      "osmCategory": "amenity=community_centre",
+      "categoryGroup": "culture",
+      "address": "De la Canal 850",
+      "openingHours": "Sa 15:00-18:00"
+    },
+    {
+      "osmId": "node/6693596859",
+      "name": "Grupo Scout Brigadier General Martín Rodríguez",
+      "lat": -37.3364073,
+      "lng": -59.1280886,
+      "osmCategory": "amenity=community_centre",
+      "categoryGroup": "culture",
+      "address": "Chile 750",
+      "openingHours": "Sa 15:00-18:00"
+    },
+    {
+      "osmId": "node/6693596938",
+      "name": "Grupo Scout San Antonio de Padua",
+      "lat": -37.3165283,
+      "lng": -59.1225035,
+      "osmCategory": "amenity=community_centre",
+      "categoryGroup": "culture",
+      "address": "Avenida Marconi 1700",
+      "openingHours": "Sa 15:00-18:00"
+    },
+    {
+      "osmId": "node/6693597083",
+      "name": "Grupo Scout Nuestra Señora de Begoña",
+      "lat": -37.3041277,
+      "lng": -59.142294,
+      "osmCategory": "amenity=community_centre",
+      "categoryGroup": "culture",
+      "address": "Sáenz Peña 751",
+      "openingHours": "Sa 15:00-18:00"
+    },
+    {
+      "osmId": "node/6693597229",
+      "name": "Grupo Scout Nuestra Señora de los Dolores",
+      "lat": -37.322217,
+      "lng": -59.1125073,
+      "osmCategory": "amenity=community_centre",
+      "categoryGroup": "culture",
+      "address": "Venezuela 366",
+      "openingHours": "Sa 15:00-18:00"
+    },
+    {
+      "osmId": "node/6934866152",
+      "name": "Mariano Moreno",
+      "lat": -37.3342199,
+      "lng": -59.1359169,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/7018405941",
+      "name": "Mirador Cerro Centinela",
+      "lat": -37.3602137,
+      "lng": -59.1672289,
+      "osmCategory": "tourism=viewpoint",
+      "categoryGroup": "viewpoint",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/7687631377",
+      "name": "Cerro de la Virgen",
+      "lat": -37.3065427,
+      "lng": -59.2520141,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/7704132409",
+      "name": "Monumento a Raúl Alfonsín",
+      "lat": -37.3342234,
+      "lng": -59.1321914,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/7770651270",
+      "name": "León",
+      "lat": -37.3354814,
+      "lng": -59.1366773,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/7770651271",
+      "name": "Leona",
+      "lat": -37.3355676,
+      "lng": -59.1362226,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/7998184195",
+      "name": "La cascada",
+      "lat": -37.3638094,
+      "lng": -59.0984446,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889739",
+      "name": "1",
+      "lat": -37.3287764,
+      "lng": -59.1530003,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889740",
+      "name": "2",
+      "lat": -37.3292295,
+      "lng": -59.1534993,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889741",
+      "name": "5",
+      "lat": -37.3295419,
+      "lng": -59.1541187,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889742",
+      "name": "4",
+      "lat": -37.3296854,
+      "lng": -59.1537117,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889743",
+      "name": "11",
+      "lat": -37.328858,
+      "lng": -59.1546496,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889744",
+      "name": "10",
+      "lat": -37.3291057,
+      "lng": -59.1546708,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889745",
+      "name": "7",
+      "lat": -37.3297501,
+      "lng": -59.1546921,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889746",
+      "name": "6",
+      "lat": -37.329677,
+      "lng": -59.1544443,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889747",
+      "name": "3",
+      "lat": -37.3294377,
+      "lng": -59.1534286,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889748",
+      "name": "8",
+      "lat": -37.3295194,
+      "lng": -59.154508,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889749",
+      "name": "9",
+      "lat": -37.329297,
+      "lng": -59.1544939,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889750",
+      "name": "13",
+      "lat": -37.3286936,
+      "lng": -59.1546266,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889752",
+      "name": "Inicio",
+      "lat": -37.3284819,
+      "lng": -59.1523459,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8000889758",
+      "name": "14",
+      "lat": -37.3286067,
+      "lng": -59.1543652,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8004548614",
+      "name": "Guillermo Rawson",
+      "lat": -37.3360093,
+      "lng": -59.1360362,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8004548615",
+      "name": "Parque Encantado",
+      "lat": -37.3404351,
+      "lng": -59.1335612,
+      "osmCategory": "leisure=park",
+      "categoryGroup": "green",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8004548616",
+      "name": "Plazoleta Pinocho",
+      "lat": -37.3379178,
+      "lng": -59.1378856,
+      "osmCategory": "leisure=park",
+      "categoryGroup": "green",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8105390257",
+      "name": "Basilico",
+      "lat": -37.3152832,
+      "lng": -59.137803,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8105628128",
+      "name": "Constancio Vigil",
+      "lat": -37.3092012,
+      "lng": -59.140606,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8105628147",
+      "name": "Monumento a la Democracia",
+      "lat": -37.3146207,
+      "lng": -59.1365682,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8105628148",
+      "name": "San Martín",
+      "lat": -37.3267878,
+      "lng": -59.1475762,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8105628149",
+      "name": "Cervantes",
+      "lat": -37.3260898,
+      "lng": -59.1472081,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8105628150",
+      "name": "Monseñor de Andrea",
+      "lat": -37.3260927,
+      "lng": -59.1472718,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8105628151",
+      "name": "La Biblia",
+      "lat": -37.3265711,
+      "lng": -59.1484574,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8109879510",
+      "name": "Virgen",
+      "lat": -37.3138066,
+      "lng": -59.1170578,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8109879511",
+      "name": "Rotary Club",
+      "lat": -37.3139149,
+      "lng": -59.1163758,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8112012138",
+      "name": "Mario Clavell",
+      "lat": -37.315518,
+      "lng": -59.1142401,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8112012139",
+      "name": "Athenas",
+      "lat": -37.3336008,
+      "lng": -59.1358541,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8112012159",
+      "name": "Jorge Newbery",
+      "lat": -37.3359558,
+      "lng": -59.1378526,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8112012160",
+      "name": "Monumento a Arturo Illia",
+      "lat": -37.33829,
+      "lng": -59.1373741,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8112012164",
+      "name": "Jardín de la Paz",
+      "lat": -37.3387994,
+      "lng": -59.1368202,
+      "osmCategory": "leisure=park",
+      "categoryGroup": "green",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8112012167",
+      "name": "Ave María",
+      "lat": -37.3405363,
+      "lng": -59.1378847,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8112012180",
+      "name": "María Auxiliadora",
+      "lat": -37.352,
+      "lng": -59.1314407,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8112012191",
+      "name": "Colectividad Italiana",
+      "lat": -37.3315766,
+      "lng": -59.1242676,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8112675239",
+      "name": "Mercado de Pulgas \"San Juan Bosco\"",
+      "lat": -37.326175,
+      "lng": -59.1472075,
+      "osmCategory": "amenity=marketplace",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8133045630",
+      "name": "Dálmata Jorgito",
+      "lat": -37.334563,
+      "lng": -59.1203317,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8285661889",
+      "name": "El Cerrito",
+      "lat": -37.3324368,
+      "lng": -59.1214387,
+      "osmCategory": "tourism=viewpoint",
+      "categoryGroup": "viewpoint",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8285661890",
+      "name": "Cartel de Tandil",
+      "lat": -37.3428483,
+      "lng": -59.1320839,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8285661891",
+      "name": "Portal de la Indiana",
+      "lat": -37.2872264,
+      "lng": -59.1017841,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8375754861",
+      "name": "Tsunami",
+      "lat": -37.3506622,
+      "lng": -59.1325813,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8375754862",
+      "name": "Acariciando lo áspero",
+      "lat": -37.3505988,
+      "lng": -59.1326915,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8375754863",
+      "name": "Espertando",
+      "lat": -37.3506719,
+      "lng": -59.1327859,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8375754864",
+      "name": "Elicoidé",
+      "lat": -37.3507374,
+      "lng": -59.1326771,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8375754865",
+      "name": "Opresión",
+      "lat": -37.3506675,
+      "lng": -59.1326843,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8668723284",
+      "name": "Bicentenario de la Revolución de Mayo",
+      "lat": -37.3416607,
+      "lng": -59.122315,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8669552705",
+      "name": "Sagrada Familia",
+      "lat": -37.3757941,
+      "lng": -59.2060962,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8775517148",
+      "name": "Iglú",
+      "lat": -37.310935,
+      "lng": -59.1127638,
+      "osmCategory": "amenity=ice_cream",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8974897334",
+      "name": "Estación 4 \"El Legado\"",
+      "lat": -37.3451497,
+      "lng": -59.08727,
+      "osmCategory": "tourism=information",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8974897339",
+      "name": "Estación 1 \"La Piedra\"",
+      "lat": -37.3398408,
+      "lng": -59.105524,
+      "osmCategory": "tourism=information",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8994418439",
+      "name": "La Concha",
+      "lat": -37.3136456,
+      "lng": -59.163768,
+      "osmCategory": "leisure=sports_centre",
+      "categoryGroup": "sport",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8999754175",
+      "name": "Estación 2 \"Los Picapedreros\"",
+      "lat": -37.3400005,
+      "lng": -59.0980243,
+      "osmCategory": "tourism=information",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8999775443",
+      "name": "Triceratops",
+      "lat": -37.338305,
+      "lng": -59.1129667,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8999775444",
+      "name": "Quetzalcoatlus",
+      "lat": -37.3368143,
+      "lng": -59.1136431,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/8999775445",
+      "name": "Parasaurolophus",
+      "lat": -37.3369925,
+      "lng": -59.1132646,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/9248839876",
+      "name": "Manantial",
+      "lat": -37.3617231,
+      "lng": -59.1698052,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/9248839877",
+      "name": "Bosque de Pinos",
+      "lat": -37.3614716,
+      "lng": -59.1693397,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/9253825122",
+      "name": "Monumento a los Picapedreros",
+      "lat": -37.3632087,
+      "lng": -59.1398319,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/9396900227",
+      "name": "Granero 66",
+      "lat": -37.3696895,
+      "lng": -59.1117962,
+      "osmCategory": "tourism=museum",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/9396900228",
+      "name": "Granero 66",
+      "lat": -37.369829,
+      "lng": -59.1118382,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/9567135555",
+      "name": "Beer House",
+      "lat": -37.3338145,
+      "lng": -59.1320238,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/9814513634",
+      "name": "Pizzeria ChabellaChola",
+      "lat": -37.316474,
+      "lng": -59.1404782,
+      "osmCategory": "amenity=restaurant",
+      "categoryGroup": "food",
+      "address": "Uriburu Sur 711",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/9866900717",
+      "name": "Iglesia San Ramón",
+      "lat": -37.2966155,
+      "lng": -59.0875504,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/9921482717",
+      "name": "El Mirador",
+      "lat": -37.346093,
+      "lng": -59.133283,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/10061344924",
+      "name": "Nogales Arriba",
+      "lat": -37.3276798,
+      "lng": -59.1608308,
+      "osmCategory": "leisure=sports_centre",
+      "categoryGroup": "sport",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/10062600796",
+      "name": "Nogales Abajo",
+      "lat": -37.3268842,
+      "lng": -59.1596181,
+      "osmCategory": "leisure=sports_centre",
+      "categoryGroup": "sport",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/10062600814",
+      "name": "Centro de Montaña Tandil",
+      "lat": -37.3460277,
+      "lng": -59.169741,
+      "osmCategory": "leisure=sports_centre",
+      "categoryGroup": "sport",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/10700413338",
+      "name": "Monumento a Marconi",
+      "lat": -37.3205188,
+      "lng": -59.13259,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/10784798689",
+      "name": "Argentinosaurio",
+      "lat": -37.3369737,
+      "lng": -59.1144387,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/11228927337",
+      "name": "Iglesia Reformada Evangélica",
+      "lat": -37.3273033,
+      "lng": -59.1447191,
+      "osmCategory": "amenity=place_of_worship",
+      "categoryGroup": "culture",
+      "address": "Alberdi 748",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/11252048437",
+      "name": "Biblioteca Ferrocarril Sud Tandil",
+      "lat": -37.3134123,
+      "lng": -59.1368215,
+      "osmCategory": "amenity=library",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/11448593581",
+      "name": "Ogham",
+      "lat": -37.3271992,
+      "lng": -59.1355026,
+      "osmCategory": "amenity=pub",
+      "categoryGroup": "food",
+      "address": "General Pinto 636",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/11732320043",
+      "name": "Cartel de Tandil",
+      "lat": -37.3136311,
+      "lng": -59.1166652,
+      "osmCategory": "tourism=attraction",
+      "categoryGroup": "other",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12216919501",
+      "name": "Bbiblioteca Valor",
+      "lat": -37.3186855,
+      "lng": -59.1559118,
+      "osmCategory": "amenity=library",
+      "categoryGroup": "culture",
+      "address": "Bariffi 268",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12222397169",
+      "name": "Eva Perón",
+      "lat": -37.3186727,
+      "lng": -59.1555514,
+      "osmCategory": "tourism=artwork",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12305193931",
+      "name": "ENRI'S",
+      "lat": -37.3282139,
+      "lng": -59.1332406,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": "Belgrano 739",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12407314753",
+      "name": "Bibllioteca popular \"Mariano Moreno\"",
+      "lat": -37.3115282,
+      "lng": -59.1281736,
+      "osmCategory": "amenity=library",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12474953359",
+      "name": "Pico deporte",
+      "lat": -37.3006334,
+      "lng": -59.1288689,
+      "osmCategory": "leisure=pitch",
+      "categoryGroup": "sport",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12500802542",
+      "name": "Brothers bar",
+      "lat": -37.3245836,
+      "lng": -59.1340773,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": "Alem 661",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12500802543",
+      "name": "Nexus cafe",
+      "lat": -37.3268977,
+      "lng": -59.1295549,
+      "osmCategory": "amenity=cafe",
+      "categoryGroup": "food",
+      "address": "Belgrano 975",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12500802544",
+      "name": "Kinga cerveceria artesanal",
+      "lat": -37.3232586,
+      "lng": -59.1386247,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": "General Rodríguez 872",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12500802545",
+      "name": "Barna Tandil",
+      "lat": -37.3235626,
+      "lng": -59.1381876,
+      "osmCategory": "amenity=bar",
+      "categoryGroup": "food",
+      "address": "General Rodríguez 831",
+      "openingHours": null
+    },
+    {
+      "osmId": "node/12500802547",
+      "name": "Chori&burger",
+      "lat": -37.3268978,
+      "lng": -59.1346903,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/13050197217",
+      "name": "Espacio de Memoria, Verdad y Justicia",
+      "lat": -37.3466426,
+      "lng": -59.1714302,
+      "osmCategory": "historic=memorial",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/14119282859",
+      "name": "Biblioteca Club Defensa",
+      "lat": -37.3325009,
+      "lng": -59.1429985,
+      "osmCategory": "amenity=library",
+      "categoryGroup": "culture",
+      "address": null,
+      "openingHours": null
+    },
+    {
+      "osmId": "node/14119282860",
+      "name": "CAntina Club Defensa",
+      "lat": -37.3323964,
+      "lng": -59.1430387,
+      "osmCategory": "amenity=fast_food",
+      "categoryGroup": "food",
+      "address": null,
+      "openingHours": null
+    }
+  ]
+}

@@ -56,3 +56,8 @@ descartada, motivo (SPEC sección 0).
 - **Decisión:** la vista `route_stats` expone `primary_type` y contadores; la composición porcentual por grupo para la ficha se calcula en `queries.ts` con una consulta propia.
 - **Alternativa descartada:** columnas JSON de composición en la vista.
 - **Motivo:** Postgres 17 + PostgREST devuelven JSON incómodo de tipar con los tipos generados; una consulta con `group by` es directa y tipada.
+
+### D-011 Overpass con mirrors y el baneo de overpass-api.de
+- **Decisión:** `fetch-tandil.mjs` recorre una lista de endpoints (mail.ru mirror primero, luego overpass-api.de y osm.ch) con `User-Agent` propio.
+- **Alternativa descartada:** solo overpass-api.de.
+- **Motivo:** la IP compartida de esta máquina está baneada permanentemente por overpass-api.de; los mirrors de la misma red de Overpass sirven datos ODbL idénticos. El repo registra el orden y cualquier endpoint sirve.
