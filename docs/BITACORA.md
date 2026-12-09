@@ -250,6 +250,48 @@ request). Regla operativa: usar SIEMPRE `http://127.0.0.1:3000` en local.
 Cualquier mail de prueba genera un usuario nuevo automáticamente por el
 trigger de la fase 1: no hay registro manual.
 
+### Fase 5: modo recorrer y valoraciones
+
+La pieza más interactiva del MVP, con dos trompis arquitectónicos:
+
+1. **El barrel de `shared/lib` cruzaba capas accidentalmente.** El hook de
+   geolocalización importaba `distanceMeters` desde `@/shared/lib` (el
+   barrel), y el barrel a su vez re-exportaba `auth-guard` → `supabase-server`
+   → `next/headers`. Resultado: el build fallaba con "next/headers en un
+   Client Component". Solución de raíz: dividir el archivo de clientes de
+   Supabase en tres módulos explícitos (`supabase-server`, `supabase-public`,
+   `supabase-browser`: solo el primero toca `next/headers`) y hacer que los
+   módulos cliente importen geo directo. Lección: un barrel con TODO es un
+   acoplamiento encubierto entre server y client.
+
+2. **Colisión de nombres**: escribí un hook sobre `queries.ts` y pisé las
+   consultas del servidor. Restauradas desde git y el hook vive en
+   `hooks/use-walkthrough.ts`. Lección: nombres por responsabilidad, no por
+   conveniencia.
+
+La implementación:
+
+- `useWalkthrough`: máquina de estados (walking/completed) que avanza
+  automáticamente al marcar la parada actual.
+- `useGeolocation`: `watchPosition` opcional; solo muestra la distancia a la
+  próxima parada (nunca verifica visitas, SPEC 2.11).
+- `Walkthrough`: mapa a pantalla completa + panel inferior con la parada
+  actual; "Marcar como visitada" y "Puntuar" (1-5) llaman al Server Action
+  `completeStop` (upsert por usuario+parada), que verifica sesión primero
+  (defensa en profundidad + RLS).
+- Sin login: aviso no bloqueante "Para marcar y puntuar ingresá acá".
+- Todas marcadas: pantalla "¡Recorrido completado!".
+
+**Verificado end-to-end en el explorador (con y sin sesión)**:
+- anónimo: hint de login aparece, sin marcas
+- sesión activa: 4 marcas + 1 puntuación de 5 → DB: `rating_count 2,
+  rating_avg 5.00, completions_count 1` (2 valoraciones porque había una del
+  seed), avance automático 1→2→3→4, pantalla de completado, y `route_stats`
+  refleja los agregados al instante.
+
+También quedó en su propio archivo `stop-queries.ts` la parte de consultas de
+paradas/trazas (queries.ts había superado las 200 líneas del spec).
+
 ---
 
 ## Cómo correr este proyecto hoy
