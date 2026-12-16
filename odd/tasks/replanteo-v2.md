@@ -45,7 +45,10 @@ Citado del PDF "Trazo — idea replanteada y hoja de ruta" (Merlina, 15/12/2026)
 - T7 (S9): imagen story + tarjeta de completado + eventos analítica. — done
   (story verificada en vivo; started/completed ya en T3, shared en este)
 - T8: checks completos (lint/tsc/test/RLS/build), verificación en navegador,
-  README/BITACORA/DECISIONS al día. — pending
+  README/BITACORA/DECISIONS al día. — done (lint 0 errores, tsc limpio,
+  25/25 dominio, RLS 22/22, build verde; páginas 200 en vivo: home,
+  explorador, ficha, recorrer, story, sitemap; login/panel admin contra
+  cloud en D-021)
 
 ## Log
 

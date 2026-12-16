@@ -513,3 +513,15 @@ valoración (o sin cuenta, con resumen y compartir); botón Compartir usa
 navigator.share con fallback al portapapeles y registra el evento `shared`.
 Verificado en vivo: /story responde PNG 85037 bytes; OG 200 con la URL del
 meta tag.
+
+## 2026-12-16 — Cierre del replanteo v2 (SPEC v2 completa)
+
+Estado final: lint sin errores, tsc limpio, 25/25 tests de dominio, RLS 22/22,
+build de producción verde. Verificado en vivo con `next start`: home,
+explorador (destacados primero + chips de modo), ficha con OG, recorrer
+(mapa llenando la pantalla, marcado que persiste y retoma), story 1080×1920,
+sitemap y guard de /admin (anónimo → /ingresar).
+
+Pendiente solo lo que exige el mundo real (README "Requiere acción humana"):
+proyecto Supabase de producción + Google OAuth + OTP real (D-021), MapTiler
+opcional, pruebas en dispositivos físicos, Vercel.

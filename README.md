@@ -39,6 +39,7 @@ cp .env.example .env.local
 | `pnpm lint` / `pnpm typecheck` | ESLint (reglas del SPEC 6) y TS strict |
 | `pnpm test` | Unitarios de `domain/` (Vitest) |
 | `pnpm test:rls` | RLS contra el Postgres local (necesita `pnpm db:up`) |
+| `pnpm db:types` | regenera los tipos TS desde el Postgres local |
 | `pnpm test:e2e` | Playwright en viewport móvil (necesita `pnpm dev` arriba) |
 | `pnpm db:up` | Postgres local sin Docker: init + migraciones + seed + import OSM (puerto 54322) |
 | `pnpm db:down` | Detiene el Postgres local |
@@ -61,8 +62,8 @@ El stack local ya no usa Supabase CLI ni contenedores:
   proyecto de Supabase de producción (punto 1 de "Requiere acción humana").
 - Las pruebas de RLS (`pnpm test:rls`) no usan Auth: abren conexiones como los
   roles `anon`/`authenticated` con claims JWT simulados, y valen igual.
-- Regenerar los tipos TS (`src/shared/types/database.ts`) requiere el stack
-  completo de Supabase; el archivo actual ya está generado y versionado.
+- Regenerar los tipos TS: `pnpm db:types` (`scripts/gen-types.mjs`) los genera
+  desde el Postgres local de D-021, sin stack de Supabase.
 
 ## Requiere acción humana (SPEC sección 14)
 
@@ -72,8 +73,9 @@ proyecto funciona sin ellas:
 1. **Proyecto de Supabase de producción**: crearlo en supabase.com y reemplazar
    las dos variables `NEXT_PUBLIC_SUPABASE_*` por las del proyecto real. Acá se
    prueban además los flujos con sesión que el entorno local no emula (D-021).
-2. **Clave de MapTiler** real, y confirmar en sus términos que el cacheo
-   offline de tiles está permitido (lo requiere la función de descarga).
+2. **Clave de MapTiler** real (opcional: sin ella el mapa usa tiles OSM). El
+   offline liviano (D-024) ya no precachea tiles, así que no requiere
+   confirmación de términos de cacheo.
 3. **Proveedores de Auth**: configurar Google OAuth y las URLs de redirección
    en el dashboard de Supabase.
 4. **Pruebas en dispositivos reales**: instalación de la PWA, login dentro de
