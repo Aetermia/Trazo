@@ -156,6 +156,10 @@ async function main() {
     // 11. place_reports: insert own, cannot read others
     {
       const placeId = "00000000-0000-0000-0000-000000000001";
+      await admin.query(
+        "delete from place_reports where user_id = $1 and created_at >= date_trunc('day', now())",
+        [USER_B],
+      );
       let insertOk = true;
       try {
         await rowsOf(

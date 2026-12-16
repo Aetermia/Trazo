@@ -1,55 +1,193 @@
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
-          Tables: {
-            "cities": {
-                  Row: {
-                    "center_lat": number,"center_lng": number,"id": string,"name": string,"slug": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "center_lat": number,"center_lng": number,"id"?: string,"name": string,"slug": string
-                  }
-                  Update: {
-                    "center_lat"?: number,"center_lng"?: number,"id"?: string,"name"?: string,"slug"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"place_reports": {
-                  Row: {
-                    "comment": string | null,"created_at": string,"id": string,"place_id": string,"reason": Database["public"]['Enums']["report_reason"],"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "comment"?: string | null,"created_at"?: string,"id"?: string,"place_id": string,"reason": Database["public"]['Enums']["report_reason"],"user_id": string
-                  }
-                  Update: {
-                    "comment"?: string | null,"created_at"?: string,"id"?: string,"place_id"?: string,"reason"?: Database["public"]['Enums']["report_reason"],"user_id"?: string
-                  }
-                  Relationships: [
-                    {
+  "public": {
+    Tables: {
+      "cities": {
+      Row: {
+        "id": string,"slug": string,"name": string,"center_lat": number,"center_lng": number
+      }
+      ComputedFields: never
+      Insert: {
+        "id"?: string,"slug": string,"name": string,"center_lat": number,"center_lng": number
+      }
+      Update: {
+        "id"?: string,"slug"?: string,"name"?: string,"center_lat"?: number,"center_lng"?: number
+      }
+      Relationships: [
+      
+      ]
+    },"_localdb_migrations": {
+      Row: {
+        "name": string,"applied_at": string
+      }
+      ComputedFields: never
+      Insert: {
+        "name": string,"applied_at"?: string
+      }
+      Update: {
+        "name"?: string,"applied_at"?: string
+      }
+      Relationships: [
+      
+      ]
+    },"profiles": {
+      Row: {
+        "id": string,"display_name": string,"created_at": string,"role": Database["public"]['Enums']["user_role"]
+      }
+      ComputedFields: never
+      Insert: {
+        "id": string,"display_name": string,"created_at"?: string,"role"?: Database["public"]['Enums']["user_role"]
+      }
+      Update: {
+        "id"?: string,"display_name"?: string,"created_at"?: string,"role"?: Database["public"]['Enums']["user_role"]
+      }
+      Relationships: [
+      {
+      foreignKeyName: "profiles_id_fkey"
+      columns: ["id"]
+isOneToOne: false
+      referencedRelation: "auth.users"
+      referencedColumns: ["id"]
+    }
+      ]
+    },"places": {
+      Row: {
+        "id": string,"city_id": string,"osm_id": string | null,"name": string,"lat": number,"lng": number,"osm_category": string,"category_group": Database["public"]['Enums']["category_group"],"address": string | null,"opening_hours": string | null,"is_active": boolean,"updated_at": string,"manually_corrected": boolean
+      }
+      ComputedFields: never
+      Insert: {
+        "id"?: string,"city_id": string,"osm_id"?: string | null,"name": string,"lat": number,"lng": number,"osm_category": string,"category_group": Database["public"]['Enums']["category_group"],"address"?: string | null,"opening_hours"?: string | null,"is_active"?: boolean,"updated_at"?: string,"manually_corrected"?: boolean
+      }
+      Update: {
+        "id"?: string,"city_id"?: string,"osm_id"?: string | null,"name"?: string,"lat"?: number,"lng"?: number,"osm_category"?: string,"category_group"?: Database["public"]['Enums']["category_group"],"address"?: string | null,"opening_hours"?: string | null,"is_active"?: boolean,"updated_at"?: string,"manually_corrected"?: boolean
+      }
+      Relationships: [
+      {
+      foreignKeyName: "places_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    }
+      ]
+    },"routes": {
+      Row: {
+        "id": string,"city_id": string,"author_id": string,"slug": string,"title": string,"description": string | null,"status": Database["public"]['Enums']["route_status"],"walk_minutes_total": number | null,"published_at": string | null,"created_at": string,"updated_at": string,"mode": Database["public"]['Enums']["route_mode"],"version": number,"is_featured": boolean
+      }
+      ComputedFields: never
+      Insert: {
+        "id"?: string,"city_id": string,"author_id": string,"slug": string,"title": string,"description"?: string | null,"status"?: Database["public"]['Enums']["route_status"],"walk_minutes_total"?: number | null,"published_at"?: string | null,"created_at"?: string,"updated_at"?: string,"mode"?: Database["public"]['Enums']["route_mode"],"version"?: number,"is_featured"?: boolean
+      }
+      Update: {
+        "id"?: string,"city_id"?: string,"author_id"?: string,"slug"?: string,"title"?: string,"description"?: string | null,"status"?: Database["public"]['Enums']["route_status"],"walk_minutes_total"?: number | null,"published_at"?: string | null,"created_at"?: string,"updated_at"?: string,"mode"?: Database["public"]['Enums']["route_mode"],"version"?: number,"is_featured"?: boolean
+      }
+      Relationships: [
+      {
+      foreignKeyName: "routes_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routes_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+      ]
+    },"route_stops": {
+      Row: {
+        "id": string,"route_id": string,"place_id": string,"position": number,"stay_minutes": number,"note": string | null,"leg_mode": Database["public"]['Enums']["leg_mode"]
+      }
+      ComputedFields: never
+      Insert: {
+        "id"?: string,"route_id": string,"place_id": string,"position": number,"stay_minutes": number,"note"?: string | null,"leg_mode"?: Database["public"]['Enums']["leg_mode"]
+      }
+      Update: {
+        "id"?: string,"route_id"?: string,"place_id"?: string,"position"?: number,"stay_minutes"?: number,"note"?: string | null,"leg_mode"?: Database["public"]['Enums']["leg_mode"]
+      }
+      Relationships: [
+      {
+      foreignKeyName: "route_stops_route_id_fkey"
+      columns: ["route_id"]
+isOneToOne: false
+      referencedRelation: "routes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "route_stops_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    }
+      ]
+    },"stop_completions": {
+      Row: {
+        "user_id": string,"stop_id": string,"completed_at": string
+      }
+      ComputedFields: never
+      Insert: {
+        "user_id": string,"stop_id": string,"completed_at"?: string
+      }
+      Update: {
+        "user_id"?: string,"stop_id"?: string,"completed_at"?: string
+      }
+      Relationships: [
+      {
+      foreignKeyName: "stop_completions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stop_completions_stop_id_fkey"
+      columns: ["stop_id"]
+isOneToOne: false
+      referencedRelation: "route_stops"
+      referencedColumns: ["id"]
+    }
+      ]
+    },"route_ratings": {
+      Row: {
+        "route_id": string,"user_id": string,"route_version": number,"rating": number,"would_recommend": boolean | null,"created_at": string
+      }
+      ComputedFields: never
+      Insert: {
+        "route_id": string,"user_id": string,"route_version": number,"rating": number,"would_recommend"?: boolean | null,"created_at"?: string
+      }
+      Update: {
+        "route_id"?: string,"user_id"?: string,"route_version"?: number,"rating"?: number,"would_recommend"?: boolean | null,"created_at"?: string
+      }
+      Relationships: [
+      {
+      foreignKeyName: "route_ratings_route_id_fkey"
+      columns: ["route_id"]
+isOneToOne: false
+      referencedRelation: "routes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "route_ratings_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+      ]
+    },"place_reports": {
+      Row: {
+        "id": string,"place_id": string,"user_id": string,"reason": Database["public"]['Enums']["report_reason"],"comment": string | null,"created_at": string
+      }
+      ComputedFields: never
+      Insert: {
+        "id"?: string,"place_id": string,"user_id": string,"reason": Database["public"]['Enums']["report_reason"],"comment"?: string | null,"created_at"?: string
+      }
+      Update: {
+        "id"?: string,"place_id"?: string,"user_id"?: string,"reason"?: Database["public"]['Enums']["report_reason"],"comment"?: string | null,"created_at"?: string
+      }
+      Relationships: [
+      {
       foreignKeyName: "place_reports_place_id_fkey"
       columns: ["place_id"]
 isOneToOne: false
@@ -62,168 +200,62 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
-                  ]
-                },"places": {
-                  Row: {
-                    "address": string | null,"category_group": Database["public"]['Enums']["category_group"],"city_id": string,"id": string,"is_active": boolean,"lat": number,"lng": number,"name": string,"opening_hours": string | null,"osm_category": string,"osm_id": string | null,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "address"?: string | null,"category_group": Database["public"]['Enums']["category_group"],"city_id": string,"id"?: string,"is_active"?: boolean,"lat": number,"lng": number,"name": string,"opening_hours"?: string | null,"osm_category": string,"osm_id"?: string | null,"updated_at"?: string
-                  }
-                  Update: {
-                    "address"?: string | null,"category_group"?: Database["public"]['Enums']["category_group"],"city_id"?: string,"id"?: string,"is_active"?: boolean,"lat"?: number,"lng"?: number,"name"?: string,"opening_hours"?: string | null,"osm_category"?: string,"osm_id"?: string | null,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "places_city_id_fkey"
-      columns: ["city_id"]
-isOneToOne: false
-      referencedRelation: "cities"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"profiles": {
-                  Row: {
-                    "created_at": string,"display_name": string,"id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"display_name": string,"id": string
-                  }
-                  Update: {
-                    "created_at"?: string,"display_name"?: string,"id"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"route_stops": {
-                  Row: {
-                    "id": string,"note": string | null,"place_id": string,"position": number,"route_id": string,"stay_minutes": number
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "id"?: string,"note"?: string | null,"place_id": string,"position": number,"route_id": string,"stay_minutes": number
-                  }
-                  Update: {
-                    "id"?: string,"note"?: string | null,"place_id"?: string,"position"?: number,"route_id"?: string,"stay_minutes"?: number
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "route_stops_place_id_fkey"
-      columns: ["place_id"]
-isOneToOne: false
-      referencedRelation: "places"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "route_stops_route_id_fkey"
-      columns: ["route_id"]
-isOneToOne: false
-      referencedRelation: "route_stats"
-      referencedColumns: ["route_id"]
-    },{
-      foreignKeyName: "route_stops_route_id_fkey"
+      ]
+    },"route_events": {
+      Row: {
+        "id": number,"route_id": string,"user_id": string | null,"event": Database["public"]['Enums']["route_event_kind"],"created_at": string
+      }
+      ComputedFields: never
+      Insert: {
+        "id"?: number,"route_id": string,"user_id"?: string | null,"event": Database["public"]['Enums']["route_event_kind"],"created_at"?: string
+      }
+      Update: {
+        "id"?: number,"route_id"?: string,"user_id"?: string | null,"event"?: Database["public"]['Enums']["route_event_kind"],"created_at"?: string
+      }
+      Relationships: [
+      {
+      foreignKeyName: "route_events_route_id_fkey"
       columns: ["route_id"]
 isOneToOne: false
       referencedRelation: "routes"
       referencedColumns: ["id"]
-    }
-                  ]
-                },"routes": {
-                  Row: {
-                    "author_id": string,"city_id": string,"created_at": string,"description": string | null,"id": string,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["route_status"],"title": string,"updated_at": string,"walk_minutes_total": number | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "author_id": string,"city_id": string,"created_at"?: string,"description"?: string | null,"id"?: string,"published_at"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["route_status"],"title": string,"updated_at"?: string,"walk_minutes_total"?: number | null
-                  }
-                  Update: {
-                    "author_id"?: string,"city_id"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"published_at"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["route_status"],"title"?: string,"updated_at"?: string,"walk_minutes_total"?: number | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "routes_author_id_fkey"
-      columns: ["author_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
     },{
-      foreignKeyName: "routes_city_id_fkey"
-      columns: ["city_id"]
-isOneToOne: false
-      referencedRelation: "cities"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"stop_completions": {
-                  Row: {
-                    "completed_at": string,"rating": number | null,"stop_id": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "completed_at"?: string,"rating"?: number | null,"stop_id": string,"user_id": string
-                  }
-                  Update: {
-                    "completed_at"?: string,"rating"?: number | null,"stop_id"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "stop_completions_stop_id_fkey"
-      columns: ["stop_id"]
-isOneToOne: false
-      referencedRelation: "route_stops"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "stop_completions_user_id_fkey"
+      foreignKeyName: "route_events_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
-                  ]
-                }
-          }
-          Views: {
-            "place_report_counts": {
-                  Row: {
-                    "place_id": string,"reports_count": number | null
-                  }
-                  ComputedFields: never
-                  Relationships: [
-                    {
-      foreignKeyName: "place_reports_place_id_fkey"
-      columns: ["place_id"]
-isOneToOne: false
-      referencedRelation: "places"
-      referencedColumns: ["id"]
+      ]
     }
-                  ]
-                },"route_stats": {
-                  Row: {
-                    "city_id": string,"completions_count": number | null,"created_at": string,"description": string | null,"primary_type": Database["public"]['Enums']["category_group"] | null,"published_at": string | null,"rating_avg": number | null,"rating_count": number | null,"route_id": string,"slug": string,"status": Database["public"]['Enums']["route_status"],"stay_minutes_total": number | null,"stops_count": number | null,"title": string,"walk_minutes_total": number | null
-                  }
-                  ComputedFields: never
-                  Relationships: [
-                    {
-      foreignKeyName: "routes_city_id_fkey"
-      columns: ["city_id"]
-isOneToOne: false
-      referencedRelation: "cities"
-      referencedColumns: ["id"]
     }
-                  ]
-                }
-          }
-          Functions: {
-            [_ in never]: never
-          }
-          Enums: {
-            "category_group": "green"|"food"|"culture"|"sport"|"viewpoint"|"heritage"|"other","report_reason": "closed"|"moved"|"wrong_info"|"other","route_status": "draft"|"published"
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
+    Views: {
+      "place_report_counts": {
+        Row: {
+          "place_id": string,"reports_count": number | null
         }
+        Relationships: [
+        
+        ]
+      },"route_stats": {
+        Row: {
+          "route_id": string,"city_id": string,"slug": string,"title": string,"description": string | null,"status": Database["public"]['Enums']["route_status"],"mode": Database["public"]['Enums']["route_mode"],"version": number,"is_featured": boolean,"walk_minutes_total": number | null,"published_at": string | null,"created_at": string,"stops_count": number | null,"stay_minutes_total": number | null,"rating_count": number | null,"rating_avg": number | null,"completions_count": number | null,"started_count": number | null,"primary_type": Database["public"]['Enums']["category_group"] | null
+        }
+        Relationships: [
+        
+        ]
+      }
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      "category_group": "green" | "food" | "culture" | "sport" | "viewpoint" | "heritage" | "other","leg_mode": "walk" | "drive","report_reason": "closed" | "moved" | "wrong_info" | "other","route_event_kind": "started" | "completed" | "shared","route_mode": "walk" | "drive" | "mixed","route_status": "draft" | "hidden" | "published","user_role": "user" | "creator" | "admin"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
 }
 
 type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
@@ -316,29 +348,11 @@ export type Enums<
   ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
   : never
 
-export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-  : never
-
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
-          Enums: {
-            "category_group": ["green", "food", "culture", "sport", "viewpoint", "heritage", "other"],"report_reason": ["closed", "moved", "wrong_info", "other"],"route_status": ["draft", "published"]
-          }
-        }
+  "public": {
+    Enums: {
+      "category_group": ["green", "food", "culture", "sport", "viewpoint", "heritage", "other"],"leg_mode": ["walk", "drive"],"report_reason": ["closed", "moved", "wrong_info", "other"],"route_event_kind": ["started", "completed", "shared"],"route_mode": ["walk", "drive", "mixed"],"route_status": ["draft", "hidden", "published"],"user_role": ["user", "creator", "admin"]
+    }
+  }
 } as const
+

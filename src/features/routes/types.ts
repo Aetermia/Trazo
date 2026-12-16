@@ -1,3 +1,5 @@
+import type { RouteMode } from "@/shared/types";
+
 export interface TraceStop {
   position: number;
   lat: number;
@@ -14,6 +16,8 @@ export interface RouteCardData {
   ratingAvg: number | null;
   ratingCount: number;
   primaryType: string | null;
+  mode: RouteMode;
+  version: number;
   stops: TraceStop[];
 }
 
@@ -44,12 +48,16 @@ export interface RouteStatsRow {
   title: string;
   description: string | null;
   status: string;
+  mode: RouteMode;
+  version: number;
+  is_featured: boolean;
   stops_count: number | null;
   stay_minutes_total: number | null;
   walk_minutes_total: number | null;
   rating_avg: number | null;
   rating_count: number | null;
   completions_count: number | null;
+  started_count: number | null;
   primary_type: string | null;
   published_at: string | null;
 }

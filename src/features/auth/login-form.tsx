@@ -1,69 +1,149 @@
 "use client";
 
 import { useState } from "react";
-import { requestMagicLink } from "./actions";
+import { useRouter } from "next/navigation";
+import { requestLoginCode, signInWithGoogle, verifyLoginCode } from "./actions";
 import { Button, Field } from "@/shared/ui";
 
+const inputClass =
+  "min-h-11 rounded-sm border border-line-strong bg-paper-raised px-3 text-[15px] focus:outline-accent";
+
 /**
- * Magic link login (SPEC phase 4). Email-only for the MVP local flow;
- * Google OAuth needs human dashboard config (SPEC section 14.3).
+ * Login with Google or a 6-digit email code (SPEC v2 rule 6). No magic link:
+ * the code creates the session in place, which works inside the installed PWA.
  */
 export function LoginForm() {
+  const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const router = useRouter();
+
+  if (sent) return <CodeStep email={email} onVerified={() => router.refresh()} />;
+
+  return <EmailPanel email={email} setEmail={setEmail} onSent={() => setSent(true)} />;
+}
+
+function EmailPanel({
+  email,
+  setEmail,
+  onSent,
+}: {
+  email: string;
+  setEmail: (value: string) => void;
+  onSent: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <CodeRequestForm email={email} setEmail={setEmail} onSent={onSent} />
+      <form action={signInWithGoogle}>
+        <Button type="submit" variant="secondary" className="w-full">
+          Entrar con Google
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+function CodeRequestForm({
+  email,
+  setEmail,
+  onSent,
+}: {
+  email: string;
+  setEmail: (value: string) => void;
+  onSent: () => void;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function requestCode(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true);
-    setError(null);
-    const result = await requestMagicLink(new FormData(event.currentTarget));
+    setPending(true); setError(null);
+    const result = await requestLoginCode(new FormData(event.currentTarget));
     setPending(false);
-    if (result.ok) setSent(true);
+    if (result.ok) onSent();
     else setError(result.error ?? "Error inesperado.");
   }
 
-  if (sent) return <MailSentNotice />;
-
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
-      <LoginFormFields error={error} pending={pending} />
+    <form onSubmit={requestCode} className="flex flex-col gap-3" noValidate>
+      <EmailField email={email} setEmail={setEmail} error={error} />
+      <Button type="submit" disabled={pending}>
+        {pending ? "Enviando…" : "Entrar con código"}
+      </Button>
     </form>
   );
 }
 
-function LoginFormFields({ error, pending }: { error: string | null; pending: boolean }) {
+function EmailField({
+  email,
+  setEmail,
+  error,
+}: {
+  email: string;
+  setEmail: (value: string) => void;
+  error: string | null;
+}) {
   return (
-    <>
-      <Field label="Email" error={error ?? undefined}>
-        {(id) => (
-          <input
-            id={id}
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            className="min-h-11 rounded-sm border border-line-strong bg-paper-raised px-3 text-[15px] focus:outline-accent"
-          />
-        )}
-      </Field>
-      <Button type="submit" disabled={pending}>
-        {pending ? "Enviando…" : "Entrar con enlace"}
-      </Button>
-    </>
+    <Field label="Email" error={error ?? undefined}>
+      {(id) => (
+        <input
+          id={id}
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={inputClass}
+        />
+      )}
+    </Field>
   );
 }
 
-function MailSentNotice() {
+function CodeStep({ email, onVerified }: { email: string; onVerified: () => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function verify(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setError(null);
+    const result = await verifyLoginCode(new FormData(event.currentTarget));
+    setPending(false);
+    if (result.ok) onVerified();
+    else setError(result.error ?? "Error inesperado.");
+  }
+
   return (
-    <div className="rounded-sm border border-line bg-paper-raised p-4">
-      <p className="font-display text-lg font-semibold">Revisá tu correo</p>
-      <p className="mt-1 text-sm text-ink-soft">
-        Te mandamos un enlace para entrar. Abilo desde el mismo navegador.
+    <form onSubmit={verify} className="flex flex-col gap-3" noValidate>
+      <p className="text-sm text-ink-soft">
+        Te mandamos un código de 6 dígitos a <strong>{email}</strong>.
       </p>
-      <p className="mt-2 text-xs text-ink-faint">
-        En desarrollo el mail llega a Mailpit: http://127.0.0.1:54324
-      </p>
-    </div>
+      <CodeField error={error} />
+      <input type="hidden" name="email" value={email} />
+      <Button type="submit" disabled={pending}>
+        {pending ? "Verificando…" : "Verificar código"}
+      </Button>
+    </form>
+  );
+}
+
+function CodeField({ error }: { error: string | null }) {
+  return (
+    <Field label="Código" error={error ?? undefined}>
+      {(id) => (
+        <input
+          id={id}
+          name="token"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="\d{6}"
+          maxLength={6}
+          required
+          className="tnum min-h-11 rounded-sm border border-line-strong bg-paper-raised px-3 text-lg tracking-[0.3em] focus:outline-accent"
+        />
+      )}
+    </Field>
   );
 }

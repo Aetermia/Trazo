@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { RouteMap } from "@/features/map";
+import { logRouteEvent } from "@/features/ratings";
 import { useWalkthrough } from "../hooks/use-walkthrough";
 import { useGeolocation } from "../hooks/use-geolocation";
 import { formatDuration } from "./format";
@@ -10,22 +12,26 @@ import { StopPanel } from "./stop-panel";
 import type { RouteDetail } from "../types";
 
 /**
- * Step-by-step walkthrough (SPEC section 2.11): full-screen map with a bottom
- * panel of stops. Usable without login; marking and rating require it and
- * show a non-blocking hint.
+ * Step-by-step walkthrough (SPEC v2 rule 12): full-screen map with a bottom
+ * panel of stops. Marking stays on the device; the account is requested at
+ * the end, to save the completion and rate.
  */
-export function Walkthrough({ route }: { route: RouteDetail }) {
-  const walk = useWalkthrough(route.stops, []);
+export function Walkthrough({ route, isLoggedIn }: { route: RouteDetail; isLoggedIn: boolean }) {
+  const walk = useWalkthrough(route.slug, route.stops, route.version);
   const current = walk.currentStop;
   const target = current ? { lat: current.placeLat, lng: current.placeLng } : null;
   const geo = useGeolocation(target);
+
+  useEffect(() => {
+    void logRouteEvent({ routeId: route.routeId, event: "started" });
+  }, [route.routeId]);
 
   return (
     <div className="relative min-h-dvh">
       <RouteMap stops={mapStops(route)} height={400} />
       <Header route={route} />
       {walk.state.phase === "completed" ? (
-        <CompletedPanel route={route} />
+        <CompletedPanel route={route} isLoggedIn={isLoggedIn} />
       ) : (
         <BottomPanel>
           <StopPanel

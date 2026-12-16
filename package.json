@@ -15,7 +15,8 @@
     "db:up": "node scripts/local-db.mjs up",
     "db:down": "node scripts/local-db.mjs down",
     "db:gw": "node scripts/local-gateway.mjs start",
-    "db:gw:stop": "node scripts/local-gateway.mjs stop"
+    "db:gw:stop": "node scripts/local-gateway.mjs stop",
+    "db:types": "node scripts/gen-types.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

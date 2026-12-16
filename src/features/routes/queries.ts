@@ -94,7 +94,7 @@ export async function getWalkthroughRoute(slug: string) {
   const { data, error } = await supabase
     .from("route_stats")
     .select("*")
-    .eq("status", "published")
+    .in("status", ["published", "hidden"])
     .eq("slug", slug)
     .maybeSingle();
 
@@ -119,8 +119,7 @@ export async function getRouteBySlug(citySlug: string, slug: string) {
   const { data, error } = await supabase
     .from("route_stats")
     .select("*")
-    .eq("status", "published")
-    
+    .in("status", ["published", "hidden"])
     .eq("slug", slug)
     .maybeSingle();
 
@@ -151,6 +150,8 @@ function toCard(row: RouteStatsRow, citySlug: string, stops: TraceStop[]): Route
     ratingAvg: row.rating_avg,
     ratingCount: row.rating_count ?? 0,
     primaryType: row.primary_type,
+    mode: row.mode ?? "walk",
+    version: row.version ?? 1,
     stops,
   };
 }

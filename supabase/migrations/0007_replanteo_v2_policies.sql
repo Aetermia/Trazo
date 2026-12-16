@@ -157,6 +157,10 @@ create policy ratings_insert_other on route_ratings
     )
   );
 
+-- Re-rating replaces the value (still one row per person)
+create policy ratings_update_own on route_ratings
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
 -- route_events: anyone may report progress; only admin reads raw events
 alter table route_events enable row level security;
 create policy events_insert_any on route_events

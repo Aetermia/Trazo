@@ -5,6 +5,6 @@ export { AppChrome } from "./app-chrome";
 export { useServiceWorker } from "./sw-register";
 export { flushCompletionsQueue, onOnlineSync } from "./sync";
 export { idb } from "./idb";
-export type { QueuedCompletion, SavedRoute } from "./idb";
+export type { QueuedRouteCompletion, SavedRoute } from "./idb";
 export { bboxFromPoints, tileUrlsFor } from "./tile-precache";
 export type { Bbox } from "./tile-precache";

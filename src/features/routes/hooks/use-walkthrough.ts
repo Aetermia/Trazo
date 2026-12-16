@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { RouteStopDetail } from "../types";
+import { loadProgress, saveProgress } from "./device-progress";
 
 export type WalkthroughState =
   | { phase: "walking"; index: number }
@@ -10,59 +11,125 @@ export type WalkthroughState =
 export interface Walkthrough {
   state: WalkthroughState;
   marked: Set<string>;
+  liked: Set<string>;
   mark: (stopId: string) => void;
+  toggleLike: (stopId: string) => void;
   goTo: (index: number) => void;
   allMarked: boolean;
   currentStop: RouteStopDetail | null;
 }
 
+interface Progress {
+  marked: Set<string>;
+  liked: Set<string>;
+  state: WalkthroughState;
+}
+
+interface WalkthroughArgs {
+  routeSlug: string;
+  stops: RouteStopDetail[];
+  version: number;
+  progress: Progress;
+  setProgress: (update: (prev: Progress) => Progress) => void;
+}
+
 /**
- * Walkthrough state machine (SPEC sections 2.7 and 2.11): current stop,
- * visited set, and the completed phase when every stop was marked.
+ * Walkthrough state machine (SPEC v2 rule 6): current stop, visited set and
+ * likes live on the device; no account is needed until the final save.
  */
-export function useWalkthrough(
-  stops: RouteStopDetail[],
-  markedStopIds: string[],
-): Walkthrough {
-  const [state, setState] = useState<WalkthroughState>({
-    phase: "walking",
-    index: firstUnmarked(stops, markedStopIds),
-  });
-  const [marked, setMarked] = useState<Set<string>>(new Set(markedStopIds));
+export function useWalkthrough(routeSlug: string, stops: RouteStopDetail[], version: number): Walkthrough {
+  const [progress, setProgress] = useState<Progress>(() => ({
+    marked: new Set<string>(),
+    liked: new Set<string>(),
+    state: { phase: "walking", index: 0 },
+  }));
 
-  function mark(stopId: string): void {
-    const nextMarked = new Set(marked).add(stopId);
-    setMarked(nextMarked);
+  useEffect(() => {
+    // Intentional setState (via restore): localStorage is unavailable during
+    // SSR, so restoring device progress must wait until after hydration (a
+    // lazy initializer would produce a hydration mismatch on the check marks).
+    restore(setProgress, { routeSlug, stops, version });
+  }, [routeSlug, stops, version]);
 
-    if (state.phase !== "walking" || stops[state.index]?.stopId !== stopId) return;
-    setState(nextStateAfterMark(stops, nextMarked, state.index));
-  }
+  const { marked, liked, state } = progress;
+  const args: WalkthroughArgs = { routeSlug, stops, version, progress, setProgress };
 
   return {
     state,
     marked,
-    mark,
-    goTo: (index: number) => setState({ phase: "walking", index }),
+    liked,
+    ...walkthroughActions(args),
     allMarked: marked.size >= stops.length,
     currentStop: state.phase === "walking" ? stops[state.index] : null,
   };
 }
 
+type RestoreArgs = Pick<WalkthroughArgs, "routeSlug" | "stops" | "version">;
 
-
-function nextStateAfterMark(
-  stops: RouteStopDetail[],
-  nextMarked: Set<string>,
-  currentIndex: number,
-): WalkthroughState {
-  const next = firstUnmarked(stops, [...nextMarked], currentIndex + 1);
-  return next >= stops.length ? { phase: "completed" } : { phase: "walking", index: next };
+/** Restores device progress; an edited route version restarts it. */
+function restore(setProgress: WalkthroughArgs["setProgress"], args: RestoreArgs): void {
+  const saved = loadProgress(args.routeSlug);
+  if (saved.version !== args.version) return;
+  setProgress(() => restoredProgress(args.stops, saved));
 }
 
-function firstUnmarked(stops: RouteStopDetail[], markedIds: string[], from = 0): number {
-  const marked = new Set(markedIds);
-  for (let index = from; index < stops.length; index += 1) {
-    if (!marked.has(stops[index].stopId)) return index;
+function restoredProgress(stops: RouteStopDetail[], saved: { marked: string[]; liked: string[] }): Progress {
+  const marked = new Set(saved.marked);
+  return { marked, liked: new Set(saved.liked), state: stateAfterMarks(stops, marked, 0) };
+}
+
+function walkthroughActions(args: WalkthroughArgs): Pick<Walkthrough, "mark" | "toggleLike" | "goTo"> {
+  const { routeSlug, version, setProgress } = args;
+
+  function persist(nextMarked: Set<string>, nextLiked: Set<string>): void {
+    saveProgress(routeSlug, { version, marked: [...nextMarked], liked: [...nextLiked], legModes: {} });
   }
-  return stops.length;
+
+  return {
+    mark: (stopId: string) => markStop(args, stopId, persist),
+    toggleLike: (stopId: string) => toggleLike(args, stopId, persist),
+    goTo: (index: number) => setProgress((prev) => ({ ...prev, state: { phase: "walking", index } })),
+  };
+}
+
+function markStop(
+  args: WalkthroughArgs,
+  stopId: string,
+  persist: (marked: Set<string>, liked: Set<string>) => void,
+): void {
+  const { stops, progress, setProgress } = args;
+  const nextMarked = new Set(progress.marked).add(stopId);
+  setProgress((prev) => ({
+    ...prev,
+    marked: nextMarked,
+    state:
+      prev.state.phase === "walking" && stops[prev.state.index]?.stopId === stopId
+        ? stateAfterMarks(stops, nextMarked, prev.state.index + 1)
+        : prev.state,
+  }));
+  persist(nextMarked, progress.liked);
+}
+
+function toggleLike(
+  args: WalkthroughArgs,
+  stopId: string,
+  persist: (marked: Set<string>, liked: Set<string>) => void,
+): void {
+  const { progress, setProgress } = args;
+  const nextLiked = new Set(progress.liked);
+  if (nextLiked.has(stopId)) nextLiked.delete(stopId);
+  else nextLiked.add(stopId);
+  setProgress((prev) => ({ ...prev, liked: nextLiked }));
+  persist(progress.marked, nextLiked);
+}
+
+function stateAfterMarks(
+  stops: RouteStopDetail[],
+  marked: Set<string>,
+  from: number,
+): WalkthroughState {
+  for (let index = from; index < stops.length; index += 1) {
+    if (!marked.has(stops[index].stopId)) return { phase: "walking", index };
+  }
+  return { phase: "completed" };
 }

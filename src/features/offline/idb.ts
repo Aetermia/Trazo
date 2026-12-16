@@ -3,11 +3,13 @@ const DB_VERSION = 1;
 export const QUEUE_STORE = "queue";
 export const SAVED_STORE = "saved";
 
-export interface QueuedCompletion {
-  key: string; // `comp:${stopId}`
-  routeSlug: string;
-  stopId: string;
-  rating: number | null;
+export interface QueuedRouteCompletion {
+  key: string; // `route:${slug}`
+  routeId: string;
+  routeVersion: number;
+  stopIds: string[];
+  rating: number | undefined;
+  wouldRecommend: boolean | undefined;
 }
 
 export interface SavedRoute {
@@ -66,8 +68,8 @@ async function withDb<T>(fn: (db: IDBDatabase) => Promise<T>): Promise<T> {
 }
 
 export const idb = {
-  queueCompletion: (completion: QueuedCompletion) => put(QUEUE_STORE, completion),
-  listQueue: () => getAll<QueuedCompletion>(QUEUE_STORE),
+  queueCompletion: (completion: QueuedRouteCompletion) => put(QUEUE_STORE, completion),
+  listQueue: () => getAll<QueuedRouteCompletion>(QUEUE_STORE),
   removeQueued: (key: string) => deleteFrom(QUEUE_STORE, key),
   markSaved: (route: SavedRoute) => put(SAVED_STORE, route),
   listSaved: () => getAll<SavedRoute>(SAVED_STORE),
