@@ -552,3 +552,9 @@ naranja con X — dibujada detrás de las letras). Fondo satelital eliminado
 featured primero, máx 20) + paradas con coordenadas y ordena cada
 recorrido por la distancia a su parada más cercana; la pregunta quedó
 como hipervínculo subrayado sin botón.
+
+Ajuste del logo (pedido del usuario): letras de tamaño casi uniforme
+(A y Z apenas más grandes, 78 vs 68), logo más grande (h-36) y traza
+puntera re-encauzada por debajo del wordmark para que se vea completa:
+pin de origen bajo la R, dos nodos huecos y curva final hasta el pin
+naranja con X arriba de la O.
