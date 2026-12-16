@@ -39,9 +39,11 @@ Citado del PDF "Trazo — idea replanteada y hoja de ruta" (Merlina, 15/12/2026)
 - T3 (S2, S3, S11): auth OTP + Google, avance sin cuenta, valoración única al
   final, "me gustió" en dispositivo. — done (commit 121960d; login verificado
   contra cloud pendiente, D-021: sin GoTrue local)
-- T5 (S10): explorador destacados + filtro modo. — pending
-- T6 (S7): offline liviano sin tiles, aviso de versión nueva del SW. — pending
-- T7 (S9): imagen story + tarjeta de completado + eventos analítica. — pending
+- T5 (S10): explorador destacados + filtro modo. — done (commit bbecf67)
+- T6 (S7): offline liviano sin tiles, aviso de versión nueva del SW. — done
+  (tiles fuera del SW en 54fc1a2; barra de actualización en este commit)
+- T7 (S9): imagen story + tarjeta de completado + eventos analítica. — done
+  (story verificada en vivo; started/completed ya en T3, shared en este)
 - T8: checks completos (lint/tsc/test/RLS/build), verificación en navegador,
   README/BITACORA/DECISIONS al día. — pending
 

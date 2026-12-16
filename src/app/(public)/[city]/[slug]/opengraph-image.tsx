@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getRouteBySlug } from "@/features/routes";
+import { getRouteBySlug, tracePathOf, lastPointOf } from "@/features/routes";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -13,10 +13,10 @@ export default async function OgImage({
 }) {
   const { city, slug } = await params;
   const { route } = await loadRoute(city, slug);
-  const trace = traceOf(route?.stops ?? []);
+  const trace = tracePathOf(route?.stops ?? [], { width: 1080, height: 320 });
 
   return new ImageResponse(
-    <OgCanvas title={route?.title ?? "Trazo"} stopCount={trace.count} trace={trace.d} end={lastPoint(trace.d)} />,
+    <OgCanvas title={route?.title ?? "Trazo"} stopCount={trace.count} trace={trace.d} end={lastPointOf(trace.d)} />,
     size,
   );
 }
@@ -71,40 +71,4 @@ function TitleBlock({ title, stopCount }: { title: string; stopCount: number }) 
       <div style={{ fontSize: 28, color: "#6B6560" }}>{`${stopCount} paradas · para recorrer a pie`}</div>
     </div>
   );
-}
-
-interface TraceData {
-  d: string;
-  count: number;
-}
-
-function traceOf(stops: { placeLat: number; placeLng: number }[]): TraceData {
-  const points = stops.map((s) => ({ lat: s.placeLat, lng: s.placeLng }));
-  return { d: tracePath(points), count: stops.length };
-}
-
-function tracePath(points: { lat: number; lng: number }[]): string {
-  const width = 1080;
-  const height = 320;
-  if (points.length === 0) return "";
-  const lats = points.map((p) => p.lat);
-  const lngs = points.map((p) => p.lng);
-  const minLat = Math.min(...lats);
-  const minLng = Math.min(...lngs);
-  const spanLat = Math.max(Math.max(...lats) - minLat, 0.0001);
-  const spanLng = Math.max(Math.max(...lngs) - minLng, 0.0001);
-  const pad = 40;
-  return points
-    .map((p, i) => {
-      const x = pad + ((p.lng - minLng) / spanLng) * (width - pad * 2);
-      const y = height - pad - ((p.lat - minLat) / spanLat) * (height - pad * 2);
-      return `${i === 0 ? "M" : "L"}${Math.round(x)},${Math.round(y)}`;
-    })
-    .join(" ");
-}
-
-function lastPoint(d: string): { x: number; y: number } {
-  const last = d.split(" ").pop() ?? "";
-  const [x, y] = last.slice(1).split(",").map(Number);
-  return { x: x || 0, y: y || 0 };
 }

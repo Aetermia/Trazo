@@ -499,3 +499,17 @@ elegido; filtro `?modo=walk|drive|mixed` en el esquema de params y chips de
 enlaces (sin JS) en `/tandil`. Verificado en vivo: la ruta destacada sale
 primera, `modo=walk` filtra y `modo=drive` muestra el estado vacío. Seed marca
 "Espacios verdes" como destacada.
+
+## T6 + T7 — Aviso de actualización del SW y story/compartir (SPEC v2)
+
+T6: `useServiceWorker` detecta la instalación de una versión nueva mientras
+otra controla la página y `AppChrome` muestra la barra "Hay una versión nueva
+de Trazo" con botón Actualizar (SKIP_WAITING + reload). Los tiles ya no pasan
+por el SW (commit 54fc1a2).
+
+T7: story 1080×1920 en `/[city]/[slug]/story` (trazo + título + duración,
+compartida con la OG vía `tracePathOf`); tarjeta de completado tras guardar
+valoración (o sin cuenta, con resumen y compartir); botón Compartir usa
+navigator.share con fallback al portapapeles y registra el evento `shared`.
+Verificado en vivo: /story responde PNG 85037 bytes; OG 200 con la URL del
+meta tag.

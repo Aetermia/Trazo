@@ -4,6 +4,7 @@ export type { ExploreFilters, SortOption } from "./queries";
 export { exploreParamsSchema, parseSearchParams, paramsToFilters } from "./schemas";
 export type { ExploreParams } from "./schemas";
 export { routeMetadata, routeJsonLd } from "./metadata";
+export { tracePathOf, lastPointOf } from "./domain/trace-path";
 export {
   RouteCard,
   RouteList,
