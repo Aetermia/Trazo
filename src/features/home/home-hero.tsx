@@ -1,31 +1,79 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { currentPosition, nearbyRoutes, useRouteSearch, type CityHit, type NearRoute, type RouteHit } from "./search";
+import { currentPosition, nearbyRoutes, coveredCity, useRouteSearch, type NearRoute, type PlaceHit, type SearchResults as SearchHits } from "./search";
 import { SearchResults } from "./search-results";
 import { NearMeBlock } from "./near-me";
 
-/**
- * Home search (S2 entry): find cities and routes by name, or use the device
- * location to list nearby routes.
- */
+/** Home search (S2 entry): find cities/routes, geocoder suggestions, or near-me. */
 export function HomeHero() {
-  const [term, setTerm] = useState("");
-  const [cities, setCities] = useState<CityHit[]>([]);
-  const [routes, setRoutes] = useState<RouteHit[]>([]);
   const [near, setNear] = useState<NearRoute[] | null>(null);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
 
-  useRouteSearch(term, setCities, setRoutes);
+  const onFind = (): void => {
+    void findNearby({ setNear, setGeoError, setLocating });
+  };
 
   return (
     <div className="flex flex-col items-center gap-8 text-center">
-      <SearchBox term={term} setTerm={setTerm} cities={cities} routes={routes} />
-      <NearMeBlock
-        state={{ routes: near, geoError, locating }}
-        onFind={() => void findNearby({ setNear, setGeoError, setLocating })}
-      />
+      <PlaceSearch />
+      <NearMeBlock state={{ routes: near, geoError, locating }} onFind={onFind} />
+    </div>
+  );
+}
+
+/** Text search with our results plus geocoder suggestions and the empty state. */
+function PlaceSearch() {
+  const router = useRouter();
+  const [term, setTerm] = useState("");
+  const [results, setResults] = useState<SearchHits>({ cities: [], routes: [], places: [] });
+  const [pending, setPending] = useState<PlaceHit | null>(null);
+
+  useRouteSearch(term, setResults);
+
+  const selectPlace = (place: PlaceHit): void => {
+    const covered = coveredCity([place], results.cities);
+    if (covered) return router.push(`/${covered.slug}`);
+    setPending(place);
+    setTerm("");
+  };
+
+  return (
+    <div className="w-full">
+      <SearchInput term={term} setTerm={setTerm} />
+      <SearchResults cities={results.cities} places={results.places} routes={results.routes} onSelectPlace={selectPlace} />
+      {pending ? <NoRoutesYet place={pending} /> : null}
+    </div>
+  );
+}
+
+function SearchInput({ term, setTerm }: { term: string; setTerm: (value: string) => void }) {
+  return (
+    <input
+      type="search"
+      value={term}
+      onChange={(event) => setTerm(event.target.value)}
+      placeholder="¿Dónde querés buscar?"
+      aria-label="Buscar ciudades y recorridos"
+      className="min-h-12 w-full rounded-full border border-line-strong bg-paper-raised px-5 text-[16px] shadow-[0_2px_8px_rgba(28,27,24,0.08)] focus:outline-accent"
+    />
+  );
+}
+
+/** Empty state for a city we don't cover yet: invite the visitor to create the first route. */
+function NoRoutesYet({ place }: { place: PlaceHit }) {
+  return (
+    <div className="mt-3 w-full rounded-sm border border-line bg-paper-raised p-4 text-left">
+      <p className="text-sm">
+        Todavía no hay recorridos en <span className="font-medium">{place.name}</span>.
+      </p>
+      <p className="mt-1 text-xs text-ink-soft">Podés ser quien estrene Trazo ahí.</p>
+      <Link href="/crear" className="mt-3 inline-block rounded-full bg-accent px-4 py-2 text-sm text-paper">
+        Armá el primero
+      </Link>
     </div>
   );
 }
@@ -49,30 +97,4 @@ async function findNearby(report: {
   } finally {
     report.setLocating(false);
   }
-}
-
-function SearchBox({
-  term,
-  setTerm,
-  cities,
-  routes,
-}: {
-  term: string;
-  setTerm: (value: string) => void;
-  cities: CityHit[];
-  routes: RouteHit[];
-}) {
-  return (
-    <div className="w-full">
-      <input
-        type="search"
-        value={term}
-        onChange={(event) => setTerm(event.target.value)}
-        placeholder="¿Dónde querés buscar?"
-        aria-label="Buscar ciudades y recorridos"
-        className="min-h-12 w-full rounded-full border border-line-strong bg-paper-raised px-5 text-[16px] shadow-[0_2px_8px_rgba(28,27,24,0.08)] focus:outline-accent"
-      />
-      <SearchResults cities={cities} routes={routes} />
-    </div>
-  );
 }

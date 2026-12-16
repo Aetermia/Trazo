@@ -13,42 +13,76 @@ export interface RouteHit {
   title: string;
 }
 
-type Setter<T> = (value: T) => void;
-
-/** Debounced search: cities + published routes, from 2 characters on. */
-export function useRouteSearch(term: string, setCities: Setter<CityHit[]>, setRoutes: Setter<RouteHit[]>): void {
-  useEffect(() => {
-    const timer = setTimeout(async () => {
-      const query = term.trim();
-      if (query.length < 2) {
-        setCities([]);
-        setRoutes([]);
-        return;
-      }
-      const supabase = createPublicSupabaseClient();
-      const [cityResult, routeResult] = await Promise.all([
-        supabase.from("cities").select("slug, name").ilike("name", `%${query}%`).limit(3),
-        supabase
-          .from("route_stats")
-          .select("slug, title")
-          .eq("status", "published")
-          .ilike("title", `%${query}%`)
-          .limit(5),
-      ]);
-      setCities(cityResult.data ?? []);
-      setRoutes(routeResult.data ?? []);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [term, setCities, setRoutes]);
+/** A city suggested by the geocoder that our app may not cover yet. */
+export interface PlaceHit {
+  id: number;
+  name: string;
+  label: string;
 }
 
-export interface NearRoute {
-  slug: string;
-  title: string;
-  stopsCount: number;
-  totalMinutes: number;
-  /** Distance from the user to the route's closest stop, in meters. */
-  distanceMeters: number;
+/** Everything the search box shows at once. */
+export interface SearchResults {
+  cities: CityHit[];
+  routes: RouteHit[];
+  places: PlaceHit[];
+}
+
+const EMPTY_RESULTS: SearchResults = { cities: [], routes: [], places: [] };
+
+/** Debounced search: our cities + published routes, and geocoder city suggestions. */
+export function useRouteSearch(term: string, onResults: (results: SearchResults) => void): void {
+  useEffect(() => {
+    const timer = setTimeout(() => void runSearch(term, onResults), 250);
+    return () => clearTimeout(timer);
+  }, [term, onResults]);
+}
+
+async function runSearch(term: string, onResults: (results: SearchResults) => void): Promise<void> {
+  const query = term.trim();
+  if (query.length < 2) return onResults(EMPTY_RESULTS);
+
+  const supabase = createPublicSupabaseClient();
+  const [cityResult, routeResult, placeResult] = await Promise.all([
+    supabase.from("cities").select("slug, name").ilike("name", `%${query}%`).limit(3),
+    supabase
+      .from("route_stats")
+      .select("slug, title")
+      .eq("status", "published")
+      .ilike("title", `%${query}%`)
+      .limit(5),
+    searchPlaces(query),
+  ]);
+  onResults({
+    cities: cityResult.data ?? [],
+    routes: routeResult.data ?? [],
+    places: placeResult,
+  });
+}
+
+/** City suggestions from our /api/geocode proxy (Nominatim). */
+async function searchPlaces(query: string): Promise<PlaceHit[]> {
+  try {
+    const response = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`);
+    if (!response.ok) return [];
+    const body = (await response.json()) as { results: PlaceHit[] };
+    return body.results ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/** Cities we already cover, matched without accents or case. */
+export function coveredCity(places: PlaceHit[], cities: CityHit[]): CityHit | undefined {
+  return cities.find((city) =>
+    places.some((place) => normalize(place.name) === normalize(city.name)),
+  );
+}
+
+export function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 }
 
 export function currentPosition(): Promise<GeolocationPosition> {
@@ -93,6 +127,15 @@ export async function nearbyRoutes(lat: number, lng: number): Promise<NearRoute[
       distanceMeters: byRoute.get(route.route_id) ?? 0,
     }))
     .sort((a, b) => a.distanceMeters - b.distanceMeters);
+}
+
+export interface NearRoute {
+  slug: string;
+  title: string;
+  stopsCount: number;
+  totalMinutes: number;
+  /** Distance from the user to the route's closest stop, in meters. */
+  distanceMeters: number;
 }
 
 type StopRow = { route_id: string; places: { lat: number; lng: number } | null };

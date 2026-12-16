@@ -558,3 +558,13 @@ Ajuste del logo (pedido del usuario): letras de tamaño casi uniforme
 puntera re-encauzada por debajo del wordmark para que se vea completa:
 pin de origen bajo la R, dos nodos huecos y curva final hasta el pin
 naranja con X arriba de la O.
+
+Buscador con sugerencias de ciudades (pedido del usuario): autocompletado
+tipo buscador de ciudad vía Nominatim (OpenStreetMap, gratis, sin API key)
+proxyeado por `/api/geocode` (route handler que agrega User-Agent y cachea
+24h por su política de uso). Al escribir ≥2 caracteres se consultan en
+paralelo ciudades locales, recorridos publicados y sugerencias del
+geocoder ("Mar del Plata, Buenos Aires, Argentina"). Si la sugerencia
+coincide con una ciudad cubierta → navega a su página; si no, panel
+"Todavía no hay recorridos en X" con CTA "Armá el primero" a /crear.
+Pendiente para producción: atribución OSM visible en la UI.
