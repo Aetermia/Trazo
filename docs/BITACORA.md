@@ -542,3 +542,13 @@ puntera detrás de las letras que termina en una X sobre la O), más grande
 (h-24), y fondo satelital de Tandil borroso que deriva lento
 (`.satellite-backdrop`, 4 tiles de Esri World Imagery en public/satellite/,
 blur 18px, animación 36s alternada, respeta prefers-reduced-motion).
+
+Iteración home v3 (pedidos del usuario): logo re-calco de la referencia
+(letras escalonadas, A y Z grandes en naranja, traza punteada desde un pin
+de origen tinta con elipse en el piso, dos nodos huecos, y pin de destino
+naranja con X — dibujada detrás de las letras). Fondo satelital eliminado
+("saca el blur de fondo"). "Buscar cerca de mí" ya no lista locales:
+`nearbyRoutes(lat,lng)` trae recorridos publicados (route_stats,
+featured primero, máx 20) + paradas con coordenadas y ordena cada
+recorrido por la distancia a su parada más cercana; la pregunta quedó
+como hipervínculo subrayado sin botón.

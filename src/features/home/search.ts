@@ -42,12 +42,12 @@ export function useRouteSearch(term: string, setCities: Setter<CityHit[]>, setRo
   }, [term, setCities, setRoutes]);
 }
 
-export interface NearPlace {
-  id: string;
-  name: string;
-  lat: number;
-  lng: number;
-  categoryGroup: string;
+export interface NearRoute {
+  slug: string;
+  title: string;
+  stopsCount: number;
+  totalMinutes: number;
+  /** Distance from the user to the route's closest stop, in meters. */
   distanceMeters: number;
 }
 
@@ -59,36 +59,54 @@ export function currentPosition(): Promise<GeolocationPosition> {
   });
 }
 
-/** Places within ~3 km of the point, nearest first. */
-export async function nearbyPlaces(lat: number, lng: number): Promise<NearPlace[]> {
+/**
+ * Published routes ordered by how close they are to the user (the distance
+ * to their closest stop). The app shows walks, not businesses: a route is
+ * "near" when one of its stops is.
+ */
+export async function nearbyRoutes(lat: number, lng: number): Promise<NearRoute[]> {
   const supabase = createPublicSupabaseClient();
-  const pad = 0.03;
-  const { data, error } = await supabase
-    .from("places")
-    .select("id, name, lat, lng, category_group")
-    .gt("lat", lat - pad)
-    .lt("lat", lat + pad)
-    .gt("lng", lng - pad)
-    .lt("lng", lng + pad)
-    .limit(100);
-  if (error) throw new Error("query");
+  const { data: routes, error: routesError } = await supabase
+    .from("route_stats")
+    .select("route_id, slug, title, stops_count, walk_minutes_total")
+    .eq("status", "published")
+    .order("is_featured", { ascending: false })
+    .limit(20);
+  if (routesError) throw new Error("query");
 
-  const origin = { lat, lng };
-  return (data ?? [])
-    .map((place) => ({
-      id: place.id,
-      name: place.name,
-      lat: place.lat,
-      lng: place.lng,
-      categoryGroup: place.category_group,
-      distanceMeters: haversine(origin, { lat: place.lat, lng: place.lng }),
+  const ids = (routes ?? []).map((route) => route.route_id);
+  const { data: stops } = await supabase
+    .from("route_stops")
+    .select("route_id, places(lat, lng)")
+    .in("route_id", ids)
+    .limit(500);
+
+  const byRoute = closestStopDistances(stops ?? [], { lat, lng });
+
+  return (routes ?? [])
+    .filter((route) => byRoute.has(route.route_id))
+    .map((route) => ({
+      slug: route.slug,
+      title: route.title,
+      stopsCount: route.stops_count ?? 0,
+      totalMinutes: route.walk_minutes_total ?? 0,
+      distanceMeters: byRoute.get(route.route_id) ?? 0,
     }))
-    .sort((a, b) => a.distanceMeters - b.distanceMeters)
-    .slice(0, 8);
+    .sort((a, b) => a.distanceMeters - b.distanceMeters);
 }
 
-export function formatDistance(meters: number): string {
-  return meters < 1000 ? `${meters} m` : `${(meters / 1000).toFixed(1)} km`;
+type StopRow = { route_id: string; places: { lat: number; lng: number } | null };
+
+/** Distance (meters) from the user to the closest stop of each route. */
+function closestStopDistances(stops: StopRow[], origin: { lat: number; lng: number }): Map<string, number> {
+  const byRoute = new Map<string, number>();
+  for (const stop of stops) {
+    if (!stop.places) continue;
+    const distance = haversine(origin, stop.places);
+    const current = byRoute.get(stop.route_id);
+    if (current === undefined || distance < current) byRoute.set(stop.route_id, distance);
+  }
+  return byRoute;
 }
 
 export function haversine(from: { lat: number; lng: number }, to: { lat: number; lng: number }): number {
@@ -99,4 +117,8 @@ export function haversine(from: { lat: number; lng: number }, to: { lat: number;
     Math.sin(dLat / 2) ** 2 +
     Math.cos(from.lat * toRad) * Math.cos(to.lat * toRad) * Math.sin(dLng / 2) ** 2;
   return Math.round(6371000 * 2 * Math.asin(Math.sqrt(a)));
+}
+
+export function formatDistance(meters: number): string {
+  return meters < 1000 ? `${meters} m` : `${(meters / 1000).toFixed(1).replace(".", ",")} km`;
 }

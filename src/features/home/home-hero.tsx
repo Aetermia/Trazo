@@ -1,26 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import {
-  currentPosition,
-  nearbyPlaces,
-  useRouteSearch,
-  type CityHit,
-  type NearPlace,
-  type RouteHit,
-} from "./search";
+import { currentPosition, nearbyRoutes, useRouteSearch, type CityHit, type NearRoute, type RouteHit } from "./search";
 import { SearchResults } from "./search-results";
 import { NearMeBlock } from "./near-me";
 
 /**
  * Home search (S2 entry): find cities and routes by name, or use the device
- * location to list nearby places.
+ * location to list nearby routes.
  */
 export function HomeHero() {
   const [term, setTerm] = useState("");
   const [cities, setCities] = useState<CityHit[]>([]);
   const [routes, setRoutes] = useState<RouteHit[]>([]);
-  const [near, setNear] = useState<NearPlace[] | null>(null);
+  const [near, setNear] = useState<NearRoute[] | null>(null);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
 
@@ -30,7 +23,7 @@ export function HomeHero() {
     <div className="flex flex-col items-center gap-8 text-center">
       <SearchBox term={term} setTerm={setTerm} cities={cities} routes={routes} />
       <NearMeBlock
-        state={{ near, geoError, locating }}
+        state={{ routes: near, geoError, locating }}
         onFind={() => void findNearby({ setNear, setGeoError, setLocating })}
       />
     </div>
@@ -38,7 +31,7 @@ export function HomeHero() {
 }
 
 async function findNearby(report: {
-  setNear: (value: NearPlace[] | null) => void;
+  setNear: (value: NearRoute[] | null) => void;
   setGeoError: (value: string | null) => void;
   setLocating: (value: boolean) => void;
 }): Promise<void> {
@@ -46,7 +39,7 @@ async function findNearby(report: {
   report.setLocating(true);
   try {
     const position = await currentPosition();
-    report.setNear(await nearbyPlaces(position.coords.latitude, position.coords.longitude));
+    report.setNear(await nearbyRoutes(position.coords.latitude, position.coords.longitude));
   } catch (error) {
     report.setGeoError(
       error instanceof Error && error.message === "denied"

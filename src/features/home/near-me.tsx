@@ -1,61 +1,62 @@
 "use client";
 
-import { Button } from "@/shared/ui";
-import { formatDistance, type NearPlace } from "./search";
+import Link from "next/link";
+import { formatDistance, type NearRoute } from "./search";
 
-/** "¿O querés que busquemos cerca tuyo?" + its result list. */
+/**
+ * "¿O querés que busquemos cerca tuyo?" works as a hyperlink (user request:
+ * no button). Clicking asks for the location and lists nearby routes.
+ */
 export function NearMeBlock({
   state,
   onFind,
 }: {
-  state: { near: NearPlace[] | null; geoError: string | null; locating: boolean };
+  state: { routes: NearRoute[] | null; geoError: string | null; locating: boolean };
   onFind: () => void;
 }) {
-  const { near, geoError, locating } = state;
+  const { routes, geoError, locating } = state;
   return (
     <div className="w-full text-left">
-      <p className="text-sm text-ink-soft">¿O querés que busquemos cerca tuyo?</p>
-      <Button variant="secondary" className="mt-2 w-full" onClick={onFind} disabled={locating}>
-        {locating ? "Buscando…" : "Buscar cerca de mí"}
-      </Button>
+      <button
+        type="button"
+        onClick={onFind}
+        disabled={locating}
+        className="text-left text-sm text-accent underline underline-offset-2 disabled:opacity-60"
+      >
+        {locating ? "Buscando recorridos cerca tuyo…" : "¿O querés que busquemos cerca tuyo?"}
+      </button>
       {geoError ? (
         <p className="mt-2 text-sm text-red-800" role="alert">
           {geoError}
         </p>
       ) : null}
-      {near ? <NearbyList places={near} /> : null}
+      {routes ? <RouteList routes={routes} /> : null}
     </div>
   );
 }
 
-const categoryLabels: Record<string, string> = {
-  green: "espacio verde",
-  food: "comida",
-  culture: "cultura",
-  sport: "deporte",
-  viewpoint: "mirador",
-  heritage: "patrimonio",
-  other: "lugar",
-};
-
-function NearbyList({ places }: { places: NearPlace[] }) {
+function RouteList({ routes }: { routes: NearRoute[] }) {
   return (
-    <ul className="mt-4 flex flex-col gap-2">
-      {places.map((place) => (
-        <li
-          key={place.id}
-          className="flex items-center justify-between rounded-sm border border-line bg-paper-raised p-3"
-        >
-          <div>
-            <p className="text-sm font-medium">{place.name}</p>
-            <p className="text-xs text-ink-soft">{categoryLabels[place.categoryGroup] ?? "lugar"}</p>
-          </div>
-          <p className="tnum text-xs text-accent">{formatDistance(place.distanceMeters)}</p>
+    <ul className="mt-3 flex flex-col gap-2">
+      {routes.map((route) => (
+        <li key={route.slug}>
+          <Link
+            href={`/tandil/${route.slug}`}
+            className="flex items-center justify-between rounded-sm border border-line bg-paper-raised p-3 hover:border-accent"
+          >
+            <div>
+              <p className="text-sm font-medium">{route.title}</p>
+              <p className="text-xs text-ink-soft">
+                {route.stopsCount} paradas · ≈ {route.totalMinutes} min
+              </p>
+            </div>
+            <p className="tnum text-xs text-accent">{formatDistance(route.distanceMeters)}</p>
+          </Link>
         </li>
       ))}
-      {places.length === 0 ? (
+      {routes.length === 0 ? (
         <li className="rounded-sm border border-line bg-paper-raised p-3 text-sm text-ink-soft">
-          No encontramos lugares en un radio de 3 km.
+          No hay recorridos publicados cerca tuyo todavía.
         </li>
       ) : null}
     </ul>
