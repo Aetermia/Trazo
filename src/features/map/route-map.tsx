@@ -15,6 +15,8 @@ export interface MapStop {
 interface RouteMapProps {
   stops: MapStop[];
   height?: number;
+  /** Stretch to the nearest positioned ancestor instead of a fixed height. */
+  fill?: boolean;
   zoom?: number;
 }
 
@@ -23,7 +25,7 @@ interface RouteMapProps {
  * (SPEC section 7). Client-side only (SPEC 15). Tiles come from MapTiler
  * when a real key exists, OSM tiles otherwise (placeholder, see DECISIONS).
  */
-export function RouteMap({ stops, height = 380, zoom = 14 }: RouteMapProps) {
+export function RouteMap({ stops, height = 380, fill = false, zoom = 14 }: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export function RouteMap({ stops, height = 380, zoom = 14 }: RouteMapProps) {
     <div
       ref={containerRef}
       className="route-map rounded-sm border border-line"
-      style={{ height }}
+      style={fill ? { position: "absolute", inset: 0 } : { height }}
       role="img"
       aria-label="Mapa del recorrido con marcadores numerados; debajo tenés la lista de paradas."
     />

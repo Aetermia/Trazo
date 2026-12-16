@@ -27,19 +27,16 @@ export function Walkthrough({ route, isLoggedIn }: { route: RouteDetail; isLogge
   }, [route.routeId]);
 
   return (
-    <div className="relative min-h-dvh">
-      <RouteMap stops={mapStops(route)} height={400} />
-      <Header route={route} />
+    <div className="relative flex h-dvh flex-col">
+      <div className="relative min-h-0 flex-1">
+        <RouteMap stops={mapStops(route)} fill />
+        <Header route={route} />
+      </div>
       {walk.state.phase === "completed" ? (
         <CompletedPanel route={route} isLoggedIn={isLoggedIn} />
       ) : (
         <BottomPanel>
-          <StopPanel
-            route={route}
-            walk={walk}
-            distanceMeters={geo.distanceMeters}
-            geoError={geo.error}
-          />
+          <StopPanel route={route} walk={walk} geo={geo} />
         </BottomPanel>
       )}
     </div>
@@ -71,7 +68,7 @@ function Header({ route }: { route: RouteDetail }) {
 function BottomPanel({ children }: { children: React.ReactNode }) {
   // The single allowed elevation of the design system (SPEC section 7).
   return (
-    <div className="fixed inset-x-0 bottom-0 rounded-t-md border-t border-line bg-paper-raised p-4 pb-6 shadow-[0_-4px_24px_rgba(28,27,24,0.18)]">
+    <div className="relative rounded-t-md border-t border-line bg-paper-raised p-4 pb-6 shadow-[0_-4px_24px_rgba(28,27,24,0.18)]">
       {children}
     </div>
   );

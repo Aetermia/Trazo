@@ -12,12 +12,12 @@ type Walk = ReturnType<typeof useWalkthrough>;
 interface StopPanelProps {
   route: RouteDetail;
   walk: Walk;
-  distanceMeters: number | null;
-  geoError: string | null;
+  geo: { distanceMeters: number | null; error: string | null };
 }
 
 /** Current stop panel: mark and like stay on the device (SPEC v2 rule 6). */
-export function StopPanel({ route, walk, distanceMeters, geoError }: StopPanelProps) {
+export function StopPanel({ route, walk, geo }: StopPanelProps) {
+  const { distanceMeters, error: geoError } = geo;
   const stop = walk.currentStop;
   if (!stop) return null;
 

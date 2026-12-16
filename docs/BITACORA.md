@@ -487,3 +487,7 @@ cachés viejas; el zoom va a top-right; la descarga offline deja de precachear
 tiles (se elimina tile-precache, queda contenido + registro en IndexedDB).
 Verificado en vivo con SW limpio: 18/18 tiles cargados y controles sin
 solaparse.
+
+Fix 2: el walkthrough dejaba un bloque vacío entre el mapa (400px fijos) y el
+panel inferior fijo. Ahora el mapa llena el alto disponible (`h-dvh` flex:
+mapa `flex-1` absoluto, panel en el flujo) y no hay espacio muerto.
