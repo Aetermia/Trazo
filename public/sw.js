@@ -1,14 +1,12 @@
 // Trazo service worker (hand-rolled instead of Serwist: the project builds
 // with Turbopack, which does not support @serwist/next's webpack plugin).
-// Static assets and map tiles are cache-first; navigations are network-first
-// with cache fallback (stale-while-revalidate would serve the partial shell of
-// a streamed RSC response and break hydration).
-const VERSION = "trazo-v2";
+// Static assets are cache-first; navigations are network-first with cache
+// fallback (stale-while-revalidate would serve the partial shell of a
+// streamed RSC response and break hydration). Map tiles are NOT intercepted
+// (D-024: offline light); they use the browser's own HTTP cache.
+const VERSION = "trazo-v3";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
-const TILE_CACHE = `${VERSION}-tiles`;
-
-const TILE_HOSTS = new Set(["tile.openstreetmap.org", "api.maptiler.com"]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -29,10 +27,6 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (TILE_HOSTS.has(url.hostname)) {
-    event.respondWith(cacheFirst(request, TILE_CACHE));
-    return;
-  }
   if (url.origin === self.location.origin && request.destination === "document") {
     event.respondWith(networkFirstDocument(request, PAGE_CACHE));
     return;

@@ -59,10 +59,12 @@ async function buildMap(
   if (!container || stops.length === 0) return null;
 
   const L = await import("leaflet");
-  const map = L.map(container, { scrollWheelZoom: false }).setView(
+  // Zoom on the right: the walkthrough title card overlays the top-left.
+  const map = L.map(container, { scrollWheelZoom: false, zoomControl: false }).setView(
     [stops[0].lat, stops[0].lng],
     zoom,
   );
+  L.control.zoom({ position: "topright" }).addTo(map);
   addTiles(L, map);
   const layer = L.layerGroup().addTo(map);
   addMarkers(L, layer, stops);

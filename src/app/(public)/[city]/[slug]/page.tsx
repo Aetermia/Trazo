@@ -38,11 +38,7 @@ export default async function RouteDetailPage({
         <RouteHeader route={result.route} />
       </header>
       <DetailSections route={result.route} />
-      <OfflineSection
-        slug={result.route.slug}
-        title={result.route.title}
-        stops={result.route.stops}
-      />
+      <OfflineSection slug={result.route.slug} title={result.route.title} />
       <RecorrerLink slug={result.route.slug} />
     </main>
   );

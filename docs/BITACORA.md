@@ -473,3 +473,17 @@ Verificado en vivo: walkthrough marca, avanza y retoma tras recargar;
 `/admin` anónimo redirige a `/ingresar`; lint/tsc/test 29/RLS 22/build verde.
 Pendiente para T8: probar login y panel admin contra Supabase cloud (no hay
 GoTrue local, D-021).
+
+## Fix de mapa gris y recuadro sobre el zoom (post-T4)
+
+El mapa salía gris: el SW interceptaba los requests de tiles (cache-first) y
+ese fetch fallaba; sin caché previa no había ni un tile. El "recuadro" era la
+tarjeta de título del walkthrough (top-left) pisando los controles de zoom de
+Leaflet (también top-left).
+
+Arreglos: el SW ya no intercepta tiles (D-024: offline sin tiles, el mapa usa
+el caché HTTP del navegador), versión del SW sube a `trazo-v3` para purgar
+cachés viejas; el zoom va a top-right; la descarga offline deja de precachear
+tiles (se elimina tile-precache, queda contenido + registro en IndexedDB).
+Verificado en vivo con SW limpio: 18/18 tiles cargados y controles sin
+solaparse.

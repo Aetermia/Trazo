@@ -59,9 +59,9 @@ type Reporter = {
 async function perform(route: DownloadableRoute, report: Reporter): Promise<void> {
   report.setBusy(true);
   try {
-    const cached = await downloadRoute(route);
+    await downloadRoute(route);
     report.setSaved(true);
-    report.setStatus(`Listo: ${cached} tiles y el recorrido quedaron guardados.`);
+    report.setStatus("Listo: el recorrido quedó guardado en tu celular.");
   } catch {
     report.setStatus("No se pudo descargar (¿sin conexión?). Probá de nuevo.");
   }
