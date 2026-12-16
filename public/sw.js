@@ -1,8 +1,9 @@
 // Trazo service worker (hand-rolled instead of Serwist: the project builds
 // with Turbopack, which does not support @serwist/next's webpack plugin).
-// Strategies per SPEC section 8: static assets cache-first; navigations and
-// route data stale-while-revalidate; map tiles cache-first.
-const VERSION = "trazo-v1";
+// Static assets and map tiles are cache-first; navigations are network-first
+// with cache fallback (stale-while-revalidate would serve the partial shell of
+// a streamed RSC response and break hydration).
+const VERSION = "trazo-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const TILE_CACHE = `${VERSION}-tiles`;
@@ -33,7 +34,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.origin === self.location.origin && request.destination === "document") {
-    event.respondWith(staleWhileRevalidate(request, PAGE_CACHE));
+    event.respondWith(networkFirstDocument(request, PAGE_CACHE));
     return;
   }
   const isStaticAsset =
@@ -58,16 +59,17 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
-async function staleWhileRevalidate(request, cacheName) {
+// Navigations stream RSC content: only a completed network response goes to
+// cache; the cache serves the offline fallback path.
+async function networkFirstDocument(request, cacheName) {
   const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
-  const network = fetch(request)
-    .then((response) => {
-      if (response.ok) cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => null);
-  return cached || (await network) || offlineFallback();
+  try {
+    const response = await fetch(request);
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  } catch {
+    return (await cache.match(request)) ?? offlineFallback();
+  }
 }
 
 function offlineFallback() {
