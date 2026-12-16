@@ -1,61 +1,65 @@
 /**
  * TRAZO wordmark (S7 identity motif, redrawn after the user's reference):
- * near-uniform letters — TR and O in ink, A and Z slightly larger in the
- * brand accent — with a dashed trace that runs below the wordmark from an
- * ink origin pin, through two waypoint dots, up to an accent destination
- * pin marked with an X.
+ * staggered letters — TR and O in ink, a big A (raised) and Z (dropped) in
+ * the brand accent — with a dashed trace that starts at an origin pin,
+ * weaves between the letters with waypoint dots and ends at an orange
+ * destination pin marked with an X.
  */
 const INK = "#1C1B18";
 const ACCENT = "#B4501E";
 const fontFamily = "Arial Black, Arial, Helvetica, sans-serif";
 
-function Letter({ at, size, fill, children }: { at: number; size: number; fill: string; children: string }) {
+export function TrazoLogo({ className = "h-28" }: { className?: string }) {
   return (
-    <text x={at} y={72} fontSize={size} fontWeight={900} fill={fill} fontFamily={fontFamily}>
-      {children}
-    </text>
-  );
-}
-
-export function TrazoLogo({ className = "h-36" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 322 118" className={className} role="img" aria-label="Trazo">
+    <svg viewBox="0 0 344 112" className={className} role="img" aria-label="Trazo">
       <Trace />
       <OriginPin />
       <DestinationPin />
-      {/* near-uniform letters: A and Z just a touch bigger */}
-      <Letter at={4} size={68} fill={INK}>TR</Letter>
-      <Letter at={106} size={78} fill={ACCENT}>A</Letter>
-      <Letter at={170} size={78} fill={ACCENT}>Z</Letter>
-      <Letter at={236} size={68} fill={INK}>O</Letter>
+      {/* staggered letters: TR + O in ink, big A (raised) and Z (dropped) in accent */}
+      <text x="2" y="70" fontSize="62" fontWeight="900" fill={INK} fontFamily={fontFamily}>
+        TR
+      </text>
+      <text x="98" y="72" fontSize="96" fontWeight="900" fill={ACCENT} fontFamily={fontFamily}>
+        A
+      </text>
+      <text x="186" y="96" fontSize="96" fontWeight="900" fill={ACCENT} fontFamily={fontFamily}>
+        Z
+      </text>
+      <text x="252" y="70" fontSize="68" fontWeight="900" fill={INK} fontFamily={fontFamily}>
+        O
+      </text>
     </svg>
   );
 }
 
-/** Dashed trace below the wordmark, from the origin pin up to the destination pin. */
+/** Dashed trace from the origin pin up to the destination pin, with two waypoint dots. */
 function Trace() {
   return (
     <>
       <path
-        d="M66 88 C 90 98, 130 100, 165 96 C 200 92, 260 94, 296 76 C 308 68, 310 50, 302 34"
+        d="M74 84 C 100 94, 128 92, 152 82 C 172 74, 184 62, 190 46 C 202 28, 232 20, 264 16"
         stroke={INK}
         strokeWidth="3.5"
         fill="none"
         strokeDasharray="6 8"
         strokeLinecap="round"
       />
-      <circle cx="130" cy="97" r="5.5" fill="none" stroke={INK} strokeWidth="3" />
-      <circle cx="215" cy="92" r="5.5" fill="none" stroke={INK} strokeWidth="3" />
+      <circle cx="152" cy="82" r="5.5" fill="none" stroke={INK} strokeWidth="3" />
+      <circle cx="190" cy="48" r="5.5" fill="none" stroke={INK} strokeWidth="3" />
     </>
   );
+}
+
+function PinBody({ cx, fill }: { cx: number; fill: string }) {
+  return <path d={`M${cx} ${fill === INK ? 66 : 8} a10.5 10.5 0 0 1 10.5 10.5 c0 6 -4.5 10.5 -10.5 17 c-6 -6.5 -10.5 -11 -10.5 -17 a10.5 10.5 0 0 1 10.5 -10.5`} fill={fill} />;
 }
 
 function OriginPin() {
   return (
     <>
-      <ellipse cx="58" cy="98" rx="12" ry="4" fill="none" stroke={INK} strokeWidth="2.5" />
-      <path d="M58 64 a10.5 10.5 0 0 1 10.5 10.5 c0 6 -4.5 10.5 -10.5 17 c-6 -6.5 -10.5 -11 -10.5 -17 a10.5 10.5 0 0 1 10.5 -10.5" fill={INK} />
-      <circle cx="58" cy="75" r="3.5" fill="#F4EFE6" />
+      <ellipse cx="62" cy="90" rx="12" ry="4" fill="none" stroke={INK} strokeWidth="2.5" />
+      <PinBody cx={62} fill={INK} />
+      <circle cx="62" cy="77" r="3.5" fill="#F4EFE6" />
     </>
   );
 }
@@ -63,8 +67,8 @@ function OriginPin() {
 function DestinationPin() {
   return (
     <>
-      <path d="M300 2 a11 11 0 0 1 11 11 c0 6.5 -5 11.5 -11 19 c-6 -7.5 -11 -12.5 -11 -19 a11 11 0 0 1 11 -11" fill={ACCENT} />
-      <path d="M296 8.5 L304 16.5 M304 8.5 L296 16.5" stroke="#F4EFE6" strokeWidth="2.5" strokeLinecap="round" />
+      <PinBody cx={274} fill={ACCENT} />
+      <path d="M270 10.5 L278 18.5 M278 10.5 L270 18.5" stroke="#F4EFE6" strokeWidth="2.5" strokeLinecap="round" />
     </>
   );
 }
