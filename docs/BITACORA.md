@@ -535,3 +535,10 @@ y "¿O querés que busquemos cerca tuyo?" (geolocalización → lugares en radio
 de ~3 km ordenados por distancia). Listado de Tandil queda un tap más abajo.
 Assets de referencia en docs/refs/. Verificado en vivo: búsqueda "espacios"
 devuelve el recorrido; server corriendo en :3000.
+
+Iteración de la home (pedido del usuario): logo re-dibujado como SVG
+(`TrazoLogo`: un solo texto con tspans, A y Z en el acento naranja, traza
+puntera detrás de las letras que termina en una X sobre la O), más grande
+(h-24), y fondo satelital de Tandil borroso que deriva lento
+(`.satellite-backdrop`, 4 tiles de Esri World Imagery en public/satellite/,
+blur 18px, animación 36s alternada, respeta prefers-reduced-motion).
