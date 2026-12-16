@@ -491,3 +491,11 @@ solaparse.
 Fix 2: el walkthrough dejaba un bloque vacío entre el mapa (400px fijos) y el
 panel inferior fijo. Ahora el mapa llena el alto disponible (`h-dvh` flex:
 mapa `flex-1` absoluto, panel en el flujo) y no hay espacio muerto.
+
+## T5 — Explorador: destacados + filtro de modo (SPEC v2 S10)
+
+`listPublishedRoutes` ordena `is_featured` desc primero y después el orden
+elegido; filtro `?modo=walk|drive|mixed` en el esquema de params y chips de
+enlaces (sin JS) en `/tandil`. Verificado en vivo: la ruta destacada sale
+primera, `modo=walk` filtra y `modo=drive` muestra el estado vacío. Seed marca
+"Espacios verdes" como destacada.

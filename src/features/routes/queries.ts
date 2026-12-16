@@ -7,6 +7,8 @@ export type SortOption = "best_rated" | "recent" | "most_completed" | "shortest"
 
 export interface ExploreFilters {
   type?: RouteType;
+  /** Route mode filter (SPEC v2 S10); undefined = all. */
+  mode?: "walk" | "drive" | "mixed";
   minMinutes?: number;
   maxMinutes?: number;
   minStops?: number;
@@ -29,14 +31,25 @@ const SORT_COLUMNS: Record<SortOption, { column: string; ascending: boolean }> =
 type FilterCondition = [column: string, op: "eq" | "gte" | "lte", value: number | string];
 
 function conditionsOf(filters: ExploreFilters): FilterCondition[] {
-  const conditions: FilterCondition[] = [];
-  if (filters.type && filters.type !== "mixed") conditions.push(["primary_type", "eq", filters.type]);
-  if (filters.minMinutes !== undefined) conditions.push(["stay_minutes_total", "gte", filters.minMinutes]);
-  if (filters.maxMinutes !== undefined) conditions.push(["stay_minutes_total", "lte", filters.maxMinutes]);
-  if (filters.minStops !== undefined) conditions.push(["stops_count", "gte", filters.minStops]);
-  if (filters.maxStops !== undefined) conditions.push(["stops_count", "lte", filters.maxStops]);
-  if (filters.minRating !== undefined) conditions.push(["rating_avg", "gte", filters.minRating]);
-  return conditions;
+  return [
+    ...rangeCondition("mode", filters.mode, "eq"),
+    ...rangeCondition("primary_type", filters.type, "eq"),
+    ...rangeCondition("stay_minutes_total", filters.minMinutes, "gte"),
+    ...rangeCondition("stay_minutes_total", filters.maxMinutes, "lte"),
+    ...rangeCondition("stops_count", filters.minStops, "gte"),
+    ...rangeCondition("stops_count", filters.maxStops, "lte"),
+    ...rangeCondition("rating_avg", filters.minRating, "gte"),
+  ];
+}
+
+/** "mixed"/undefined mean no filter: the filter matches everything. */
+function rangeCondition(
+  column: string,
+  value: string | number | undefined,
+  op: "eq" | "gte" | "lte",
+): FilterCondition[] {
+  if (value === undefined || value === "mixed") return [];
+  return [[column, op, value]];
 }
 
 
@@ -50,6 +63,8 @@ export async function listPublishedRoutes(citySlug: string, filters: ExploreFilt
   const limit = filters.limit ?? PAGE_SIZE;
   const from = (Math.max(filters.page ?? 1, 1) - 1) * limit;
   const { data, error } = await applyConditions(base, conditionsOf(filters))
+    // Featured routes first (SPEC v2 S10), then the chosen sort.
+    .order("is_featured", { ascending: false })
     .order(sort.column, { ascending: sort.ascending, nullsFirst: false })
     .range(from, from + limit - 1);
 

@@ -49,14 +49,14 @@ insert into places (id, city_id, osm_id, name, lat, lng, osm_category, category_
   ('00000000-0000-0000-0000-000000000006', (select id from cities where slug='tandil'), 'node/6', 'Iglesia Parroquial', -37.3226, -59.1354, 'amenity=place_of_worship', 'culture'),
   ('00000000-0000-0000-0000-000000000007', (select id from cities where slug='tandil'), 'node/7', 'Plaza Martín Rodríguez', -37.3246, -59.1346, 'leisure=park', 'green');
 
-insert into routes (id, city_id, author_id, slug, title, description, status, walk_minutes_total, published_at) values
+insert into routes (id, city_id, author_id, slug, title, description, status, is_featured, walk_minutes_total, published_at) values
   ('b0000000-0000-0000-0000-00000000000b',
    (select id from cities where slug='tandil'),
    'a0000000-0000-0000-0000-00000000000a',
    'espacios-verdes-de-tandil',
    'Espacios verdes de Tandil',
    'Cinco paradas entre plazas y parques del centro tandilense.',
-   'published', 42, now());
+   'published', true, 42, now());
 
 insert into route_stops (route_id, place_id, position, stay_minutes) values
   ('b0000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-000000000001', 1, 20),
