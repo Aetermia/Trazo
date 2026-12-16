@@ -13,7 +13,21 @@ values
    'e0000000-0000-0000-0000-00000000000e',
    'authenticated', 'authenticated', 'otro@test.local', crypt('password123', gen_salt('bf', 10)), now(), now(), now(),
    '{"provider":"email","providers":["email"]}', '{"display_name":"Otra Usuaria"}',
-   '', '', '', '', '', '', '', null, null, false);
+   '', '', '', '', '', '', '', null, null, false)
+on conflict (id) do nothing;
+
+-- Roles de prueba: autor es creador, otro es admin, d es usuaria común (v2 S1)
+update profiles set role = 'creator' where id = 'a0000000-0000-0000-0000-00000000000a';
+update profiles set role = 'admin' where id = 'e0000000-0000-0000-0000-00000000000e';
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data,
+  confirmation_token, recovery_token, email_change, email_change_token_new, email_change_token_current, phone_change_token, phone_change, phone, phone_confirmed_at, is_sso_user)
+values
+  ('00000000000000000000000000000000',
+   'd0000000-0000-0000-0000-00000000000d',
+   'authenticated', 'authenticated', 'usuaria@test.local', crypt('password123', gen_salt('bf', 10)), now(), now(), now(),
+   '{"provider":"email","providers":["email"]}', '{"display_name":"Usuaria Comun"}',
+   '', '', '', '', '', '', '', null, null, false)
+on conflict (id) do nothing;
 
 insert into profiles (id, display_name)
 values ('a0000000-0000-0000-0000-00000000000a', 'Autor de Prueba')

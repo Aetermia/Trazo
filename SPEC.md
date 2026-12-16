@@ -1,4 +1,4 @@
-# SPEC: Plataforma de recorridos urbanos (PWA)
+# SPEC: Plataforma de recorridos urbanos (PWA) — v2
 
 ## 0. Protocolo de trabajo del agente
 
@@ -13,427 +13,499 @@ Leé este documento completo antes de escribir código. Es la fuente de verdad.
 - Escribí solo el código necesario. Sin funcionalidades especulativas, sin abstracciones "por si acaso", sin código muerto.
 - Lo que requiere acción humana está en la sección 14. Si una tarea depende de eso, dejala documentada y continuá con lo que no dependa.
 
+### Historial de versiones del SPEC
+
+- **v1 (original):** creación abierta, valoración por parada, login por enlace
+  mágico, offline con tiles, tipo 100% derivado. Fases 0–9 implementadas.
+- **v2 (actual):** replanteo del 15/12/2026. Publican solo creadores, avance
+  sin cuenta, valoración única por recorrido, modo por tramo, roles
+  creador/admin, versiones de recorrido, offline liviano, imágenes para
+  compartir y analítica. Las fases 10–13 cubren los cambios.
+
 ## 1. Producto
 
-Aplicación web instalable (PWA), pensada para celular, donde cualquier persona crea y recorre itinerarios curados de una ciudad o pueblo: un conjunto ordenado de lugares con tiempos recomendados.
+Aplicación web instalable (PWA), pensada para celular, donde un equipo editorial
+crea y publica itinerarios curados de una ciudad o pueblo: un conjunto ordenado
+de lugares con tiempos recomendados y la forma de hacerlos (a pie, en auto o
+mixto). "Trazo" es nombre de trabajo; el definitivo se elige fuera del código.
 
-Ejemplo canónico: "Espacios verdes de Tandil", 5 paradas, orden definido, duración aproximada.
+Ejemplo canónico: "Espacios verdes de Tandil", 4 paradas, orden definido, unas
+2 horas a pie.
 
-Diferencial frente a Google Maps / Wikiloc / Komoot: recorridos urbanos curados, ordenados, con tiempos, con profundidad variable según el autor, y valoración solo de quien efectivamente lo recorrió.
+Diferencial frente a Google Maps / Wikiloc / Komoot: recorridos urbanos curados
+a mano, ordenados, con tiempos realistas y notas del autor, pensados para
+compartirse en redes.
 
-Mercado inicial: Tandil, Buenos Aires, Argentina. Idioma de la interfaz: español rioplatense (voseo). Toda la arquitectura debe soportar múltiples ciudades desde el día uno.
+Mercado inicial: Tandil, Buenos Aires, Argentina. Idioma de la interfaz:
+español rioplatense (voseo). Toda la arquitectura soporta múltiples ciudades
+desde el día uno (`/{ciudad}/{recorrido}`).
 
 ## 2. Reglas de producto
 
-1. **Recorrido:** título, ciudad, descripción, lista ordenada de paradas, estado (`draft` | `published`).
-2. **Parada:** lugar, orden, minutos de permanencia (obligatorio), nota del autor (opcional). La profundidad la define el autor: una parada puede tener solo lugar y tiempo, o una nota extensa.
-3. **Lugar:** entidad reutilizable entre recorridos. Proviene de OSM, con nombre, coordenadas, categoría, dirección y horario cuando existan.
-4. **Tipo de recorrido:** derivado, no elegido a mano. Cada lugar mapea su categoría OSM a un grupo (`green`, `food`, `culture`, `sport`, `viewpoint`, `heritage`, `other`). Un recorrido es del tipo X si al menos el 70% de sus paradas pertenecen al grupo X. Si ninguno llega al 70%, el tipo es `mixed`. El umbral vive en una constante de configuración. La composición porcentual por grupo se calcula y se muestra en la ficha.
-5. **Duración total:** suma de `stay_minutes` más tiempo de caminata estimado entre paradas (distancia Haversine × 1,3 de factor de desvío, a 75 m/min). Se muestra redondeada a 5 minutos y como aproximada (`≈ 2 h 30 min`).
-6. **Valoración:** se otorga al completar una parada. Usuario autenticado marca la parada como visitada y opcionalmente la puntúa de 1 a 5. Una fila por usuario y parada. El puntaje del recorrido es el promedio de las valoraciones de sus paradas. Se muestra siempre junto con la cantidad de valoraciones. Un recorrido entra en rankings y en el orden por calificación solo con un mínimo de valoraciones (`MIN_RATINGS_FOR_RANKING`, valor inicial 5, en configuración). Debajo del mínimo se muestra la etiqueta "Nuevo".
-7. **Recorrido completado:** un usuario completó un recorrido cuando marcó todas sus paradas. Se cuenta por recorrido (`completions_count`). Es la métrica principal de producto.
-8. **Publicación:** un recorrido publicable tiene al menos 3 paradas, título de 5 a 80 caracteres y todas las paradas con minutos válidos. Solo el autor ve sus borradores.
-9. **Búsqueda y filtros:** ciudad, tipo derivado, rango de duración, rango de cantidad de paradas, calificación mínima, orden (mejor calificados, más recientes, más completados, más cortos). Todo en query params de URL, validado con zod, renderizado en servidor y compartible.
-10. **Reporte de lugar:** cualquier usuario autenticado puede reportar un lugar (`closed`, `moved`, `wrong_info`, `other`). Los reportes se almacenan y se muestran en un contador interno; no hay moderación automática en el MVP.
-11. **Modo recorrer:** vista paso a paso, mapa a pantalla completa con panel inferior de paradas. Usable sin login. Marcar parada y puntuar requiere login, con aviso no bloqueante. La geolocalización solo sirve para mostrar distancia a la próxima parada; nunca para verificar visitas.
+1. **Recorrido:** título (5 a 80 caracteres), ciudad, descripción, lista
+   ordenada de paradas, modo (`walk` | `drive` | `mixed`), estado
+   (`draft` | `published` | `hidden`), número de versión y marca de
+   destacado. Publicable con 3 paradas o más. En el MVP solo publican cuentas
+   con rol de creador; un admin puede ocultar cualquier recorrido.
+2. **Versiones:** editar un recorrido publicado crea una versión nueva. Los
+   completados y valoraciones quedan asociados a la versión que la persona
+   hizo.
+3. **Parada:** lugar reutilizable de OSM, orden, minutos de permanencia
+   (obligatorio) y nota opcional del autor. Cada tramo de acceso indica si se
+   hace a pie o en auto; si la distancia supera 1,5 km, el editor sugiere
+   "en auto".
+4. **Tipo de recorrido:** el sistema lo sugiere según la categoría de la
+   mayoría de las paradas (grupos `green`, `food`, `culture`, `sport`,
+   `viewpoint`, `heritage`, `other`; sin mayoría clara es `mixed`). El autor lo
+   confirma o lo cambia antes de publicar. Si un lugar tiene dos categorías,
+   cuenta la principal de OSM.
+5. **Duración:** suma de minutos de permanencia y tramos. Tramos a pie:
+   Haversine × 1,3 a 75 m/min. Tramos en auto: velocidad urbana fija de
+   400 m/min. Se muestra redondeada a 5 minutos con el modo al lado
+   ("≈ 2 h a pie").
+6. **Avance sin cuenta:** cualquiera recorre y marca paradas sin cuenta; el
+   avance se guarda en el celular (localStorage/IndexedDB). Al terminar, se
+   pide la cuenta (Google o código de 6 dígitos por mail) para guardar el
+   completado y valorar.
+7. **Valoración:** una sola por persona y recorrido: estrellas 1 a 5 y
+   "¿lo recomendarías?". En cada parada solo hay un "me gustó" opcional,
+   guardado en el dispositivo. El autor no puede valorar su propio recorrido.
+   El puntaje se muestra a partir de 5 personas distintas; antes dice "Nuevo".
+8. **Métricas principales:** recorridos iniciados y completados (eventos
+   propios), más compartidos.
+9. **Reportes de lugares:** usuarios con cuenta reportan lugares cerrados o
+   con datos erróneos, máximo 5 por día. Los reportes llegan a una cola del
+   admin. Las correcciones manuales de lugares se marcan para que un nuevo
+   import de OSM no las pise.
+10. **Búsqueda y filtros:** ciudad, tipo, modo, rango de duración, rango de
+    paradas; orden por defecto "destacados" (elegidos por el equipo), y luego
+    más recientes. Todo en query params, validado con zod, renderizado en
+    servidor y compartible.
+11. **Compartir:** cada recorrido genera una imagen para story (traza SVG,
+    título y duración) y la imagen OG del link. Al completar se genera una
+    tarjeta "Completé este recorrido" con el link.
+12. **Modo recorrer:** vista paso a paso, mapa a pantalla completa con panel
+    inferior de paradas. Sin login. La geolocalización solo sirve para mostrar
+    distancia a la próxima parada; nunca para verificar visitas.
 
 ## 3. Stack (cerrado)
 
 | Capa | Tecnología |
 |---|---|
-| Framework | Next.js (App Router), TypeScript en modo `strict` |
-| Gestor de paquetes | pnpm |
-| Estilos | Tailwind CSS con tema propio completo (sin paleta por defecto) y tokens en variables CSS |
-| Primitivos accesibles | Radix UI (solo headless, estilizados desde cero) |
-| Mapa | Leaflet con `react-leaflet`, tiles de MapTiler (estilo de baja saturación) |
-| PWA | Serwist |
-| Backend | Supabase (Postgres, Auth, Storage), cliente `@supabase/ssr` |
+| Framework | Next.js (App Router), TypeScript en modo `strict`, pnpm |
+| Estilos | Tailwind CSS 4 con tema propio (papel, tinta, ocre); Fraunces + Instrument Sans |
+| Mapa | Leaflet + `react-leaflet`, tiles MapTiler. Sin precacheo de tiles en el MVP; atribución visible de OSM y MapTiler; clave restringida al dominio |
+| PWA | Manifest + service worker propio (D-019). Versionado de caché y aviso de "hay una versión nueva" |
+| Backend | Supabase (Postgres + RLS, Auth, PostgREST) vía `@supabase/ssr`. Login con Google y código OTP de 6 dígitos (sin enlace mágico); SMTP propio (Resend o Brevo) |
 | Validación | zod en todos los bordes (formularios, query params, variables de entorno, respuestas externas) |
-| Datos de lugares | OpenStreetMap vía Overpass API, importados por script |
-| Tests | Vitest (unitarios), Playwright (e2e con viewport móvil), pruebas de RLS contra Supabase local |
-| Calidad | ESLint, Prettier, `eslint-plugin-boundaries` (o `no-restricted-imports`) |
-| CI | GitHub Actions: lint, typecheck, test, build |
-| Deploy | Vercel (frontend), Supabase (datos) |
+| Datos de lugares | OpenStreetMap vía Overpass API, importados por script. El import no pisa correcciones manuales |
+| Tests | Vitest (unitarios), pruebas de RLS (claims simulados en local + proyecto cloud) |
+| Calidad | ESLint con límites duros, Prettier, `no-restricted-imports` |
+| Analítica | Eventos propios (iniciado, completado, compartido) en tabla de Supabase |
+| Deploy | Vercel + Supabase (región São Paulo), dominio propio |
 
 PostGIS no se usa en el MVP: latitud y longitud son columnas numéricas.
 
 ## 4. Arquitectura y estructura
 
-Organización por funcionalidad (feature-based). La dependencia va en una sola dirección: `app → features → shared`. Una feature no importa archivos internos de otra; solo su `index.ts` público. Se prohíben dependencias circulares.
+Organización por funcionalidad (feature-based). La dependencia va en una sola
+dirección: `app → features → shared`. Una feature no importa archivos internos
+de otra; solo su `index.ts` público. Se prohíben dependencias circulares.
 
 ```
 src/
-  app/                       # Rutas Next.js. Solo composición: sin lógica de negocio.
-    (public)/
-      page.tsx               # Landing = listado real de recorridos de la ciudad
-      [city]/page.tsx        # Explorar con filtros
-      [city]/[slug]/page.tsx # Ficha del recorrido (SSR, indexable)
-    (app)/
-      recorrer/[slug]/       # Modo recorrer (cliente)
-      crear/                 # Crear y editar recorrido
-      cuenta/                # Perfil y mis recorridos
-    sitemap.ts
-    robots.ts
-    manifest.ts
+  app/
+    (public)/               # landing, explorador, ficha, imágenes share
+    (app)/                  # recorrer, crear, cuenta, admin
   features/
-    routes/                  # recorridos: queries, actions, schemas, components, domain
-    stops/
-    places/
-    ratings/
-    auth/
-    map/
-    offline/
-  shared/
-    ui/                      # Componentes de presentación genéricos
-    lib/                     # Clientes de Supabase, env, utilidades puras
-    config/                  # Constantes: umbrales, límites, mapeo de categorías
-    types/                   # Tipos generados de la base
-supabase/
-  migrations/
-  seed/
-scripts/
-  osm/                       # Descarga y normalización de lugares
-docs/
-  DECISIONS.md
-tests/
-  e2e/
-  rls/
+    routes/ stops/ places/ ratings/ auth/ map/ offline/ sharing/ admin/
+  shared/                   # ui, lib, config, types
+supabase/                   # migrations, seed
+scripts/                    # osm, local-db, local-gateway
+tests/                      # rls, e2e
 ```
 
-Dentro de cada feature:
+Dentro de cada feature: `components/`, `hooks/`, `queries.ts`, `actions.ts`,
+`schemas.ts`, `domain/` (lógica pura, sin IO ni React) e `index.ts` (API
+pública). Máximo 200 líneas por archivo; máximo 30 por función.
 
-```
-features/routes/
-  components/    # UI de la feature
-  hooks/         # Estado de cliente
-  queries.ts     # Lecturas (servidor)
-  actions.ts     # Escrituras (Server Actions, validadas con zod)
-  schemas.ts     # Esquemas zod y tipos inferidos
-  domain/        # Lógica pura: sin IO, sin React, 100% testeable
-  index.ts       # API pública de la feature
-```
-
-Reglas de capas:
-
-- `domain/` contiene lógica pura (cálculo de duración, derivación de tipo, validación de publicación, orden de paradas). No importa Supabase ni React.
+- `domain/` no importa Supabase ni React. 100% testeable.
 - `queries.ts` y `actions.ts` son la única capa que habla con la base.
-- Los componentes reciben datos por props y no consultan la base directamente, salvo Server Components que llaman a `queries.ts`.
-- Los textos de interfaz viven en un módulo `copy` por feature, no esparcidos en JSX, para poder internacionalizar después sin reescribir.
+- Los componentes reciben datos por props; los Server Components llaman a `queries.ts`.
+- Los textos de interfaz viven en un módulo `copy` por feature.
 
 ## 5. Modelo de datos
 
-Migraciones versionadas en `supabase/migrations`. Tipos TypeScript generados con `supabase gen types`.
+Migraciones versionadas en `supabase/migrations`. Tipos en
+`src/shared/types/database.ts` (generados contra Supabase real).
 
 ```sql
-create type route_status    as enum ('draft', 'published');
-create type category_group  as enum ('green','food','culture','sport','viewpoint','heritage','other');
-create type report_reason   as enum ('closed','moved','wrong_info','other');
+create type route_status   as enum ('draft', 'published', 'hidden');
+create type route_mode     as enum ('walk', 'drive', 'mixed');
+create type leg_mode       as enum ('walk', 'drive');
+create type user_role      as enum ('user', 'creator', 'admin');
+create type category_group as enum ('green','food','culture','sport','viewpoint','heritage','other');
+create type report_reason  as enum ('closed','moved','wrong_info','other');
+create type route_event    as enum ('started','completed','shared');
 
 create table cities (
-  id         uuid primary key default gen_random_uuid(),
-  slug       text unique not null,
-  name       text not null,
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  name text not null,
   center_lat double precision not null,
   center_lng double precision not null
 );
 
 create table profiles (
-  id           uuid primary key references auth.users(id) on delete cascade,
+  id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null check (char_length(display_name) between 2 and 40),
-  created_at   timestamptz not null default now()
+  role user_role not null default 'user',
+  created_at timestamptz not null default now()
 );
 
 create table places (
-  id             uuid primary key default gen_random_uuid(),
-  city_id        uuid not null references cities(id),
-  osm_id         text unique,                      -- 'node/123', 'way/456'
-  name           text not null,
-  lat            double precision not null check (lat between -90 and 90),
-  lng            double precision not null check (lng between -180 and 180),
-  osm_category   text not null,                    -- 'leisure=park'
+  id uuid primary key default gen_random_uuid(),
+  city_id uuid not null references cities(id),
+  osm_id text unique,
+  name text not null,
+  lat double precision not null check (lat between -90 and 90),
+  lng double precision not null check (lng between -180 and 180),
+  osm_category text not null,
   category_group category_group not null,
-  address        text,
-  opening_hours  text,
-  is_active      boolean not null default true,
-  updated_at     timestamptz not null default now()
+  address text,
+  opening_hours text,
+  is_active boolean not null default true,
+  manually_corrected boolean not null default false,  -- el import de OSM no pisa
+  updated_at timestamptz not null default now()
 );
 
 create table routes (
-  id           uuid primary key default gen_random_uuid(),
-  city_id      uuid not null references cities(id),
-  author_id    uuid not null references profiles(id),
-  slug         text not null,
-  title        text not null check (char_length(title) between 5 and 80),
-  description  text check (char_length(description) <= 1500),
-  status       route_status not null default 'draft',
+  id uuid primary key default gen_random_uuid(),
+  city_id uuid not null references cities(id),
+  author_id uuid not null references profiles(id),
+  slug text not null,
+  title text not null check (char_length(title) between 5 and 80),
+  description text check (char_length(description) <= 1500),
+  status route_status not null default 'draft',
+  mode route_mode not null default 'walk',
+  version int not null default 1,
+  is_featured boolean not null default false,
   published_at timestamptz,
-  created_at   timestamptz not null default now(),
-  updated_at   timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   unique (city_id, slug)
 );
 
 create table route_stops (
-  id           uuid primary key default gen_random_uuid(),
-  route_id     uuid not null references routes(id) on delete cascade,
-  place_id     uuid not null references places(id),
-  position     int  not null check (position > 0),
-  stay_minutes int  not null check (stay_minutes between 5 and 480),
-  note         text check (char_length(note) <= 1000),
+  id uuid primary key default gen_random_uuid(),
+  route_id uuid not null references routes(id) on delete cascade,
+  place_id uuid not null references places(id),
+  position int not null check (position > 0),
+  stay_minutes int not null check (stay_minutes between 5 and 480),
+  leg_mode leg_mode not null default 'walk',  -- modo para LLEGAR a esta parada
+  note text check (char_length(note) <= 1000),
   unique (route_id, place_id),
   unique (route_id, position) deferrable initially deferred
 );
 
+-- Valoración única por persona y recorrido (v2).
+create table route_ratings (
+  route_id uuid not null references routes(id) on delete cascade,
+  user_id uuid not null references profiles(id) on delete cascade,
+  route_version int not null,
+  rating smallint not null check (rating between 1 and 5),
+  would_recommend boolean,
+  created_at timestamptz not null default now(),
+  primary key (route_id, user_id)
+);
+
+-- Completado de paradas sin valoración; el "me gustó" vive en el dispositivo.
 create table stop_completions (
-  user_id      uuid not null references profiles(id) on delete cascade,
-  stop_id      uuid not null references route_stops(id) on delete cascade,
-  rating       smallint check (rating between 1 and 5),
+  user_id uuid not null references profiles(id) on delete cascade,
+  stop_id uuid not null references route_stops(id) on delete cascade,
   completed_at timestamptz not null default now(),
   primary key (user_id, stop_id)
 );
 
 create table place_reports (
-  id         uuid primary key default gen_random_uuid(),
-  place_id   uuid not null references places(id) on delete cascade,
-  user_id    uuid not null references profiles(id) on delete cascade,
-  reason     report_reason not null,
-  comment    text check (char_length(comment) <= 500),
+  id uuid primary key default gen_random_uuid(),
+  place_id uuid not null references places(id) on delete cascade,
+  user_id uuid not null references profiles(id) on delete cascade,
+  reason report_reason not null,
+  comment text check (char_length(comment) <= 500),
+  created_at timestamptz not null default now()
+);
+
+create table route_events (
+  id bigint generated always as identity primary key,
+  route_id uuid not null references routes(id) on delete cascade,
+  user_id uuid references profiles(id) on delete set null,  -- null: anónimo
+  event route_event not null,
   created_at timestamptz not null default now()
 );
 ```
 
-Índices obligatorios: `routes(city_id, status)`, `route_stops(route_id, position)`, `places(city_id, category_group)`, `stop_completions(stop_id)`.
+Índices obligatorios: `routes(city_id, status)`, `route_stops(route_id,
+position)`, `places(city_id, category_group)`, `stop_completions(stop_id)`,
+`route_events(route_id, event)`.
 
-Vista `route_stats` (con `security_invoker = true`): por recorrido calcula `stops_count`, `stay_minutes_total`, composición por `category_group`, `primary_type` (regla del 70%), `rating_avg`, `rating_count` y `completions_count`. Los filtros y el orden del listado consultan esta vista; no se recalculan en el cliente.
-
-El tiempo de caminata total se calcula con la función pura de `domain/` al guardar el recorrido y se persiste en `routes.walk_minutes_total` (agregar la columna).
+Vista `route_stats` (con `security_invoker = true`): por recorrido calcula
+`stops_count`, `stay_minutes_total`, `walk_minutes_total`, composición por
+`category_group`, `primary_type` (mayoría de paradas), `mode`, `rating_avg`,
+`rating_count` (personas distintas desde `route_ratings`) y
+`completions_count`. Los filtros y el orden del listado consultan esta vista.
 
 ### Row Level Security (activada en todas las tablas)
 
 - `cities`, `places`: lectura pública. Escritura solo con service role (scripts).
-- `profiles`: lectura pública de `display_name`. Cada usuario edita solo su fila.
-- `routes`: lectura pública si `status = 'published'`; el autor lee y edita todos los suyos; solo el autor inserta, actualiza y borra.
-- `route_stops`: lectura pública si el recorrido está publicado; escritura solo del autor del recorrido.
-- `stop_completions`: cada usuario lee, inserta, actualiza y borra solo las suyas. Los agregados públicos salen de `route_stats`, nunca de filas individuales.
-- `place_reports`: inserción por usuario autenticado; lectura solo del propio usuario.
+- `profiles`: lectura pública de `display_name` y `role`. Cada usuario edita solo su fila.
+- `routes`: lectura pública si `status = 'published'` o `'hidden'` (oculto se
+  sigue viendo por URL directa pero sin indexar ni listar); el autor lee y
+  edita los suyos; insertar/actualizar/borrar solo roles `creator` o `admin`;
+  ocultar también `admin`.
+- `route_stops`: lectura pública si el recorrido no es draft; escritura solo del autor.
+- `route_ratings`: cada usuario lee las suyas; inserta solo si no es el autor y
+  una fila por recorrido. Los agregados públicos salen de `route_stats`.
+- `stop_completions`: cada usuario solo las suyas; insertar exige sesión.
+- `place_reports`: inserción por usuario autenticado (máx. 5/día con trigger);
+  lectura solo del propio usuario y del admin (cola).
+- `route_events`: inserción por cualquiera (anónimo incluido) vía Server
+  Action; lectura solo admin.
 
-La clave `service_role` nunca llega al cliente ni a variables `NEXT_PUBLIC_*`. Solo se usa en scripts locales.
+La clave `service_role` nunca llega al cliente ni a variables `NEXT_PUBLIC_*`.
+Solo se usa en scripts locales.
 
 ## 6. Reglas de código (Clean Code, obligatorias)
 
 ### Funciones
 
-- Una función hace una sola cosa y su nombre la describe completa (`calculateWalkMinutes`, no `process`).
+- Una función hace una sola cosa y su nombre la describe completa.
 - Máximo 20 líneas por función como objetivo; 30 es el límite duro.
-- Máximo 3 parámetros. Si necesita más, recibí un objeto tipado.
-- Máximo 2 niveles de anidación. Usá retornos tempranos (guard clauses) en lugar de `else` anidados.
-- Sin efectos secundarios ocultos. Las funciones de `domain/` son puras.
-- Sin parámetros booleanos que cambian el comportamiento (`flag`). Separá en dos funciones.
-- Sin ternarios anidados.
-- Complejidad ciclomática máxima: 8.
+- Máximo 3 parámetros; si necesita más, objeto tipado.
+- Máximo 2 niveles de anidación; guard clauses en lugar de `else` anidados.
+- Sin efectos secundarios ocultos; `domain/` es puro.
+- Sin parámetros booleanos que cambian el comportamiento.
+- Sin ternarios anidados. Complejidad ciclomática máxima: 8.
 
 ### Archivos y módulos
 
-- Máximo 200 líneas por archivo. Si crece, dividí por responsabilidad.
-- Un componente por archivo. Componentes de presentación sin lógica de negocio.
-- Nombres de archivos en `kebab-case`; componentes y tipos en `PascalCase`; funciones y variables en `camelCase`; constantes globales en `UPPER_SNAKE_CASE`.
-- Exportaciones nombradas, excepto lo que Next.js exige como `default`.
+- Máximo 200 líneas por archivo. Un componente por archivo.
+- Nombres: archivos `kebab-case`; componentes y tipos `PascalCase`; funciones
+  y variables `camelCase`; constantes globales `UPPER_SNAKE_CASE`.
+- Exportaciones nombradas, salvo lo que Next.js exige como `default`.
 - Cada feature expone su API pública solo por `index.ts`.
 
 ### Tipado y errores
 
-- `strict: true`. Prohibido `any`; si no se conoce el tipo, usá `unknown` y estrechalo con zod.
-- Todo dato que cruza un borde (formulario, URL, respuesta de red, variable de entorno) se valida con zod. Los tipos se infieren de los esquemas, no se duplican.
-- Errores esperados (validación, no autorizado, no encontrado) se devuelven como valores tipados (`{ ok: false, error }`), no como excepciones. Las excepciones son para lo inesperado.
+- `strict: true`. Prohibido `any`; `unknown` + zod.
+- Todo dato que cruza un borde se valida con zod; los tipos se infieren.
+- Errores esperados como valores tipados (`{ ok: false, error }`).
 - Sin `catch` vacíos. Sin `console.log` en código final.
 
 ### Comentarios y estilo
 
-- El código se explica solo con buenos nombres. Comentá únicamente el porqué de decisiones no obvias, nunca el qué.
-- Sin código comentado ni dead code. Sin `TODO` sin dueño ni referencia.
-- Sin números ni cadenas mágicas: van a `shared/config` con nombre.
-- DRY por conocimiento, no por apariencia: no abstraigas hasta tener tres usos reales.
+- Comentar solo el porqué de decisiones no obvias, nunca el qué.
+- Sin código comentado ni dead code. Sin TODO sin dueño.
+- Sin números ni cadenas mágicas: van a `shared/config`.
+- DRY por conocimiento, no por apariencia.
 
-### Enforcement automático (configurar en la fase 0)
+### Enforcement automático
 
-ESLint con, como mínimo: `max-lines-per-function` (30), `max-params` (3), `max-depth` (2), `complexity` (8), `max-lines` (200), `no-nested-ternary`, `@typescript-eslint/no-explicit-any`, `import/no-cycle`, reglas de límites entre capas y features. El CI falla ante cualquier violación.
+ESLint: `max-lines-per-function` (30), `max-params` (3), `max-depth` (2),
+`complexity` (8), `max-lines` (200), `no-nested-ternary`,
+`@typescript-eslint/no-explicit-any`, `import/no-cycle`, límites entre capas y
+features. El CI falla ante cualquier violación.
 
 ## 7. Diseño visual (anti "AI slop")
 
-El objetivo es que parezca hecha por una persona con criterio, no generada por plantilla.
-
-### Dirección
-
-Cartografía editorial local: papel cálido, tinta, un único color de acento, tipografía con carácter y trazos de mapa como identidad. La app tiene que sentirse como una guía de papel bien diseñada llevada al celular.
+Cartografía editorial local: papel cálido, tinta, un único color de acento,
+tipografía con carácter y trazos de mapa como identidad. Debe sentirse como una
+guía de papel bien diseñada llevada al celular.
 
 ### Prohibido
 
-- Gradientes decorativos, especialmente violeta/azul. Fondos con blur o glassmorphism. Sombras difusas grandes.
+- Gradientes decorativos (especialmente violeta/azul), blur, glassmorphism, sombras difusas grandes.
 - Emojis como íconos o decoración.
-- Hero centrado con tres tarjetas de características. Secciones "Por qué elegirnos". Contadores de métricas inventadas.
-- Íconos dentro de círculos de color como relleno visual. Íconos que no aportan significado.
-- Fotos de stock e ilustraciones genéricas de personas.
-- Textos de relleno y superlativos: "Descubrí experiencias únicas", "La mejor plataforma", "Potenciá tu viaje".
-- Bordes redondeados grandes y uniformes en todo, botones tipo píldora por defecto, estilos por defecto de shadcn/ui o de cualquier kit sin rediseñar.
+- Hero centrado con tres tarjetas, secciones "Por qué elegirnos", métricas inventadas.
+- Íconos decorativos que no aportan significado. Fotos de stock.
+- Textos de relleno y superlativos.
+- Bordes muy redondeados uniformes, botones píldora por defecto, kits sin rediseñar.
 - Marcador por defecto de Leaflet. Animaciones decorativas.
-- Inter, Roboto o fuentes del sistema como identidad tipográfica.
+- Inter, Roboto o fuentes del sistema como identidad.
 
-### Sistema de diseño (tokens en variables CSS, definidos una sola vez)
+### Sistema de diseño (tokens en variables CSS)
 
-- **Color:** fondo papel cálido, texto tinta casi negra, un acento terroso (ocre, óxido o verde musgo apagado, uno solo) para acción y marcadores. Escala neutra de 4 a 5 pasos, derivada del papel. Contraste mínimo AA en todo texto. Valores iniciales sugeridos, ajustables si se respetan las reglas: papel `#F4EFE6`, tinta `#1C1B18`, acento `#B4501E`.
-- **Tipografía:** máximo 2 familias, cargadas con `next/font`. Una serif con personalidad para títulos (ej. Fraunces) y una sans legible para interfaz (ej. Instrument Sans). Números tabulares para tiempos y distancias. Escala tipográfica fija de 6 pasos.
-- **Espaciado:** escala de 4 px. Sin valores arbitrarios fuera de la escala.
-- **Forma:** radio pequeño y único (4 a 6 px). Bordes de 1 px en tinta de baja opacidad en lugar de sombras. Una sola elevación permitida, usada solo en el panel inferior del mapa.
-- **Íconos:** un solo set de trazo uniforme, usados solo cuando comunican algo que el texto no.
-- **Movimiento:** solo funcional (transición de panel, cambio de parada), máximo 200 ms, respetando `prefers-reduced-motion`.
+- **Color:** papel `#F4EFE6`, tinta `#1C1B18`, acento ocre `#B4501E` (uno solo
+  para acción y marcadores). Escala neutra de 4 a 5 pasos. Contraste AA.
+- **Tipografía:** Fraunces (títulos) + Instrument Sans (interfaz) con
+  `next/font`. Números tabulares para tiempos y distancias. Escala de 6 pasos.
+- **Espaciado:** escala de 4 px.
+- **Forma:** radio pequeño único (4 a 6 px), bordes de 1 px en tinta baja
+  opacidad. Una sola elevación: el panel inferior del mapa.
+- **Íconos:** un solo set de trazo uniforme, solo si comunican.
+- **Movimiento:** solo funcional, máximo 200 ms, `prefers-reduced-motion`.
 
 ### Identidad propia
 
-- **Traza del recorrido:** componente `RouteTrace` que dibuja en SVG la polilínea del recorrido (coordenadas normalizadas) con puntos numerados. Reemplaza a las fotos en las tarjetas del listado. Es la imagen distintiva de la app.
-- **Marcadores numerados:** `divIcon` con el número de parada, en tinta y acento, no pines genéricos.
-- **Mapa:** estilo de MapTiler de baja saturación, para que los marcadores y la traza sean lo que resalta.
-- **Landing:** muestra directamente los recorridos reales de Tandil, ordenados y filtrables. Sin sección de marketing previa.
-- **Textos:** español rioplatense, concretos y breves, con datos reales ("5 paradas · ≈ 2 h 15 min · 4,6 (23)"). Estados vacíos con una acción clara, sin ilustraciones.
+- **Traza del recorrido:** `RouteTrace` en SVG con puntos numerados; es la
+  imagen distintiva de la app y la base de las imágenes para compartir.
+- **Marcadores numerados:** `divIcon` en tinta y acento.
+- **Mapa:** estilo MapTiler de baja saturación; atribución visible OSM/MapTiler.
+- **Landing:** recorridos reales directamente, sin marketing previo.
+- **Textos:** español rioplatense, concretos y breves, con datos reales.
+  Estados vacíos con una acción clara.
 
 ### Mobile-first
 
-- Diseñar para 360 px de ancho primero. Desktop es una adaptación, no el objetivo.
-- Áreas táctiles de al menos 44 × 44 px. Navegación principal accesible con el pulgar (barra inferior).
-- En desktop, la ficha y el explorador funcionan completos. El modo recorrer muestra un aviso "Abrilo desde el celular" y deja usar la vista igualmente.
+- Diseñar para 360 px de ancho primero. Áreas táctiles de al menos 44 × 44 px.
+- Navegación principal accesible con el pulgar (barra inferior).
+- En desktop todo funciona; el modo recorrer muestra "Abrilo desde el celular".
 
 ## 8. PWA y offline
 
-- `manifest.ts` con nombre, íconos (192, 512, maskable), `display: standalone`, `theme_color` y `background_color` de los tokens.
-- Service worker con Serwist. Estrategias: assets estáticos con cache-first; páginas y datos de recorridos con stale-while-revalidate.
-- **Descargar para offline:** en la ficha, el botón guarda el recorrido (datos de paradas y lugares) en IndexedDB y precachea los tiles del área del recorrido (zoom 13 a 17, límite máximo de tiles por recorrido en configuración). Verificar que los términos de MapTiler permiten el cacheo. El modo recorrer funciona completo sin conexión con un recorrido descargado.
-- Progreso de paradas marcadas sin conexión se encola y se sincroniza al volver la red.
-- Instrucciones manuales de instalación para iOS ("Compartir → Agregar a inicio"), mostradas una sola vez y descartables. Prompt nativo de instalación en Android.
-- No depender de notificaciones push.
-- Tratar a iOS como el caso difícil: la PWA instalada y Safari tienen almacenamiento separado. El flujo de login se diseña y prueba instalado (ver sección 14).
+- `manifest.ts` con nombre, íconos (192, 512, maskable), `display: standalone`,
+  `theme_color` y `background_color` de los tokens.
+- Service worker propio (D-019). Estrategias: estáticos cache-first;
+  navegaciones network-first con fallback offline; versionado de caché y aviso
+  de "hay una versión nueva" al detectar un SW actualizado.
+- **Offline liviano:** descargar guarda los datos del recorrido (paradas y
+  lugares) en IndexedDB. Sin precacheo de tiles en el MVP: con conexión el mapa
+  carga normal; sin conexión se ve la traza y la lista de paradas.
+- Progreso de paradas marcadas sin conexión se guarda en el dispositivo y se
+  sincroniza al volver la red, de forma idempotente: descarta marcas de
+  paradas que ya no existen o de versiones viejas.
+- Instrucciones de instalación para iOS y prompt nativo en Android.
+- No depender de notificaciones push. iOS es el caso difícil (ver sección 14).
 
 ## 9. SEO y descubrimiento
 
-- Ficha de recorrido renderizada en servidor, con `generateMetadata` (título, descripción, Open Graph, canonical).
-- Datos estructurados JSON-LD con `TouristTrip` e `itinerary` (lista de lugares).
-- `sitemap.ts` dinámico con ciudades y recorridos publicados. `robots.ts`.
-- URLs legibles: `/{ciudad}/{slug}`.
+- Ficha de recorrido en servidor con `generateMetadata` (título, descripción,
+  Open Graph, canonical).
+- JSON-LD `TouristTrip` con `itinerary`. `sitemap.ts` dinámico. `robots.ts`.
+- URLs legibles `/{ciudad}/{slug}`.
 - Imagen Open Graph dinámica por recorrido con la `RouteTrace`.
-- Los borradores y las rutas de `(app)` llevan `noindex`.
+- Imagen para story (1080×1920) por recorrido: traza, título y duración.
+- Borradores y rutas de `(app)` con `noindex`. Recorridos ocultos: indexables
+  no, disponibles por URL sí.
 
 ## 10. Seguridad
 
-- RLS probado explícitamente (sección 11). Sin consultas que dependan de filtrar en el cliente para proteger datos.
-- Variables de entorno validadas con zod al iniciar; la app falla al arrancar si falta alguna.
-- Sin `dangerouslySetInnerHTML`. Las notas de autor se renderizan como texto plano con saltos de línea.
-- Cabeceras de seguridad (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` con geolocalización solo para el propio origen) configuradas en `next.config`.
-- Server Actions verifican sesión y propiedad del recurso antes de escribir, además de RLS (defensa en profundidad).
-- Límite de tamaño y longitud en todos los campos de texto, coincidente con las constraints de la base.
+- RLS probada explícitamente. Sin protección por filtrado en el cliente.
+- Variables de entorno validadas con zod al iniciar.
+- Sin `dangerouslySetInnerHTML` salvo JSON-LD con escape.
+- Cabeceras de seguridad (CSP, `X-Content-Type-Options`, `Referrer-Policy`,
+  `Permissions-Policy`) en `next.config`.
+- Server Actions verifican sesión, rol y propiedad antes de escribir, además
+  de RLS (defensa en profundidad).
+- Límite de tamaño y longitud en todos los campos.
 - `service_role` solo en scripts locales fuera del bundle.
 
 ## 11. Testing
 
-- **Unitarios (Vitest), obligatorios para todo `domain/`:** cálculo de distancia y duración, derivación de tipo (casos en 69%, 70%, 71% y mezcla), validación de publicación, reordenamiento de paradas, cálculo de umbral de ranking.
-- **RLS (Supabase local):** con dos usuarios de prueba, verificar que A no puede leer borradores de B, editar recorridos de B, ver ni modificar completions de B; que un anónimo no escribe nada; que un publicado es legible por todos.
-- **E2E (Playwright, viewport móvil):** explorar y filtrar; abrir ficha; crear recorrido y publicarlo; recorrer, marcar parada y puntuar; reportar lugar; instalación del manifest válido.
-- No testear detalles de implementación ni librerías. Testear comportamiento.
-- Cobertura objetivo: 90% en `domain/`; sin objetivo global numérico.
+- **Unitarios (Vitest) para todo `domain/`:** distancia y duración (a pie y en
+  auto, caso de sugerencia 1,5 km), derivación de tipo sugerido, validación de
+  publicación, reordenamiento, umbral de ranking, idempotencia de sincro.
+- **RLS:** con roles `anon`/`authenticated` y claims JWT simulados en local;
+  el mismo runner corre contra el proyecto cloud. Casos: anónimo no escribe ni
+  lee borradores; B no lee ni edita lo de A; autor no valora su propio
+  recorrido; una valoración por persona; admin oculta; límite de reportes.
+- **E2E (Playwright, viewport móvil):** explorar, ficha, recorrer sin cuenta,
+  login al final, valorar, reportar, manifest válido.
+- Testear comportamiento, no implementación. Cobertura objetivo: 90% en `domain/`.
 
 ## 12. Plan por fases
 
-Cada fase termina con criterios de salida verificables.
+### Fases 0–9 (v1, completadas)
 
-### Fase 0: Cimientos
-- Inicializar Next.js + TypeScript estricto + Tailwind con tema propio vacío de defaults.
-- Configurar ESLint con las reglas de la sección 6, Prettier, Vitest, Playwright, CI.
-- Crear la estructura de carpetas de la sección 4 y la validación de entorno.
-- Definir tokens de diseño y tipografías (sección 7). Componentes base mínimos: `Button`, `Field`, `Sheet`, `Tag`.
-- **Salida:** `pnpm lint`, `typecheck`, `test`, `build` pasan en limpio; CI verde.
+Cimientos, base de datos con RLS, datos de Tandil, lectura pública, auth,
+modo recorrer, editor, PWA offline, calidad de contenido, endurecimiento.
+Ver `docs/BITACORA.md` para la evidencia de cada una.
 
-### Fase 1: Base de datos
-- Migraciones de la sección 5, RLS, índices, vista `route_stats`.
-- Supabase local con CLI. Tipos generados.
-- Pruebas de RLS.
-- **Salida:** pruebas de RLS pasan; la vista devuelve datos correctos con datos de prueba.
+### Fase 10: datos y reglas del replanteo
 
-### Fase 2: Datos de Tandil
-- Script `scripts/osm/` que consulta Overpass para Tandil, normaliza, mapea categorías OSM a `category_group` (mapeo en `shared/config`) y genera un JSON revisable.
-- Script de importación idempotente (upsert por `osm_id`).
-- Reporte de calidad: cantidad por grupo, lugares sin nombre descartados.
-- 3 a 5 recorridos base de Tandil en `supabase/seed/`, armados solo con lugares importados. Marcarlos como borrador de contenido para revisión humana (ver sección 14): el orden y los tiempos reales los valida el autor.
-- **Salida:** base local poblada; seed reproducible con un solo comando.
+- Migración: enums nuevos (`route_status` con `hidden`, `route_mode`,
+  `leg_mode`, `user_role`, `route_event`), columnas (`mode`, `version`,
+  `is_featured`, `leg_mode`, `manually_corrected`), tablas `route_ratings` y
+  `route_events`, migración de valoraciones existentes por parada.
+- `route_stats` v2 (valoración única, modo, started/completados) e índices.
+- Dominio: duración por modo con tramos, sugerencia de auto desde 1,5 km,
+  tipo sugerido por mayoría, umbrales en config.
+- Import de OSM que respeta `manually_corrected`.
+- **Salida:** migración aplicada en local; tests de dominio nuevos en verde;
+  RLS 13+ checks en verde.
 
-### Fase 3: Lectura pública
-- Landing con listado de recorridos reales, explorador con filtros por URL, ficha de recorrido con mapa, composición por tipo, duración, calificación y cantidad de valoraciones.
-- `RouteTrace`, tarjetas de listado, marcadores numerados.
-- SEO de la sección 9.
-- **Salida:** todo navegable sin login; filtros compartibles por URL; Lighthouse móvil sobre la ficha: rendimiento ≥ 90, SEO ≥ 95, accesibilidad ≥ 95.
+### Fase 11: auth nueva y valoración única
 
-### Fase 4: Autenticación
-- Supabase Auth con enlace mágico y Google. Creación automática de `profiles`.
-- Sesión con `@supabase/ssr` en servidor y cliente.
-- **Salida:** login y logout funcionan; sesión persiste; rutas de `(app)` protegen lo que corresponde.
+- Login con Google y código OTP de 6 dígitos (sin enlace mágico).
+- Avance sin cuenta guardado en el dispositivo; login al final del recorrido.
+- Valoración única por recorrido en la pantalla de completado; "me gustió" por
+  parada en el dispositivo; autor no puede valorarse.
+- **Salida:** flujo completo sin cuenta hasta el final; valoración persistida;
+  RLS actualizada en verde.
 
-### Fase 5: Modo recorrer y valoraciones
-- Vista paso a paso con mapa y panel inferior, distancia a la próxima parada con geolocalización opcional.
-- Marcar parada como visitada y puntuarla (requiere login, aviso no bloqueante).
-- Pantalla de recorrido completado.
-- **Salida:** e2e del flujo completo; `route_stats` refleja valoraciones y completados.
+### Fase 12: roles, versiones y moderación
 
-### Fase 6: Crear y editar recorridos
-- Selector de lugares sobre mapa y búsqueda por nombre dentro de la ciudad.
-- Agregar, quitar y reordenar paradas (arrastrar y botones accesibles para teclado y toque).
-- Tiempo por parada, nota opcional, vista previa de duración total y tipo derivado.
-- Guardar borrador, publicar (con validación de la sección 2), despublicar, borrar.
-- **Salida:** un usuario crea, publica y edita un recorrido; no puede tocar los de otros (probado).
+- Roles `creator`/`admin`; solo creadores publican; botón ocultar del admin.
+- Cola de reportes en el panel de admin y alta de creadores.
+- Versiones de recorrido: editar publicado crea versión nueva; completados y
+  valoraciones anclados a versión; sincro offline idempotente.
+- Explorador con orden "destacados" y filtro por modo.
+- **Salida:** un creador publica, un admin oculta y ve la cola; editar un
+  publicado genera versión nueva sin perder valoraciones.
 
-### Fase 7: PWA y offline
-- Manifest, service worker, instalación, descarga de recorrido para offline, cola de sincronización.
-- **Salida:** auditoría PWA de Lighthouse aprobada; modo recorrer funcional en modo avión con un recorrido descargado.
+### Fase 13: compartir, analítica y entrega
 
-### Fase 8: Calidad del contenido
-- Reporte de lugares. Contador de reportes por lugar visible en la vista de autor.
-- Estados vacíos, errores y carga con diseño propio (skeletons con la forma real del contenido).
-- **Salida:** ningún estado queda sin diseñar.
-
-### Fase 9: Endurecimiento y entrega
-- Revisión de seguridad (sección 10), accesibilidad completa, presupuesto de rendimiento (sección 15).
-- `README.md` con instalación, variables de entorno, comandos, arquitectura resumida y cómo agregar una ciudad.
-- Configuración de deploy.
+- Imagen para story por recorrido y tarjeta "Completé este recorrido".
+- Eventos de analítica (iniciado, completado, compartido).
+- Aviso de versión nueva del service worker; offline liviano sin tiles.
+- README y `docs/DECISIONS.md` al día; deploy de prueba en Vercel.
 - **Salida:** definición de terminado global (sección 16) cumplida.
 
 ## 13. Fuera de alcance del MVP
 
-Comentarios y reseñas de texto, perfiles sociales, seguidores, verificación de visitas por geolocalización, notificaciones push, apps nativas, monetización, publicidad, multi-idioma (solo se prepara el módulo `copy`), moderación automática, edición colaborativa, fotos subidas por usuarios, navegación giro a giro, importación desde Google Maps.
+Creación abierta a cualquier usuario, tiles offline, verificación de visitas
+por GPS, comentarios de texto, perfiles sociales y seguidores, notificaciones
+push, apps nativas, monetización, varios idiomas, fotos de usuarios, navegación
+giro a giro, importación desde Google Maps, audio por parada.
 
 ## 14. Requiere acción humana (el agente no puede hacerlo)
 
-Documentar en el README cada punto y avanzar con lo que no dependa de ellos.
-
-1. Crear el proyecto de Supabase y cargar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-2. Crear la clave de MapTiler y cargar `NEXT_PUBLIC_MAPTILER_KEY`; confirmar en sus términos el cacheo offline de tiles.
-3. Configurar el proveedor Google en Supabase Auth y las URLs de redirección.
-4. Probar en un iPhone real y un Android real: instalación, login dentro de la PWA instalada, mapa, geolocalización y modo avión.
-5. Revisar y corregir a mano los lugares importados de Tandil (cobertura de OSM incompleta en comercios) y validar orden y tiempos de los recorridos base.
-6. Crear el proyecto en Vercel y el dominio.
-7. Verificar los límites vigentes de los planes gratuitos de Supabase y Vercel; el plan gratuito de Supabase pausa proyectos inactivos.
-
-Archivo `.env.example` con todas las variables, sin valores.
+1. **Nombre definitivo:** verificar y reservar dominio, usuario de Instagram y
+   marca en el INPI el mismo día.
+2. **Organización de GitHub** con los socios, `main` protegida y tareas como issues.
+3. **Proyecto de Supabase cloud** (región São Paulo) con las variables
+   `NEXT_PUBLIC_SUPABASE_*`.
+4. **SMTP propio** (Resend o Brevo) para el código de 6 dígitos, y el
+   proveedor de Google en Supabase Auth con las URLs de redirección.
+5. **Clave de MapTiler** restringida al dominio y confirmación de términos.
+6. **Pruebas en dispositivos reales:** instalación, login en la PWA instalada,
+   mapa, geolocalización y modo avión en iPhone y Android.
+7. **Contenido semilla:** 10 a 15 recorridos de Tandil recorridos de verdad por
+   el equipo, con notas propias.
+8. **Vercel** con dominio propio y variables de entorno de producción.
+9. **Instagram:** bio con link, 6 a 9 posteos listos y lista de cuentas locales.
+10. **Límites de los planes gratuitos** de Supabase y Vercel; ping anti-pausa.
 
 ## 15. Presupuestos de rendimiento y accesibilidad
 
-- Lighthouse móvil en ficha y explorador: rendimiento ≥ 90, accesibilidad ≥ 95, SEO ≥ 95. LCP < 2,5 s en conexión 4G simulada.
-- Leaflet y sus estilos se cargan con importación dinámica (`ssr: false`) solo en las vistas con mapa. El listado y la landing no cargan el mapa.
-- Imágenes y fuentes optimizadas con `next/image` y `next/font`. Sin fuentes bloqueantes.
-- Sin librerías de utilidades pesadas: no `moment`, no `lodash` completo.
-- Consultas con selección explícita de columnas. Sin `select *`. Paginación por cursor en el explorador.
-- Accesibilidad: HTML semántico, foco visible, navegación completa por teclado, contraste AA, etiquetas en todos los controles, `prefers-reduced-motion`. El mapa siempre tiene una alternativa en lista con las mismas paradas.
+- Lighthouse móvil en ficha y explorador: rendimiento ≥ 90, accesibilidad ≥ 95,
+  SEO ≥ 95. LCP < 2,5 s en 4G simulada.
+- Leaflet con importación dinámica (`ssr: false`) solo en vistas con mapa.
+- Fuentes con `next/font`; sin utilidades pesadas (`moment`, `lodash`).
+- Consultas con selección explícita de columnas; paginación por offset (D-020).
+- Accesibilidad: HTML semántico, foco visible, teclado, contraste AA, etiquetas,
+  `prefers-reduced-motion`. El mapa siempre tiene alternativa en lista.
 
 ## 16. Definición de terminado (global)
 
 - Todas las fases cumplen su criterio de salida.
 - Lint, typecheck, tests, build y CI en verde.
-- Ninguna violación de las reglas de la sección 6 ni excepciones silenciadas (`eslint-disable`) sin justificación escrita al lado.
-- RLS probado con usuarios distintos.
-- Sin dependencias sin uso. Sin código muerto. Sin secretos en el repositorio.
-- Flujo completo funcional de punta a punta: explorar → abrir ficha → descargar → recorrer → marcar y puntuar; y crear → publicar → editar.
+- Ninguna violación de la sección 6 ni `eslint-disable` sin justificación.
+- RLS probada con roles distintos; los flujos con sesión probados contra
+  Supabase real.
+- Sin dependencias sin uso, sin código muerto, sin secretos en el repo.
+- Flujo completo funcional: explorar → ficha → recorrer sin cuenta → login al
+  final → valorar → compartir; y crear (creador) → publicar → editar (versión
+  nueva) → ocultar (admin).
 - `README.md` y `docs/DECISIONS.md` actualizados.
-- Revisión visual contra la sección 7: ningún elemento de la lista de prohibidos presente.
+- Revisión visual contra la sección 7: nada de la lista de prohibidos.

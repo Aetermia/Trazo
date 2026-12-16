@@ -1,4 +1,3 @@
-import { PRIMARY_TYPE_THRESHOLD } from "@/shared/config";
 import type { CategoryGroup, RouteType } from "@/shared/types";
 
 export interface RouteStopGroup {
@@ -12,30 +11,29 @@ export interface RouteTypeResult {
 }
 
 /**
- * Derives the route type from its stops (SPEC section 2.4): type X when at
- * least 70% of stops belong to group X, otherwise "mixed".
+ * Suggests the route type from its stops (SPEC v2 section 2.4): the group
+ * most stops belong to; a tie or an empty route suggests "mixed". The author
+ * confirms or changes it before publishing.
  */
-export function deriveRouteType(stops: RouteStopGroup[]): RouteTypeResult {
+export function suggestedRouteType(stops: RouteStopGroup[]): RouteTypeResult {
   const composition = countShares(stops);
-  const top = Object.entries(composition).at(0);
+  const shares = Object.values(composition).sort((a, b) => b - a);
+  const isTie = shares.length > 1 && shares[0] === shares[1];
 
-  if (!top) {
+  if (shares.length === 0) {
     return { type: "mixed", composition: {} };
   }
 
-  const [group, share] = top as [CategoryGroup, number];
-  const type: RouteType =
-    share >= PRIMARY_TYPE_THRESHOLD ? group : "mixed";
-  return { type, composition };
+  const [top] = Object.entries(composition)
+    .sort((a, b) => (b[1] as number) - (a[1] as number))
+    .map(([group]) => group) as [CategoryGroup];
+
+  return { type: isTie ? "mixed" : top, composition };
 }
 
 function countShares(
   stops: RouteStopGroup[],
 ): Partial<Record<CategoryGroup, number>> {
-  if (stops.length === 0) {
-    return {};
-  }
-
   const counts = new Map<CategoryGroup, number>();
   for (const stop of stops) {
     counts.set(stop.categoryGroup, (counts.get(stop.categoryGroup) ?? 0) + 1);

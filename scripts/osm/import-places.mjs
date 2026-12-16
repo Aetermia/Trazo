@@ -35,6 +35,7 @@ async function main() {
          address = excluded.address,
          opening_hours = excluded.opening_hours,
          updated_at = now()
+       where not places.manually_corrected
        returning (xmax = 0) as inserted`,
       [cityId, place.osmId, place.name, place.lat, place.lng, place.osmCategory, place.categoryGroup, place.address, place.openingHours],
     );

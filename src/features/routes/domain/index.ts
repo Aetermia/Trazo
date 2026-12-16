@@ -4,11 +4,14 @@ export type {
   PublicationCheckResult,
   PublicationError,
 } from "./publication";
-export { deriveRouteType } from "./type";
+export { suggestedRouteType } from "./type";
 export type { RouteStopGroup, RouteTypeResult } from "./type";
 export {
   calculateTotalMinutes,
+  legMinutesBetween,
   roundToFiveMinutes,
+  routeModeOf,
+  suggestsDrive,
   walkMinutesBetween,
 } from "./duration";
 export type { StopWithCoords } from "./duration";

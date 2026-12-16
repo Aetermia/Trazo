@@ -1,16 +1,20 @@
 /**
- * RLS tests (SPEC section 11) against the local Supabase stack.
- * Run with the stack up: `supabase start` then `pnpm test:rls`.
+ * RLS tests (SPEC section 11) against the local embedded Postgres (D-021).
+ * Run with the database up: `node scripts/local-db.mjs up` then `pnpm test:rls`.
  *
- * Users are seeded in supabase/seed.sql with known passwords.
+ * No GoTrue/PostgREST: each scenario opens a connection as a non-superuser
+ * role (anon / authenticated) with JWT claims set, so `auth.uid()` resolves
+ * and RLS is actually enforced (the table owner would bypass it).
+ *
+ * Users come from supabase/seed.sql.
  */
-import { createClient } from "@supabase/supabase-js";
+import pg from "pg";
 
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const DB_URL = process.env.SUPABASE_DB_URL ?? "postgresql://postgres@127.0.0.1:54322/postgres";
 
-const USER_A = "a0000000-0000-0000-0000-00000000000a"; // author of the seed routes
-const USER_B = "e0000000-0000-0000-0000-00000000000e"; // another user
+const USER_A = "a0000000-0000-0000-0000-00000000000a"; // creator: owns the seed routes
+const USER_B = "e0000000-0000-0000-0000-00000000000e"; // admin
+const USER_D = "d0000000-0000-0000-0000-00000000000d"; // plain user (no publish)
 const DRAFT = "c0000000-0000-0000-0000-00000000000c";
 const PUBLISHED = "b0000000-0000-0000-0000-00000000000b";
 
@@ -20,129 +24,247 @@ function check(name, pass, detail = "") {
   console.log(`${pass ? "PASS" : "FAIL"}  ${name}${pass ? "" : ` — ${detail}`}`);
 }
 
-async function signIn(email, password) {
-  const client = createClient(URL, ANON);
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error) throw new Error(`sign in ${email}: ${error.message}`);
+async function session(role, userId) {
+  const client = new pg.Client({ connectionString: DB_URL });
+  await client.connect();
+  await client.query(`set role ${role}`);
+  if (userId) {
+    const claims = JSON.stringify({ sub: userId, role: "authenticated" });
+    await client.query(`set request.jwt.claims = '${claims}'`);
+  }
   return client;
 }
 
-function asAnon() {
-  return createClient(URL, ANON);
+// Superuser session for test-data cleanup only (bypasses RLS by design).
+async function adminSession() {
+  const client = new pg.Client({ connectionString: DB_URL });
+  await client.connect();
+  return client;
+}
+
+async function rowsOf(client, sql, params = []) {
+  const result = await client.query(sql, params);
+  return result.rows;
 }
 
 async function main() {
-  if (!ANON) {
-    console.error("NEXT_PUBLIC_SUPABASE_ANON_KEY missing: run supabase start and copy .env values.");
-    process.exit(1);
-  }
+  const anon = await session("anon");
+  const userA = await session("authenticated", USER_A);
+  const userB = await session("authenticated", USER_B);
+  const userD = await session("authenticated", USER_D);
+  const admin = await adminSession();
 
-  const anon = asAnon();
-  const userA = await signIn("autor@test.local", "password123");
-  const userB = await signIn("otro@test.local", "password123");
+  try {
+    // 1. Anonymous cannot read drafts
+    {
+      const data = await rowsOf(anon, "select id from routes where id = $1", [DRAFT]);
+      check("anon cannot read drafts", data.length === 0, `got ${data.length} rows`);
+    }
 
-  // 1. Anonymous cannot read drafts
-  {
-    const { data } = await anon.from("routes").select("id").eq("id", DRAFT);
-    check("anon cannot read drafts", data.length === 0, `got ${data.length} rows`);
-  }
+    // 2. Anonymous reads published routes
+    {
+      const data = await rowsOf(anon, "select id from routes where id = $1", [PUBLISHED]);
+      check("anon reads published routes", data.length === 1);
+    }
 
-  // 2. Anonymous reads published routes
-  {
-    const { data } = await anon.from("routes").select("id").eq("id", PUBLISHED);
-    check("anon reads published routes", data.length === 1);
-  }
+    // 3. Author reads own draft
+    {
+      const data = await rowsOf(userA, "select id from routes where id = $1", [DRAFT]);
+      check("author reads own draft", data.length === 1);
+    }
 
-  // 3. Author reads own draft
-  {
-    const { data } = await userA.from("routes").select("id").eq("id", DRAFT);
-    check("author reads own draft", data.length === 1);
-  }
+    // 4. User B cannot read A's draft
+    {
+      const data = await rowsOf(userB, "select id from routes where id = $1", [DRAFT]);
+      check("other user cannot read drafts of A", data.length === 0);
+    }
 
-  // 4. User B cannot read A's draft
-  {
-    const { data } = await userB.from("routes").select("id").eq("id", DRAFT);
-    check("other user cannot read drafts of A", data.length === 0);
-  }
+    // 5. The admin may update (hide) any route; plain users cannot publish
+    {
+      const data = await rowsOf(
+        userB,
+        "update routes set status = 'hidden' where id = $1 returning id, status",
+        [PUBLISHED],
+      );
+      check("admin can hide any route", data.length === 1 && data[0].status === "hidden");
+      await userB.query("update routes set status = 'published' where id = $1", [PUBLISHED]);
 
-  // 5. User B cannot update A's route
-  {
-    const { data, error } = await userB
-      .from("routes")
-      .update({ title: "Hacked" })
-      .eq("id", PUBLISHED)
-      .select("id");
-    check("other user cannot update routes of A", data.length === 0 && !error, error?.message ?? "");
-  }
+      let threw = false;
+      try {
+        await rowsOf(
+          userD,
+          `insert into routes (city_id, author_id, slug, title) values ((select id from cities where slug = 'tandil'), $1, 'plain-try', 'Usuaria común no publica')`,
+          [USER_D],
+        );
+      } catch {
+        threw = true;
+      }
+      check("plain user cannot publish routes", threw, "insert unexpectedly succeeded");
+    }
 
-  // 6. User A can insert a route
-  {
-    const { data, error } = await userA
-      .from("routes")
-      .insert({
-        city_id: (await userA.from("cities").select("id").eq("slug", "tandil").single()).data.id,
-        author_id: USER_A,
-        slug: `rls-test-${Date.now()}`,
-        title: "Prueba RLS insert",
-        status: "draft",
-      })
-      .select("id");
-    check("author can insert own route", !error && data.length === 1, error?.message ?? "");
-    if (data?.[0]) await userA.from("routes").delete().eq("id", data[0].id);
-  }
+    // 6. User A can insert a route
+    {
+      const city = await rowsOf(userA, "select id from cities where slug = 'tandil'");
+      const data = await rowsOf(
+        userA,
+        `insert into routes (city_id, author_id, slug, title, status)
+         values ($1, $2, $3, 'Prueba RLS insert', 'draft') returning id`,
+        [city[0].id, USER_A, `rls-test-${Date.now()}`],
+      );
+      check("author can insert own route", data.length === 1);
+      if (data[0]) await userA.query("delete from routes where id = $1", [data[0].id]);
+    }
 
-  // 7. Anonymous cannot insert routes
-  {
-    const { error } = await anon.from("routes").insert({
-      city_id: "00000000-0000-0000-0000-00000000000f",
-      slug: "anon-try",
-      title: "Anónimo no inserta",
-    });
-    check("anon cannot insert routes", !!error, "insert unexpectedly succeeded");
-  }
+    // 7. Anonymous cannot insert routes
+    {
+      let threw = false;
+      try {
+        await rowsOf(
+          anon,
+          `insert into routes (city_id, slug, title) values ('00000000-0000-0000-0000-00000000000f', 'anon-try', 'Anónimo no inserta')`,
+        );
+      } catch {
+        threw = true;
+      }
+      check("anon cannot insert routes", threw, "insert unexpectedly succeeded");
+    }
 
-  // 8. Completions: B reads only their own rows
-  {
-    const { data } = await userB.from("stop_completions").select("user_id");
-    const others = data.filter((row) => row.user_id !== USER_B);
-    check("completions visible only to their owner", others.length === 0, `${others.length} foreign rows`);
-  }
+    // 8. Completions: B reads only their own rows
+    {
+      const data = await rowsOf(userB, "select user_id from stop_completions");
+      const others = data.filter((row) => row.user_id !== USER_B);
+      check("completions visible only to their owner", others.length === 0, `${others.length} foreign rows`);
+    }
 
-  // 9. Completions: A cannot read rows of B directly
-  {
-    const { data } = await userA
-      .from("stop_completions")
-      .select("user_id")
-      .eq("user_id", USER_B);
-    check("completions of B hidden from A", data.length === 0, `got ${data.length}`);
-  }
+    // 9. Completions: A cannot read rows of B directly
+    {
+      const data = await rowsOf(userA, "select user_id from stop_completions where user_id = $1", [USER_B]);
+      check("completions of B hidden from A", data.length === 0, `got ${data.length}`);
+    }
 
-  // 10. Completions: A cannot write with B's user_id
-  {
-    const { error } = await userA
-      .from("stop_completions")
-      .insert({ user_id: USER_B, stop_id: null });
-    check("A cannot forge completions of B", !!error, "insert unexpectedly succeeded");
-  }
+    // 10. Completions: A cannot write with B's user_id
+    {
+      let threw = false;
+      try {
+        await rowsOf(userA, "insert into stop_completions (user_id, stop_id) values ($1, null)", [USER_B]);
+      } catch {
+        threw = true;
+      }
+      check("A cannot forge completions of B", threw, "insert unexpectedly succeeded");
+    }
 
-  // 11. place_reports: insert own, cannot read others
-  {
-    const placeId = "00000000-0000-0000-0000-000000000001";
-    const { error } = await userB
-      .from("place_reports")
-      .insert({ place_id: placeId, user_id: USER_B, reason: "closed" });
-    check("B can insert own place report", !error, error?.message ?? "");
-    const { data } = await userA.from("place_reports").select("user_id");
-    // runner is not the only writer: count only B's reports, not A's own
-    const foreign = (data ?? []).filter((row) => row.user_id === USER_B);
-    check("A cannot read reports of B", foreign.length === 0, `got ${foreign.length}`);
-  }
+    // 11. place_reports: insert own, cannot read others
+    {
+      const placeId = "00000000-0000-0000-0000-000000000001";
+      let insertOk = true;
+      try {
+        await rowsOf(
+          userB,
+          "insert into place_reports (place_id, user_id, reason) values ($1, $2, 'closed')",
+          [placeId, USER_B],
+        );
+      } catch (error) {
+        insertOk = false;
+        check("B can insert own place report", false, error.message);
+      }
+      if (insertOk) check("B can insert own place report", true);
+      const data = await rowsOf(userA, "select user_id from place_reports");
+      // runner is not the only writer: count only B's reports, not A's own
+      const foreign = data.filter((row) => row.user_id === USER_B);
+      check("A cannot read reports of B", foreign.length === 0, `got ${foreign.length}`);
+    }
 
-  // 12. route_stats honors RLS: anon sees only published
-  {
-    const { data } = await anon.from("route_stats").select("route_id, status");
-    const drafts = data.filter((row) => row.status !== "published");
-    check("route_stats hides drafts from anon", drafts.length === 0, `${drafts.length} drafts visible`);
+    // 12. route_stats honors RLS: anon sees only published
+    {
+      const data = await rowsOf(anon, "select route_id, status from route_stats");
+      const drafts = data.filter((row) => row.status !== "published");
+      check("route_stats hides drafts from anon", drafts.length === 0, `${drafts.length} drafts visible`);
+    }
+
+    // 13. Hidden route stays readable by URL (SPEC v2: oculto ≠ borrador)
+    {
+      await userB.query("update routes set status = 'hidden' where id = $1", [PUBLISHED]);
+      const data = await rowsOf(anon, "select id from routes where id = $1", [PUBLISHED]);
+      await userB.query("update routes set status = 'published' where id = $1", [PUBLISHED]);
+      check("hidden route readable by URL", data.length === 1);
+    }
+
+    // 14. Ratings: author cannot rate their own route; one per person
+    {
+      let selfThrew = false;
+      try {
+        await rowsOf(
+          userA,
+          `insert into route_ratings (route_id, user_id, route_version, rating) values ($1, $2, 1, 5)`,
+          [PUBLISHED, USER_A],
+        );
+      } catch {
+        selfThrew = true;
+      }
+      check("author cannot rate own route", selfThrew, "insert unexpectedly succeeded");
+
+      await admin.query("delete from route_ratings where route_id = $1 and user_id = $2", [PUBLISHED, USER_D]);
+      await rowsOf(
+        userD,
+        `insert into route_ratings (route_id, user_id, route_version, rating) values ($1, $2, 1, 4)`,
+        [PUBLISHED, USER_D],
+      );
+      let dupThrew = false;
+      try {
+        await rowsOf(
+          userD,
+          `insert into route_ratings (route_id, user_id, route_version, rating) values ($1, $2, 1, 5)`,
+          [PUBLISHED, USER_D],
+        );
+      } catch {
+        dupThrew = true;
+      }
+      check("one rating per person and route", dupThrew, "duplicate insert unexpectedly succeeded");
+    }
+
+    // 15. Events: anyone inserts (anon included); only admin reads
+    {
+      const anonRows = await rowsOf(anon, "select route_id from route_events limit 1");
+      check("anon cannot read route events", anonRows.length === 0, `got ${anonRows.length}`);
+
+      await rowsOf(anon, "insert into route_events (route_id, event) values ($1, 'started')", [PUBLISHED]);
+      const data = await rowsOf(userB, "select route_id from route_events where route_id = $1", [PUBLISHED]);
+      check("admin reads route events", data.length > 0, `got ${data.length}`);
+    }
+
+    // 16. Reports: maximum 5 per user per day
+    {
+      await admin.query(
+        "delete from place_reports where user_id = $1 and created_at >= date_trunc('day', now())",
+        [USER_D],
+      );
+      let accepted = 0;
+      let limitThrew = false;
+      for (let i = 0; i < 6; i++) {
+        try {
+          await rowsOf(
+            userD,
+            "insert into place_reports (place_id, user_id, reason) values ($1, $2, 'other')",
+            ["00000000-0000-0000-0000-000000000001", USER_D],
+          );
+          accepted += 1;
+        } catch (error) {
+          if (String(error.message).includes("daily limit")) limitThrew = true;
+          else throw error;
+        }
+      }
+      check("only 5 reports per day", accepted === 5 && limitThrew, `${accepted} accepted`);
+      await admin.query(
+        "delete from place_reports where user_id = $1 and created_at >= date_trunc('day', now())",
+        [USER_D],
+      );
+    }
+  } finally {
+    await anon.end();
+    await userA.end();
+    await userB.end();
+    await userD.end();
+    await admin.end();
   }
 
   const failed = results.filter((r) => !r.pass);
