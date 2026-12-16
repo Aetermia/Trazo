@@ -1,0 +1,114 @@
+===============================================================================
+TRAZO — Idea del proyecto, stack y alcance
+===============================================================================
+
+1. LA IDEA
+----------
+Trazo es una aplicación web instalable (PWA), pensada para celular, donde
+cualquier persona crea y recorre itinerarios urbanos curados de una ciudad o
+pueblo: un conjunto ordenado de lugares con tiempos recomendados.
+
+Ejemplo canónico: "Espacios verdes de Tandil" — 5 paradas, orden definido,
+duración aproximada.
+
+Diferencial frente a Google Maps / Wikiloc / Komoot: recorridos
+urbanos curados, ordenados, con tiempos estimados, con profundidad variable
+según el autor (una parada puede ser solo "lugar + 20 minutos" o llevar una
+nota extensa), y con valoración que solo puede dar quien efectivamente
+recorrió el itinerario.
+
+Mercado inicial: Tandil, Buenos Aires, Argentina.
+Idioma de la interfaz: español rioplatense (voseo).
+La arquitectura soporta múltiples ciudades desde el día uno (la ciudad es una
+entidad y las URLs son /{ciudad}/{recorrido}).
+
+2. REGLAS DE PRODUCTO (resumen)
+-------------------------------
+- Recorrido: título, ciudad, descripción, lista ordenada de paradas, estado
+  (borrador / publicado). Publicable con al menos 3 paradas y título de 5 a 80
+  caracteres.
+- Parada: lugar reutilizable (viene de OpenStreetMap), orden, minutos de
+  permanencia obligatorios, nota opcional del autor.
+- Tipo de recorrido derivado automáticamente de las categorías OSM de sus
+  paradas (verde, gastronomía, cultura, deporte, mirador, patrimonio, mixto):
+  es del tipo X si el 70% de sus paradas pertenecen a ese grupo.
+- Duración total: minutos de permanencia + caminata estimada (Haversine x 1,3
+  a 75 m/min), mostrada redondeada a 5 minutos.
+- Valoración: 1 a 5 por parada, solo de quien la marcó como visitada. El
+  puntaje del recorrido es el promedio. Rankings solo con un mínimo de
+  valoraciones (5); debajo se muestra "Nuevo".
+- Métrica principal: recorridos completados (todas las paradas marcadas).
+- Modo recorrer: vista paso a paso, mapa a pantalla completa, usable sin
+  login; marcar y puntuar pide login con aviso no bloqueante.
+- Offline: el recorrido se descarga (datos en IndexedDB + tiles del mapa
+  precacheados) y funciona en modo avión; las marcas se encolan y se
+  sincronizan al volver la red.
+- Reporte de lugares: usuarios autenticados reportan lugares cerrados o con
+  datos erróneos; contador visible para el autor.
+
+3. STACK (cerrado por SPEC)
+---------------------------
+- Framework: Next.js (App Router) + TypeScript estricto, pnpm.
+- Estilos: Tailwind CSS 4 con tema propio (papel cálido, tinta, un acento
+  ocre) y tokens en variables CSS. Tipografías: Fraunces + Instrument Sans.
+- Mapa: Leaflet + react-leaflet, tiles MapTiler de baja saturación.
+- PWA: manifest + service worker propio (ver DECISIONES D-019: Serwist es
+  incompatible con Turbopack).
+- Backend: Supabase (Postgres + RLS, Auth con enlace mágico, PostgREST) vía
+  @supabase/ssr. Sin PostGIS en el MVP: lat/lng numéricos.
+- Validación: zod en todos los bordes (formularios, query params, env).
+- Datos de lugares: OpenStreetMap vía Overpass API, importados por script.
+- Tests: Vitest (unitarios de dominio) + pruebas de RLS contra Postgres real.
+- Calidad: ESLint con límites duros (funciones <= 30 líneas, archivos <= 200,
+  complejidad <= 8, sin any, sin dependencias circulares).
+- Deploy previsto: Vercel (frontend) + Supabase (datos).
+
+4. ALCANCE DEL MVP (incluye)
+----------------------------
+- Explorar recorridos publicados con filtros por URL (tipo, duración,
+  cantidad de paradas, calificación) y orden.
+- Ficha de recorrido con mapa, traza SVG del recorrido (identidad visual),
+  composición por tipo, duración, valoración; SEO completo (JSON-LD
+  TouristTrip, sitemap, OG image dinámica).
+- Modo recorrer paso a paso con marcado de paradas y puntuación.
+- Crear/editar recorridos: búsqueda de lugares, reordenar paradas, tiempos,
+  notas, borrador, publicar, despublicar, borrar.
+- Cuenta: mis recorridos, estado, contadores de reportes.
+- PWA instalable con offline completo del modo recorrer.
+
+5. FUERA DE ALCANCE DEL MVP
+---------------------------
+Comentarios y reseñas de texto, perfiles sociales, seguidores, verificación
+de visitas por geolocalización, notificaciones push, apps nativas,
+monetización, multi-idioma, moderación automática, fotos de usuarios,
+navegación giro a giro, importación desde Google Maps.
+
+6. ESTADO ACTUAL (momento de este archivo)
+------------------------------------------
+Fases 0 a 9 del SPEC implementadas y verificadas en local:
+- Cimientos, base de datos con RLS (13 pruebas), importación de OSM
+  (365 lugares de Tandil) y recorridos seed.
+- Lectura pública completa (landing, explorador, ficha, mapa, SEO).
+- Auth por enlace mágico con Supabase.
+- Modo recorrer con valoraciones y completados verificados end to end.
+- Editor de recorridos con búsqueda, orden y publicación.
+- PWA offline (service worker, descarga de recorrido, cola de sincronización).
+- Calidad de contenido (reportes, skeletons, estados vacíos) y endurecimiento
+  (cabeceras de seguridad, OG dinámica, paginación del explorador).
+
+Pendiente: proyecto cloud de Supabase, clave de MapTiler, prueba en
+dispositivo físico real (modo avión / PWA instalada) y deploy en Vercel.
+Estos puntos requieren cuentas y acciones humanas y están documentados en
+README.md (sección 14 del SPEC).
+
+7. ENTORNO LOCAL
+----------------
+- Supabase local requiere Docker; se está migrando la prueba local a un
+  Postgres embebido sin contenedores (ver docs/DECISIONS.md). Los flujos que
+  dependen de Auth/PostgREST de Supabase se probarán contra un proyecto
+  cloud cuando corresponda.
+- Comandos: pnpm dev / build / lint / test; scripts de datos en scripts/osm;
+  pruebas de RLS en tests/rls.
+
+Documentación viva: SPEC.md (fuente de verdad), docs/DECISIONS.md (decisiones
+D-001 en adelante), docs/BITACORA.md (log de fases).

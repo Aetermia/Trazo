@@ -46,3 +46,24 @@ desempatar por `id` en cada orden y rompería el orden visible. El catálogo es
 curado por ciudad (decenas, no miles), con lo cual el costo teórico del offset
 es irrelevante para el MVP. Si un tipo de contenido crece, migrar a keyset es
 local a `listPublishedRoutes`.
+
+## D-021 — Entorno local sin Docker: Postgres embebido + PostgREST standalone
+
+**Fecha:** post-fase 9. **Decisión:** reemplazar el stack local de Supabase CLI
+(sobre Docker) por: (1) Postgres embebido con binarios reales
+(`embedded-postgres`, data dir `.local-db/`, puerto 54322) con stub del schema
+`auth` (tabla `users`, `auth.uid()`/`auth.role()` leyendo
+`request.jwt.claims`) y roles `anon`/`authenticated` para que RLS se aplique de
+verdad; (2) PostgREST standalone en 54323 detrás de un gateway Node mínimo en
+54321 que reenvía `/rest/v1/*` sin cabeceras de autenticación (todo anónimo).
+
+**Por qué:** el usuario decidió abandonar Docker para la db de prueba local.
+Los tests de RLS dejaron de depender de GoTrue: `tests/rls/run.mjs` abre
+conexiones `pg` directas con `set role` y claims JWT simulados (13/13 checks).
+Las páginas públicas siguen funcionando por el gateway.
+
+**Consecuencias:** los flujos con sesión (login mágico, marcar/puntuar,
+crear/publicar) no se emulan local y se prueban contra Supabase de producción
+(punto 1 de la sección 14 del README). Dependencias nuevas fuera del SPEC 3:
+`embedded-postgres` + `@embedded-postgres/windows-x64` (devDependencies,
+binarios de la db de prueba). Mailpit queda sin uso en local.

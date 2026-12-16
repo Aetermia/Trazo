@@ -376,15 +376,75 @@ paradas/trazas (queries.ts había superado las 200 líneas del spec).
 
 ---
 
+## Sesión 2 — fases 5 a 9, y el entorno local sin Docker
+
+### Fases 5 a 9 (resumen)
+
+- **Fase 5** (`b8fbf13`): modo recorrer completo; verificado con y sin sesión.
+- **Fase 6** (`9cff298`): editor de recorridos con búsqueda de lugares,
+  publicación y cuenta. Publicación rechazada con < 3 paradas, mensaje visible.
+- **Fase 7** (`c4e21ea`): PWA offline — service worker propio (D-019),
+  descarga de recorridos a IndexedDB, precache de tiles, cola de sincro.
+- **Fase 8**: reportes de lugares (contador de autor vía vista definer
+  `place_report_counts`), skeletons de carga, estados vacíos.
+- **Fase 9** (`3494673`): cabeceras de seguridad (CSP), OG image dinámica,
+  paginación del explorador, `prefers-reduced-motion`, README.
+
+### El falso bug de streaming de `/tandil`
+
+Tras la fase 9, `/tandil` y la ficha parecían quedar en el skeleton para
+siempre: el contenido streamado vivía en un `<div hidden id="S:0">` y el
+template `<template id="B:0">` nunca se reemplazaba. Se investigó CSP, el
+cacheo del service worker y la paginación; nada era.
+
+La causa real: el reveal de React streaming (`$RV`) se agenda con
+`requestAnimationFrame`, que **no corre en pestañas de fondo**. Las pestañas
+de preview automatizadas del entorno están siempre ocultas, así que el reveal
+nunca se ejecutaba ahí. Forzando `$RV($RB)` el contenido se aplica al instante
+y en orden correcto: la app nunca estuvo rota para un usuario real (en una
+pestaña visible el rAF corre normal, y al volver a una pestaña de fondo el
+reveal se ejecuta al activarla).
+
+Igual quedó una mejora real del service worker: el stale-while-revalidate de
+navegaciones podía servir de caché un documento streamado a medio generar
+si una navegación anterior se abortó en el momento justo. Pasó a
+network-first con fallback a caché offline (versión `trazo-v2`).
+
+### Entorno local sin Docker (D-021)
+
+Cambio de planes del usuario: nada de Docker para la db de prueba. Quedó:
+
+- `scripts/local-db.mjs` (`pnpm db:up`): Postgres embebido con binarios reales
+  (`embedded-postgres`) en `.local-db/`, puerto 54322. Aplica migraciones y
+  seed una sola vez (registro en `_localdb_migrations`) e importa los 365
+  lugares de OSM. Stub del schema `auth` (tabla `users`, `auth.uid()` leyendo
+  `request.jwt.claims`) y roles `anon`/`authenticated` para que RLS se aplique
+  de verdad en las pruebas.
+- `tests/rls/run.mjs` reescrito: conexiones `pg` directas con `set role` y
+  claims JWT simulados; ya no depende de GoTrue ni PostgREST. 13/13 checks.
+- `scripts/local-gateway.mjs` (`pnpm db:gw`): PostgREST standalone (exe único,
+  `.local-db/postgrest/`) + gateway Node en 54321 que reenvía `/rest/v1/*`
+  sin cabeceras de auth. Las páginas públicas funcionan igual que con el
+  stack de Supabase.
+- Quedan para el proyecto cloud de Supabase: login, marcar/puntuar y
+  crear/publicar (no se emulan local).
+
+Tropiezos del camino (para el futuro yo): `pg_ctl start` colgado si el nodo
+hereda los pipes (usar `stdio: "ignore"`), y el gateway muere si lo lanza un
+shell que no se despega (daemonizar con `spawn detached` + `unref`).
+
+Verificación del entorno nuevo: `pnpm db:up` + `pnpm db:gw` + explorador y
+ficha renderizando datos reales; RLS 13/13.
+
+---
+
 ## Cómo correr este proyecto hoy
 
 ```bash
 pnpm install
-supabase start            # requiere Docker Desktop corriendo
-supabase db reset         # migraciones + seed
-node scripts/osm/import-places.mjs tandil
-node scripts/osm/seed-routes.mjs
+pnpm db:up                # postgres local sin docker: migraciones + seed + OSM
+pnpm db:gw                # gateway 54321 para las lecturas de la app
 pnpm dev                  # http://localhost:3000
 pnpm test                 # unitarios de dominio
-pnpm test:rls             # 13 verificaciones de RLS (requiere env cargado)
+pnpm test:rls             # 13 verificaciones de RLS
 ```

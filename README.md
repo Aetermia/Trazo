@@ -10,9 +10,9 @@ instalación, comandos y las tareas que requieren acción humana (SPEC sección 
 ## Requisitos
 
 - Node 24 y pnpm 12 (`corepack enable pnpm` si falta)
-- Docker Desktop corriendo (el stack local de Supabase corre sobre Docker)
-- Supabase CLI: `supabase` en el PATH, o binario en
-  `%LOCALAPPDATA%\Programs\supabase-cli\supabase.exe`
+
+Sin Docker: la base local es un Postgres embebido con binarios reales vía npm
+(D-021 en `docs/DECISIONS.md`).
 
 ## Instalación
 
@@ -38,13 +38,31 @@ cp .env.example .env.local
 | `pnpm dev` | App en http://localhost:3000 |
 | `pnpm lint` / `pnpm typecheck` | ESLint (reglas del SPEC 6) y TS strict |
 | `pnpm test` | Unitarios de `domain/` (Vitest) |
+| `pnpm test:rls` | RLS contra el Postgres local (necesita `pnpm db:up`) |
 | `pnpm test:e2e` | Playwright en viewport móvil (necesita `pnpm dev` arriba) |
-| `supabase start` | Stack local: DB 54322, API 54321, Studio 54323, Mailpit 54324 |
-| `pnpm db:reset` | Reaplica migraciones + seed |
-| `pnpm db:types` | Regenera tipos TS de la base |
+| `pnpm db:up` | Postgres local sin Docker: init + migraciones + seed + import OSM (puerto 54322) |
+| `pnpm db:down` | Detiene el Postgres local |
+| `pnpm db:gw` | Gateway en 54321: expone PostgREST standalone para las lecturas de la app |
+| `pnpm db:gw:stop` | Detiene el gateway |
 
-Los enlaces mágicos de login en local NO llegan por mail: aparecen en Mailpit,
-http://127.0.0.1:54324.
+## Entorno local sin Docker (D-021)
+
+El stack local ya no usa Supabase CLI ni contenedores:
+
+- `pnpm db:up` crea un cluster Postgres real en `.local-db/` (binarios de
+  `embedded-postgres`), aplica `supabase/migrations`, `supabase/seed.sql` y
+  importa los lugares de OSM. Idempotente: migraciones y seed corren una sola
+  vez (se registran en `_localdb_migrations`).
+- `pnpm db:gw` arranca PostgREST standalone (`.local-db/postgrest/`) y un
+  gateway chico en el puerto 54321 que traduce las requests de supabase-js.
+  Con esto funcionan local las páginas públicas (landing, explorador, ficha).
+- Los flujos con sesión (login por enlace mágico, marcar parada, crear y
+  publicar) necesitan Auth/GoTrue y NO se emulan local: se prueban contra el
+  proyecto de Supabase de producción (punto 1 de "Requiere acción humana").
+- Las pruebas de RLS (`pnpm test:rls`) no usan Auth: abren conexiones como los
+  roles `anon`/`authenticated` con claims JWT simulados, y valen igual.
+- Regenerar los tipos TS (`src/shared/types/database.ts`) requiere el stack
+  completo de Supabase; el archivo actual ya está generado y versionado.
 
 ## Requiere acción humana (SPEC sección 14)
 
@@ -52,12 +70,12 @@ Estas tareas no puede hacerlas un agente ni el setup local; el resto del
 proyecto funciona sin ellas:
 
 1. **Proyecto de Supabase de producción**: crearlo en supabase.com y reemplazar
-   las dos variables `NEXT_PUBLIC_SUPABASE_*` por las del proyecto real.
+   las dos variables `NEXT_PUBLIC_SUPABASE_*` por las del proyecto real. Acá se
+   prueban además los flujos con sesión que el entorno local no emula (D-021).
 2. **Clave de MapTiler** real, y confirmar en sus términos que el cacheo
    offline de tiles está permitido (lo requiere la función de descarga).
 3. **Proveedores de Auth**: configurar Google OAuth y las URLs de redirección
-   en el dashboard de Supabase. En local el login por enlace mágico funciona
-   con Mailpit.
+   en el dashboard de Supabase.
 4. **Pruebas en dispositivos reales**: instalación de la PWA, login dentro de
    la app instalada, mapa, geolocalización y modo avión en un iPhone y un
    Android reales.

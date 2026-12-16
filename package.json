@@ -12,8 +12,10 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:rls": "node tests/rls/run.mjs",
-    "db:types": "supabase gen types --local > src/shared/types/database.ts",
-    "db:reset": "supabase db reset"
+    "db:up": "node scripts/local-db.mjs up",
+    "db:down": "node scripts/local-db.mjs down",
+    "db:gw": "node scripts/local-gateway.mjs start",
+    "db:gw:stop": "node scripts/local-gateway.mjs stop"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -26,6 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@embedded-postgres/windows-x64": "19.0.0-beta.20",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/react": "^16.3.3",
@@ -34,6 +37,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
+    "embedded-postgres": "19.0.0-beta.20",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "eslint-plugin-boundaries": "^7.4.5",
@@ -44,5 +48,10 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.28.0"
+  "packageManager": "pnpm@12.28.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@embedded-postgres/windows-x64"
+    ]
+  }
 }
