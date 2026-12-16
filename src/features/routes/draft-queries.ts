@@ -7,6 +7,7 @@ export interface DraftStop {
   stayMinutes: number;
   note: string | null;
   placeName: string;
+  legMode: "walk" | "drive";
   reportsCount: number;
 }
 
@@ -14,6 +15,7 @@ export interface DraftRoute {
   slug: string;
   title: string;
   description: string | null;
+  mode: "walk" | "drive" | "mixed";
   stops: DraftStop[];
 }
 
@@ -25,7 +27,7 @@ export async function loadOwnDraft(slug: string): Promise<DraftRoute | null> {
   const supabase = await createSsrClient();
   const { data: route } = await supabase
     .from("routes")
-    .select("id, slug, title, description")
+    .select("id, slug, title, description, mode")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -33,14 +35,20 @@ export async function loadOwnDraft(slug: string): Promise<DraftRoute | null> {
 
   const { data: stops } = await supabase
     .from("route_stops")
-    .select("id, place_id, position, stay_minutes, note, places!inner(name)")
+    .select("id, place_id, position, stay_minutes, note, leg_mode, places!inner(name)")
     .eq("route_id", route.id)
     .order("position", { ascending: true });
 
   const prepared = toDraftStops(stops ?? []);
   await attachReportCounts(supabase, prepared);
 
-  return { slug: route.slug, title: route.title, description: route.description, stops: prepared };
+  return {
+    slug: route.slug,
+    title: route.title,
+    description: route.description,
+    mode: route.mode,
+    stops: prepared,
+  };
 }
 
 function toDraftStops(stops: DraftStopRow[]): DraftStop[] {
@@ -51,6 +59,7 @@ function toDraftStops(stops: DraftStopRow[]): DraftStop[] {
     stayMinutes: stop.stay_minutes,
     note: stop.note,
     placeName: (stop.places as { name: string }).name,
+    legMode: stop.leg_mode,
     reportsCount: 0,
   }));
 }
@@ -61,6 +70,7 @@ interface DraftStopRow {
   position: number;
   stay_minutes: number;
   note: string | null;
+  leg_mode: "walk" | "drive";
   places: { name: string };
 }
 

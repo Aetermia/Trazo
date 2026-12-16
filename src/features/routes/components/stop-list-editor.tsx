@@ -60,7 +60,7 @@ function EditorStopCard({
           <QuitarButton onClick={() => onRemove(index)} />
         </div>
       </div>
-      <StopFields stop={stop} onUpdate={(patch) => onUpdate(index, patch)} />
+      <StopFields stop={stop} index={index} onUpdate={(patch) => onUpdate(index, patch)} />
     </li>
   );
 }
@@ -83,16 +83,49 @@ function StopBadge({ index, name, reports }: { index: number; name: string; repo
 
 function StopFields({
   stop,
+  index,
   onUpdate,
 }: {
   stop: EditorStop;
+  index: number;
   onUpdate: (patch: Partial<EditorStop>) => void;
 }) {
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <LegModeSelect
+        value={stop.legMode}
+        disabled={index === 0}
+        onUpdate={onUpdate}
+      />
       <MinutesInput value={stop.stayMinutes} onUpdate={onUpdate} />
       <NoteInput value={stop.note} onUpdate={onUpdate} />
     </div>
+  );
+}
+
+/** How the leg INTO this stop is done (S4); the first stop has no leg. */
+function LegModeSelect({
+  value,
+  disabled,
+  onUpdate,
+}: {
+  value: EditorStop["legMode"];
+  disabled: boolean;
+  onUpdate: (patch: Partial<EditorStop>) => void;
+}) {
+  return (
+    <label className="flex items-center gap-1 text-xs text-ink-soft">
+      Tramo
+      <select
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onUpdate({ legMode: event.target.value as EditorStop["legMode"] })}
+        className="h-9 rounded-sm border border-line px-2 text-sm disabled:opacity-50"
+      >
+        <option value="walk">a pie</option>
+        <option value="drive">en auto</option>
+      </select>
+    </label>
   );
 }
 

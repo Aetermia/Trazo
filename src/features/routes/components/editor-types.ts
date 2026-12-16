@@ -1,7 +1,10 @@
+export type EditorMode = "walk" | "drive" | "mixed";
+
 export interface EditorState {
   slug: string;
   title: string;
   description: string;
+  mode: EditorMode;
   stops: EditorStop[];
 }
 
@@ -10,6 +13,8 @@ export interface EditorStop {
   placeName: string;
   stayMinutes: number;
   note: string;
+  /** How the leg INTO this stop is done (S4); walk for the first stop. */
+  legMode: "walk" | "drive";
   reportsCount?: number;
 }
 
@@ -27,11 +32,13 @@ export function toRouteInput(state: EditorState) {
     slug: slugify(state.slug || state.title),
     title: state.title,
     description: state.description || undefined,
+    mode: state.mode,
     stops: state.stops.map((stop, index) => ({
       placeId: stop.placeId,
       position: index + 1,
       stayMinutes: stop.stayMinutes,
       note: stop.note || undefined,
+      legMode: index > 0 ? stop.legMode : undefined,
     })),
   };
 }

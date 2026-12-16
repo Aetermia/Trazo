@@ -3,21 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   "public": {
     Tables: {
-      "cities": {
-      Row: {
-        "id": string,"slug": string,"name": string,"center_lat": number,"center_lng": number
-      }
-      ComputedFields: never
-      Insert: {
-        "id"?: string,"slug": string,"name": string,"center_lat": number,"center_lng": number
-      }
-      Update: {
-        "id"?: string,"slug"?: string,"name"?: string,"center_lat"?: number,"center_lng"?: number
-      }
-      Relationships: [
-      
-      ]
-    },"_localdb_migrations": {
+      "_localdb_migrations": {
       Row: {
         "name": string,"applied_at": string
       }
@@ -70,6 +56,20 @@ isOneToOne: false
       referencedRelation: "cities"
       referencedColumns: ["id"]
     }
+      ]
+    },"cities": {
+      Row: {
+        "id": string,"slug": string,"name": string,"center_lat": number,"center_lng": number
+      }
+      ComputedFields: never
+      Insert: {
+        "id"?: string,"slug": string,"name": string,"center_lat": number,"center_lng": number
+      }
+      Update: {
+        "id"?: string,"slug"?: string,"name"?: string,"center_lat"?: number,"center_lng"?: number
+      }
+      Relationships: [
+      
       ]
     },"routes": {
       Row: {
@@ -247,7 +247,25 @@ isOneToOne: false
       }
     }
     Functions: {
-      [_ in never]: never
+      "handle_new_user": {
+      Args: Record<never, never>
+      Returns: undefined
+    },"set_user_role": {
+      Args: { target_user_id: string; new_role: Database["public"]['Enums']["user_role"] }
+      Returns: undefined
+    },"admin_profiles": {
+      Args: Record<never, never>
+      Returns: { id: string; role: Database["public"]['Enums']["user_role"]; email: string }[]
+    },"is_admin": {
+      Args: Record<never, never>
+      Returns: undefined
+    },"can_publish_routes": {
+      Args: Record<never, never>
+      Returns: undefined
+    },"enforce_report_daily_limit": {
+      Args: Record<never, never>
+      Returns: undefined
+    }
     }
     Enums: {
       "category_group": "green" | "food" | "culture" | "sport" | "viewpoint" | "heritage" | "other","leg_mode": "walk" | "drive","report_reason": "closed" | "moved" | "wrong_info" | "other","route_event_kind": "started" | "completed" | "shared","route_mode": "walk" | "drive" | "mixed","route_status": "draft" | "hidden" | "published","user_role": "user" | "creator" | "admin"

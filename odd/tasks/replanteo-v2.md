@@ -35,11 +35,10 @@ Citado del PDF "Trazo — idea replanteada y hoja de ruta" (Merlina, 15/12/2026)
 - T2 (S4, S5, S6, S8, S10): migración 0006 (enums, columnas, tablas
   `route_ratings`/`route_events`), `route_stats` v2, dominio de duración por
   modo y tipo sugerido, umbrales en config, import que respeta
-  `manually_corrected`, tests de dominio. — pending
+  `manually_corrected`, tests de dominio. — done (commit 3146f0a)
 - T3 (S2, S3, S11): auth OTP + Google, avance sin cuenta, valoración única al
-  final, "me gustió" en dispositivo. — pending
-- T4 (S1, S5, S8): roles creator/admin, ocultar, cola de reportes, alta de
-  creadores, versiones de recorrido, sincro idempotente. — pending
+  final, "me gustió" en dispositivo. — done (commit 121960d; login verificado
+  contra cloud pendiente, D-021: sin GoTrue local)
 - T5 (S10): explorador destacados + filtro modo. — pending
 - T6 (S7): offline liviano sin tiles, aviso de versión nueva del SW. — pending
 - T7 (S9): imagen story + tarjeta de completado + eventos analítica. — pending

@@ -108,6 +108,38 @@ for (const name of viewNames) {
   }).join(",");
 }
 
+// char[] and regtype[] arrive as unparsed text from node-pg
+function parsePgArray(text) {
+  if (Array.isArray(text)) return text;
+  if (!text || text === "{}") return null;
+  return text
+    .slice(1, -1)
+    .match(/(?:[^,{]|\{[^}]*\})+/g)
+    .map((item) => item.replace(/^"|"$/g, "").trim());
+}
+
+const fns = (await client.query(`
+  select
+    f.proname,
+    f.proargnames,
+    f.proargmodes::text,
+    array(select unnest(f.proargtypes)::regtype::text)  as arg_types,
+    array(select unnest(f.proallargtypes)::regtype::text) as all_arg_types,
+    f.prorettype::regtype::text as ret_type
+  from pg_proc f
+  join pg_namespace n on n.oid = f.pronamespace
+  where n.nspname = 'public'
+    and not exists (
+      select 1 from pg_depend d where d.objid = f.oid and d.deptype = 'e'
+    )
+`)).rows.map((fn) => ({
+  ...fn,
+  proargnames: parsePgArray(fn.proargnames),
+  proargmodes: parsePgArray(fn.proargmodes),
+  arg_types: parsePgArray(fn.arg_types),
+  all_arg_types: parsePgArray(fn.all_arg_types),
+}));
+
 const fks = (await client.query(`
   select
     c.conname                                  as foreign_key_name,
@@ -168,6 +200,61 @@ const tableBlock = (name) => {
 const enumEntries = Object.entries(enums)
   .map(([name, labels]) => `"${name}": ${labels.map((l) => `"${l}"`).join(" | ")}`)
   .join(",");
+// regtype text needs a TS mapping: enums reference the generated union.
+const pgTypeCache = {};
+function pgTypeToTs(regtype) {
+  if (!regtype) return "unknown";
+  if (pgTypeCache[regtype]) return pgTypeCache[regtype];
+  const primitives = {
+    uuid: "string",
+    text: "string",
+    "character varying": "string",
+    integer: "number",
+    bigint: "number",
+    "double precision": "number",
+    numeric: "number",
+    boolean: "boolean",
+    "timestamp with time zone": "string",
+    date: "string",
+    jsonb: "Json",
+    json: "Json",
+  };
+  const result = primitives[regtype] ?? `Database["public"]['Enums']["${regtype}"]`;
+  pgTypeCache[regtype] = result;
+  return result;
+}
+
+/** Args = non-TABLE params; RETURNS TABLE (mode 't') becomes the Row shape. */
+function tsReturnType(fn) {
+  if (fn.ret_type !== "record") return "undefined";
+  const cols = fn.proargnames
+    .map((name, index) => ({ name, mode: fn.proargmodes?.[index], type: fn.all_arg_types?.[index] }))
+    .filter((col) => col.mode === "t")
+    .map((col) => `${col.name || "column"}: ${pgTypeToTs(col.type)}`);
+  return cols.length > 0 ? `{ ${cols.join("; ")} }[]` : "Record<string, unknown>[]";
+}
+
+function fnArgs(fn) {
+  if (fn.proargmodes) {
+    return fn.proargnames
+      .map((name, index) => ({ name, mode: fn.proargmodes[index], type: fn.all_arg_types?.[index] }))
+      .filter((arg) => arg.mode !== "t")
+      .map((arg) => `${arg.name}: ${pgTypeToTs(arg.type)}`)
+      .join("; ");
+  }
+  return (fn.proargnames ?? [])
+    .map((name, index) => `${name || `arg${index}`}: ${pgTypeToTs(fn.arg_types?.[index])}`)
+    .join("; ");
+}
+
+const functionEntries = fns
+  .filter((fn) => !fn.ret_type.startsWith("SETOF"))
+  .map((fn) => `"${fn.proname}": {
+      Args: ${fnArgs(fn) ? `{ ${fnArgs(fn)} }` : "Record<never, never>"}
+      Returns: ${tsReturnType(fn)}
+    }`)
+  .join(",");
+
 const constantEntries = Object.entries(enums)
   .map(([name, labels]) => `"${name}": [${labels.map((l) => `"${l}"`).join(", ")}]`)
   .join(",");
@@ -197,7 +284,7 @@ export type Database = {
       ${Object.keys(views).map(viewBlock).join(",")}
     }
     Functions: {
-      [_ in never]: never
+      ${functionEntries}
     }
     Enums: {
       ${enumEntries}

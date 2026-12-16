@@ -33,11 +33,13 @@ function toEditorState(draft: NonNullable<Awaited<ReturnType<typeof loadOwnDraft
     slug: draft.slug,
     title: draft.title,
     description: draft.description ?? "",
+    mode: draft.mode,
     stops: draft.stops.map((stop) => ({
       placeId: stop.placeId,
       placeName: stop.placeName,
       stayMinutes: stop.stayMinutes,
       note: stop.note ?? "",
+      legMode: stop.legMode,
       reportsCount: stop.reportsCount,
     })),
   };

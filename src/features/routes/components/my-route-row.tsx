@@ -7,12 +7,12 @@ import { deleteRoute, setRouteStatus } from "../publish-actions";
 import type { MyRoute } from "../my-routes";
 
 /** Row of the owner's route list with publish / unpublish / delete. */
-export function MyRouteRow({ route }: { route: MyRoute }) {
+export function MyRouteRow({ route, canPublish }: { route: MyRoute; canPublish: boolean }) {
   return (
     <li className="flex flex-col gap-2 rounded-sm border border-line bg-paper-raised p-4">
       <RouteRowHead route={route} />
       <RouteRowStats route={route} />
-      <RowActions route={route} />
+      <RowActions route={route} canPublish={canPublish} />
     </li>
   );
 }
@@ -38,7 +38,7 @@ function RouteRowStats({ route }: { route: MyRoute }) {
   );
 }
 
-function RowActions({ route }: { route: MyRoute }) {
+function RowActions({ route, canPublish }: { route: MyRoute; canPublish: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -50,22 +50,35 @@ function RowActions({ route }: { route: MyRoute }) {
       router.refresh();
     });
 
-  const target = route.status === "draft" ? "published" : "draft";
-  const label = route.status === "draft" ? "Publicar" : "Despublicar";
-
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap gap-2">
         <EditarLink slug={route.slug} />
-        <Button variant="secondary" disabled={pending} onClick={() => run(setRouteStatus(route.slug, target))}>
-          {label}
-        </Button>
+        {canPublish ? <PublishButton route={route} pending={pending} run={run} /> : null}
         <Button variant="secondary" disabled={pending} onClick={() => run(deleteRoute(route.slug))}>
           Eliminar
         </Button>
       </div>
       {message ? <p role="status" className="text-xs text-accent">{message}</p> : null}
     </div>
+  );
+}
+
+function PublishButton({
+  route,
+  pending,
+  run,
+}: {
+  route: MyRoute;
+  pending: boolean;
+  run: (result: Promise<{ ok: boolean; error?: string }>) => void;
+}) {
+  const target = route.status === "draft" ? "published" : "draft";
+  const label = route.status === "draft" ? "Publicar" : "Despublicar";
+  return (
+    <Button variant="secondary" disabled={pending} onClick={() => run(setRouteStatus(route.slug, target))}>
+      {label}
+    </Button>
   );
 }
 
@@ -79,6 +92,7 @@ function EditarLink({ slug }: { slug: string }) {
 
 function actionMessage(error: string | undefined): string {
   if (error === "not_valid") return "Para publicar: título de 5+ letras y al menos 3 paradas.";
+  if (error === "forbidden") return "Solo las cuentas creadoras pueden publicar.";
   if (error === "not_owned") return "Ese recorrido no es tuyo para administrar.";
   if (error === "unauthorized") return "Tu sesión venció: volvé a ingresar.";
   return "No se pudo completar la acción.";

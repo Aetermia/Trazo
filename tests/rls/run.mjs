@@ -73,9 +73,9 @@ async function main() {
       check("author reads own draft", data.length === 1);
     }
 
-    // 4. User B cannot read A's draft
+    // 4. A plain user cannot read A's draft (admins can: migration 0008)
     {
-      const data = await rowsOf(userB, "select id from routes where id = $1", [DRAFT]);
+      const data = await rowsOf(userD, "select id from routes where id = $1", [DRAFT]);
       check("other user cannot read drafts of A", data.length === 0);
     }
 
@@ -234,6 +234,14 @@ async function main() {
       await rowsOf(anon, "insert into route_events (route_id, event) values ($1, 'started')", [PUBLISHED]);
       const data = await rowsOf(userB, "select route_id from route_events where route_id = $1", [PUBLISHED]);
       check("admin reads route events", data.length > 0, `got ${data.length}`);
+    }
+
+    // 15b. admin_profiles view: only admins see the email list
+    {
+      const adminRows = await rowsOf(userB, "select email, role from admin_profiles()");
+      check("admin reads admin_profiles", adminRows.length > 0, `got ${adminRows.length}`);
+      const plainRows = await rowsOf(userD, "select email from admin_profiles()");
+      check("plain user sees no admin_profiles", plainRows.length === 0, `got ${plainRows.length}`);
     }
 
     // 16. Reports: maximum 5 per user per day

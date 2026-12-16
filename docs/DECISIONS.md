@@ -67,3 +67,37 @@ crear/publicar) no se emulan local y se prueban contra Supabase de producción
 (punto 1 de la sección 14 del README). Dependencias nuevas fuera del SPEC 3:
 `embedded-postgres` + `@embedded-postgres/windows-x64` (devDependencies,
 binarios de la db de prueba). Mailpit queda sin uso en local.
+
+## D-022 — Valoración única por persona y recorrido (S3)
+
+**Qué:** una tabla `route_ratings` (upsert user_id+route_id) reemplaza el
+rating por parada de stop_completions; puntaje visible desde 5 valoraciones;
+"me gustó" por parada queda solo en el dispositivo.
+**Por qué:** el PDF replantea la valoración como algo simple al final.
+**Consecuencias:** migración 0006; el dominio muestra `null` en empates de
+tipo (plurality).
+
+## D-023 — Publicación solo para creator/admin (S1)
+
+**Qué:** profiles.role (user/creator/admin); `can_publish_routes()` en RLS,
+los actions verifican el rol y `/admin` asigna roles con `set_user_role()`.
+**Por qué:** en el MVP publican solo el equipo e invitados.
+**Consecuencias:** los emails del listado de perfiles salen de
+`admin_profiles()` (security definer) porque RLS no aplica a vistas y
+auth.users no está expuesto por PostgREST.
+
+## D-024 — Offline liviano sin tiles (S7)
+
+**Qué:** se guarda el contenido del recorrido (paradas, notas) pero no los
+tiles; el completado sin sesión se encola en IndexedDB con upserts
+idempotentes.
+**Por qué:** los tiles pesan más que todo lo demás y el mapa en offline es
+prescindible para el MVP.
+
+## D-025 — Versiones de recorrido al editar publicado (S5)
+
+**Qué:** si `saveDraftRoute` actualiza una ruta `published`, sube `version`;
+completados y valoraciones quedan asociados a la versión que los generó.
+**Por qué:** editar sin version invalidaría los puntajes acumulados.
+**Consecuencias:** a nivel app (no trigger) porque el único camino de edición
+es el action.

@@ -7,7 +7,7 @@ import { loadOwnRoute, validatePublication } from "./route-helpers";
 
 export type PublishResult =
   | { ok: true }
-  | { ok: false; error: "unauthorized" | "not_owned" | "not_valid" | "unexpected" };
+  | { ok: false; error: "unauthorized" | "forbidden" | "not_owned" | "not_valid" | "unexpected" };
 
 /** Publishes after validating spec rules; unpublish sets draft. */
 export async function setRouteStatus(
@@ -16,6 +16,8 @@ export async function setRouteStatus(
 ): Promise<PublishResult> {
   const session = await authGuard();
   if (!session.ok) return { ok: false, error: "unauthorized" };
+  // Only creator/admin publish (SPEC v2 S1).
+  if (session.role === "user") return { ok: false, error: "forbidden" };
 
   const supabase = await createSsrClient();
   const found = await loadOwnRoute(supabase, session.userId, slug);

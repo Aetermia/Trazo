@@ -5,6 +5,7 @@ import { useState } from "react";
 import { saveDraftRoute } from "../actions";
 import { Field } from "@/shared/ui";
 import { toRouteInput, type EditorState } from "./editor-types";
+import { ModeField } from "./mode-field";
 import { PlaceSearch } from "./place-search";
 import { StopListEditor } from "./stop-list-editor";
 
@@ -12,7 +13,11 @@ type SetState = (fn: (prev: EditorState) => EditorState) => void;
 
 /** Create and edit a route (SPEC phase 6). Saves as draft. */
 export function RouteEditor({ initial }: { initial?: EditorState }) {
-  return <EditorForm initial={initial ?? { slug: "", title: "", description: "", stops: [] }} />;
+  return (
+    <EditorForm
+      initial={initial ?? { slug: "", title: "", description: "", mode: "walk", stops: [] }}
+    />
+  );
 }
 
 function EditorForm({ initial }: { initial: EditorState }) {
@@ -80,7 +85,10 @@ function pickPlace(
     }
     setState((prev) => ({
       ...prev,
-      stops: [...prev.stops, { placeId: place.id, placeName: place.name, stayMinutes: 30, note: "" }],
+      stops: [
+        ...prev.stops,
+        { placeId: place.id, placeName: place.name, stayMinutes: 30, note: "", legMode: "walk" },
+      ],
     }));
   };
 }
@@ -122,6 +130,7 @@ function RouteFields({ state, onPatch }: { state: EditorState; onPatch: (patch: 
     <section className="flex flex-col gap-3">
       <TitleField value={state.title} onPatch={onPatch} />
       <DescriptionField value={state.description} onPatch={onPatch} />
+      <ModeField value={state.mode} onPatch={onPatch} />
     </section>
   );
 }

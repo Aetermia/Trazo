@@ -448,3 +448,28 @@ pnpm dev                  # http://localhost:3000
 pnpm test                 # unitarios de dominio
 pnpm test:rls             # 13 verificaciones de RLS
 ```
+
+## 2026-12-16 — SPEC v2: T3 (walkthrough sin cuenta + valoración única) y T4 (roles/admin)
+
+T3 (commit 121960d): marcar paradas y "me gustó" viven solo en el celular
+(localStorage con versión de recorrido; un edit del recorrido reinicia el
+avance). Login con código de 6 dígitos (verifyOtp) o Google. Valoración única
+al final del recorrido (route_ratings, una fila por persona; el autor queda
+afuera por RLS). Offline: si no hay sesión o red, el completado se encola en
+IndexedDB y se sincroniza idempotente. `pnpm db:types` genera database.ts
+desde el Postgres local sin Docker, incluidas relaciones de vistas y funciones
+(pg_proc con RETURNS TABLE como Row).
+
+T4 (este commit): roles creator/admin en profiles; publicar exige rol
+(authGuard devuelve el rol, los actions rechazan con "forbidden" y la UI
+oculta el botón). Panel `/admin` para admins: ocultar/restaurar rutas
+(published ↔ hidden), cola de reportes (resolver = borrar) y asignación de
+roles vía función definer `set_user_role`. Migración 0008: políticas de
+lectura admin (rutas en cualquier estado), `admin_profiles()` como función
+security definer (RLS no aplica a vistas; los emails viven en auth.users),
+y versionado: editar un recorrido publicado sube `version` (S5).
+
+Verificado en vivo: walkthrough marca, avanza y retoma tras recargar;
+`/admin` anónimo redirige a `/ingresar`; lint/tsc/test 29/RLS 22/build verde.
+Pendiente para T8: probar login y panel admin contra Supabase cloud (no hay
+GoTrue local, D-021).
