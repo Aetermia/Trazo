@@ -1,24 +1,31 @@
-import { listPublishedRoutes, RouteList } from "@/features/routes";
+import Link from "next/link";
+import { HomeHero } from "@/features/home";
 
 // Public pages are fully data-driven: allow blocking render (Next 16 cacheComponents).
 export const instant = false;
 
-export default async function LandingPage() {
-  // Landing = real listing for Tandil (SPEC section 7). No marketing sections.
-  const result = await listPublishedRoutes("tandil", { sort: "best_rated" });
-  const routes = result.ok ? result.routes : [];
-
+/**
+ * Home (SPEC v2 entry): logo, "¿dónde querés buscar?" and the near-me
+ * option. The Tandil listing stays one tap away.
+ */
+export default function LandingPage() {
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-6">
-      <header className="mb-5">
-        <p className="text-sm text-ink-soft">Tandil</p>
-        <h1 className="font-display text-3xl font-semibold">Recorridos para conocer a pie</h1>
+    <main className="flex min-h-dvh flex-col items-center justify-between px-6 py-10">
+      <header className="flex flex-col items-center gap-2 pt-6 text-ink">
+        {/* eslint-disable-next-line @next/next/no-img-element -- transparent PNG wordmark, fixed size */}
+        <img src="/trazo-logo.png" alt="Trazo" width={200} height={56} className="h-14 w-auto mix-blend-multiply" />
+        <p className="text-sm text-ink-soft">Recorridos para conocer a pie</p>
       </header>
-      <RouteList
-        routes={routes}
-        emptyTitle="No hay recorridos publicados todavía."
-        emptyBody="Cuando se publique el primero, aparece acá ordenado por puntuación."
-      />
+
+      <div className="w-full max-w-md">
+        <HomeHero />
+      </div>
+
+      <footer className="pb-2">
+        <Link href="/tandil" className="text-sm text-accent underline underline-offset-2">
+          Ver los recorridos de Tandil
+        </Link>
+      </footer>
     </main>
   );
 }

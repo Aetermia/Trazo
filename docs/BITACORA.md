@@ -525,3 +525,13 @@ sitemap y guard de /admin (anónimo → /ingresar).
 Pendiente solo lo que exige el mundo real (README "Requiere acción humana"):
 proyecto Supabase de producción + Google OAuth + OTP real (D-021), MapTiler
 opcional, pruebas en dispositivos físicos, Vercel.
+
+## 2026-12-16 — Home nueva: logo + buscador + cerca tuyo (pedido directo)
+
+La entrada es la pantalla del boceto: logo TRAZO (PNG en public/, mezclado
+con el fondo beige vía mix-blend-multiply), buscador "¿Dónde querés buscar?"
+(ciudades + recorridos publicados, debounce 250 ms, resultados como enlaces)
+y "¿O querés que busquemos cerca tuyo?" (geolocalización → lugares en radio
+de ~3 km ordenados por distancia). Listado de Tandil queda un tap más abajo.
+Assets de referencia en docs/refs/. Verificado en vivo: búsqueda "espacios"
+devuelve el recorrido; server corriendo en :3000.
