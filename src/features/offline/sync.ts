@@ -1,6 +1,7 @@
 "use client";
 
 import { createBrowserSupabaseClient } from "@/shared/lib/supabase-browser";
+import { classifyFlushError } from "./flush";
 import { idb } from "./idb";
 import type { QueuedRouteCompletion } from "./idb";
 
@@ -21,7 +22,8 @@ export async function flushCompletionsQueue(): Promise<number> {
 
   let synced = 0;
   for (const item of queue) {
-    if (!(await flushItem(supabase, user.id, item))) continue;
+    const outcome = await flushItem(supabase, user.id, item);
+    if (outcome === "retry") continue;
     await idb.removeQueued(item.key);
     synced++;
   }
@@ -30,12 +32,16 @@ export async function flushCompletionsQueue(): Promise<number> {
 
 type SupabaseClient = Awaited<ReturnType<typeof import("@/shared/lib/supabase-browser").createBrowserSupabaseClient>>;
 
-/** Idempotent: upserts never duplicate; marks for removed stops fail on FK. */
+/**
+ * Idempotent: upserts never duplicate. A stop that no longer exists is a
+ * permanent failure: the rating (if any) still syncs on its own and the item
+ * leaves the queue instead of retrying forever. Temporary failures retry.
+ */
 async function flushItem(
   supabase: SupabaseClient,
   userId: string,
   item: QueuedRouteCompletion,
-): Promise<boolean> {
+): Promise<"synced" | "retry"> {
   const { error: stopsError } = await supabase.from("stop_completions").upsert(
     item.stopIds.map((stopId) => ({
       user_id: userId,
@@ -43,17 +49,29 @@ async function flushItem(
     })),
     { onConflict: "user_id,stop_id" },
   );
-  if (stopsError) return false;
+  if (stopsError) {
+    if (classifyFlushError(stopsError.code) === "retry") return "retry";
+    return (await saveQueuedRating(supabase, userId, item)) ? "synced" : "retry";
+  }
 
+  if (item.rating === undefined) return "synced";
+  return (await saveQueuedRating(supabase, userId, item)) ? "synced" : "retry";
+}
+
+async function saveQueuedRating(
+  supabase: SupabaseClient,
+  userId: string,
+  item: QueuedRouteCompletion,
+): Promise<boolean> {
   if (item.rating === undefined) return true;
-  const { error: ratingError } = await supabase.from("route_ratings").upsert({
+  const { error } = await supabase.from("route_ratings").upsert({
     route_id: item.routeId,
     user_id: userId,
     route_version: item.routeVersion,
     rating: item.rating,
     would_recommend: item.wouldRecommend ?? null,
   });
-  return !ratingError;
+  return !error;
 }
 
 export function onOnlineSync(callback: () => void): () => void {
