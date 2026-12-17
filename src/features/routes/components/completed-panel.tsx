@@ -23,7 +23,7 @@ export function CompletedPanel({
   isLoggedIn: boolean;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 rounded-t-sm border-t border-line bg-paper-raised p-6 pb-8 text-center shadow-[0_-4px_24px_rgba(28,27,24,0.18)]">
+    <div className="fixed inset-x-0 bottom-0 z-[1000] rounded-sm border-t border-line bg-paper-raised p-6 pb-8 text-center shadow-[0_-4px_24px_rgba(28,27,24,0.18)]">
       <p className="font-display text-xl font-semibold">¡Recorrido completado!</p>
       <p className="tnum mt-1 text-sm text-ink-soft">
         {route.stopsCount} paradas · ≈ {formatDuration(route.totalMinutes)} en total

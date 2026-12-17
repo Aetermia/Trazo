@@ -623,3 +623,11 @@ consola. En el camino: refactor de RouteMap (hooks separados, builders
 de Leaflet a build-map.ts) para cumplir los límites de lint; el build
 anterior había quedado cojo porque el grep se comía el fallo del type
 check posterior a la compilación.
+
+Bug del panel de cierre identificado con el modo debug y confirmado
+visualmente: fase llegaba a "completado" pero el panel (position fixed)
+quedaba pintado DETRÁS de los panes de Leaflet (z-index 200-700 en el
+mismo contexto de apilamiento; el panel tenía z automático). Lo mismo
+tapaba la tarjeta de título del walkthrough. Fix: z-[1000] en el panel
+de cierre y en el header del walkthrough. El chip de debug sigue
+disponible con ?debug=1 hasta confirmar del otro lado.

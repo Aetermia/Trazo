@@ -81,7 +81,7 @@ function mapStops(route: RouteDetail) {
 
 function Header({ route }: { route: RouteDetail }) {
   return (
-    <div className="absolute left-3 top-3 rounded-sm border border-line bg-paper-raised px-3 py-2 shadow-[0_2px_8px_rgba(28,27,24,0.2)]">
+    <div className="absolute left-3 top-3 z-[1000] rounded-sm border border-line bg-paper-raised px-3 py-2 shadow-[0_2px_8px_rgba(28,27,24,0.2)]">
       <Link href={`/tandil/${route.slug}`} className="font-display text-sm font-semibold">
         ← {route.title}
       </Link>
