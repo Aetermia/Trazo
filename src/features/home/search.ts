@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPublicSupabaseClient } from "@/shared/lib/supabase-public";
 
 export interface CityHit {
@@ -31,15 +31,23 @@ const EMPTY_RESULTS: SearchResults = { cities: [], routes: [], places: [] };
 
 /** Debounced search: our cities + published routes, and geocoder city suggestions. */
 export function useRouteSearch(term: string, onResults: (results: SearchResults) => void): void {
+  const generationRef = useRef(0);
   useEffect(() => {
-    const timer = setTimeout(() => void runSearch(term, onResults), 250);
+    const state = { onResults, generation: ++generationRef.current, generationRef };
+    const timer = setTimeout(() => void runSearch(term, state), 250);
     return () => clearTimeout(timer);
   }, [term, onResults]);
 }
 
-async function runSearch(term: string, onResults: (results: SearchResults) => void): Promise<void> {
+interface SearchAttempt {
+  onResults: (results: SearchResults) => void;
+  generation: number;
+  generationRef: React.RefObject<number>;
+}
+
+async function runSearch(term: string, attempt: SearchAttempt): Promise<void> {
   const query = term.trim();
-  if (query.length < 2) return onResults(EMPTY_RESULTS);
+  if (query.length < 2) return attempt.onResults(EMPTY_RESULTS);
 
   const supabase = createPublicSupabaseClient();
   const [cityResult, routeResult, placeResult] = await Promise.all([
@@ -52,7 +60,9 @@ async function runSearch(term: string, onResults: (results: SearchResults) => vo
       .limit(5),
     searchPlaces(query),
   ]);
-  onResults({
+  // A newer keystroke started a newer search: this stale response is dropped.
+  if (attempt.generationRef.current !== attempt.generation) return;
+  attempt.onResults({
     cities: cityResult.data ?? [],
     routes: routeResult.data ?? [],
     places: placeResult,
@@ -162,6 +172,3 @@ export function haversine(from: { lat: number; lng: number }, to: { lat: number;
   return Math.round(6371000 * 2 * Math.asin(Math.sqrt(a)));
 }
 
-export function formatDistance(meters: number): string {
-  return meters < 1000 ? `${meters} m` : `${(meters / 1000).toFixed(1).replace(".", ",")} km`;
-}

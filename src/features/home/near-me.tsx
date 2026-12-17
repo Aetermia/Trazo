@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { formatDistance, type NearRoute } from "./search";
+import { formatDistance } from "@/shared/lib/geo";
+import type { NearRoute } from "./search";
 
 /**
  * Primary home action: find routes near the user. The big button asks for

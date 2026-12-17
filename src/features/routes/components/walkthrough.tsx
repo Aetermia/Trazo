@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { RouteMap } from "@/features/map";
 import { logRouteEvent } from "@/features/ratings";
+import { shouldLogEvent } from "../hooks/device-progress";
 import { useWalkthrough } from "../hooks/use-walkthrough";
 import { useGeolocation } from "../hooks/use-geolocation";
 import { formatDuration } from "./format";
@@ -23,8 +24,11 @@ export function Walkthrough({ route, isLoggedIn }: { route: RouteDetail; isLogge
   const geo = useGeolocation(target);
 
   useEffect(() => {
-    void logRouteEvent({ routeId: route.routeId, event: "started" });
-  }, [route.routeId]);
+    // Once per device and route version: reloads must not inflate metrics.
+    if (shouldLogEvent(route.routeId, "started", route.version)) {
+      void logRouteEvent({ routeId: route.routeId, event: "started" });
+    }
+  }, [route.routeId, route.version]);
 
   return (
     <div className="relative flex h-dvh flex-col">

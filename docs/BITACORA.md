@@ -631,3 +631,12 @@ mismo contexto de apilamiento; el panel tenía z automático). Lo mismo
 tapaba la tarjeta de título del walkthrough. Fix: z-[1000] en el panel
 de cierre y en el header del walkthrough. El chip de debug sigue
 disponible con ?debug=1 hasta confirmar del otro lado.
+
+QA round 1 (fixes 1-5 del reporte): cola offline ya no se traba para
+siempre — fallo FK (parada inexistente) guarda la valoración sola y
+descarta el ítem; fallo temporal reintenta. Progreso del dispositivo
+se valida contra los IDs de paradas actuales al restaurar. La búsqueda
+con debounce descarta respuestas viejas (generación). El evento
+"started" se registra una sola vez por dispositivo y versión.
+formatDistance unificada en shared/lib/geo. Doc: odd/tasks/qa-round1.md
+(espejo Engram pendiente, mem_* no disponible).
