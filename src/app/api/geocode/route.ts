@@ -50,16 +50,22 @@ async function searchNominatim(query: string, extra = ""): Promise<NominatimHit[
   return (await response.json()) as NominatimHit[];
 }
 
-/** Argentina hits first, deduplicated, max 5. */
+/** Argentina hits first, deduplicated by label, max 5. */
 function mergeResults(localHits: NominatimHit[], worldHits: NominatimHit[]): PlaceResult[] {
-  const seen = new Set<number>();
+  const seen = new Set<string>();
   const results: PlaceResult[] = [];
   for (const hit of [...localHits, ...worldHits]) {
-    if (!hit.name || seen.has(hit.place_id)) continue;
-    seen.add(hit.place_id);
-    results.push({ id: hit.place_id, name: hit.name, label: placeLabel(hit) });
+    const result = toPlaceResult(hit);
+    if (!result || seen.has(result.label)) continue;
+    seen.add(result.label);
+    results.push(result);
   }
   return results.slice(0, 5);
+}
+
+function toPlaceResult(hit: NominatimHit): PlaceResult | null {
+  if (!hit.name) return null;
+  return { id: hit.place_id, name: hit.name, label: placeLabel(hit) };
 }
 
 /** "Mar del Plata, Buenos Aires, Argentina" style label from address parts. */

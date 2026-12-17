@@ -7,20 +7,31 @@ import { currentPosition, nearbyRoutes, coveredCity, useRouteSearch, type NearRo
 import { SearchResults } from "./search-results";
 import { NearMeBlock } from "./near-me";
 
-/** Home search (S2 entry): find cities/routes, geocoder suggestions, or near-me. */
+/** Home search (S2 entry): near-me first, "search elsewhere" secondary. */
 export function HomeHero() {
   const [near, setNear] = useState<NearRoute[] | null>(null);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const onFind = (): void => {
     void findNearby({ setNear, setGeoError, setLocating });
   };
 
   return (
-    <div className="flex flex-col items-center gap-8 text-center">
-      <PlaceSearch />
+    <div className="flex w-full flex-col items-center gap-6 text-center">
       <NearMeBlock state={{ routes: near, geoError, locating }} onFind={onFind} />
+      <div className="w-full">
+        <button
+          type="button"
+          onClick={() => setSearchOpen(!searchOpen)}
+          className="text-sm text-accent underline underline-offset-2"
+          aria-expanded={searchOpen}
+        >
+          ¿Querés buscar en otro lado?
+        </button>
+        {searchOpen ? <PlaceSearch /> : null}
+      </div>
     </div>
   );
 }
@@ -42,7 +53,7 @@ function PlaceSearch() {
   };
 
   return (
-    <div className="w-full">
+    <div className="mt-3 w-full">
       <SearchInput term={term} setTerm={setTerm} />
       <SearchResults cities={results.cities} places={results.places} routes={results.routes} onSelectPlace={selectPlace} />
       {pending ? <NoRoutesYet place={pending} /> : null}
@@ -54,9 +65,10 @@ function SearchInput({ term, setTerm }: { term: string; setTerm: (value: string)
   return (
     <input
       type="search"
+      autoFocus
       value={term}
       onChange={(event) => setTerm(event.target.value)}
-      placeholder="¿Dónde querés buscar?"
+      placeholder="¿En qué ciudad estás?"
       aria-label="Buscar ciudades y recorridos"
       className="min-h-12 w-full rounded-full border border-line-strong bg-paper-raised px-5 text-[16px] shadow-[0_2px_8px_rgba(28,27,24,0.08)] focus:outline-accent"
     />

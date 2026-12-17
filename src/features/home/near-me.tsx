@@ -4,8 +4,9 @@ import Link from "next/link";
 import { formatDistance, type NearRoute } from "./search";
 
 /**
- * "¿O querés que busquemos cerca tuyo?" works as a hyperlink (user request:
- * no button). Clicking asks for the location and lists nearby routes.
+ * Primary home action: find routes near the user. The big button asks for
+ * the location and lists nearby walks (the app's concept: routes, not
+ * businesses).
  */
 export function NearMeBlock({
   state,
@@ -16,14 +17,14 @@ export function NearMeBlock({
 }) {
   const { routes, geoError, locating } = state;
   return (
-    <div className="w-full text-left">
+    <div className="w-full text-center">
       <button
         type="button"
         onClick={onFind}
         disabled={locating}
-        className="text-left text-sm text-accent underline underline-offset-2 disabled:opacity-60"
+        className="min-h-12 w-full rounded-full bg-accent px-6 text-[16px] font-medium text-paper shadow-[0_4px_12px_rgba(180,80,30,0.35)] hover:brightness-110 disabled:opacity-60"
       >
-        {locating ? "Buscando recorridos cerca tuyo…" : "¿O querés que busquemos cerca tuyo?"}
+        {locating ? "Buscando recorridos cerca tuyo…" : "Ver qué hay cerca mío"}
       </button>
       {geoError ? (
         <p className="mt-2 text-sm text-red-800" role="alert">
@@ -37,7 +38,7 @@ export function NearMeBlock({
 
 function RouteList({ routes }: { routes: NearRoute[] }) {
   return (
-    <ul className="mt-3 flex flex-col gap-2">
+    <ul className="mt-3 flex flex-col gap-2 text-left">
       {routes.map((route) => (
         <li key={route.slug}>
           <Link

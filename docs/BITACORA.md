@@ -573,3 +573,12 @@ Prioridad Argentina en el geocoder: Nominatim no sesga bien por viewbox
 en queries cortas ("mar" devolvía Francia/Portugal/China), así que
 `/api/geocode` ahora lanza dos consultas en paralelo (countrycodes=ar +
 global), deduplica por place_id y devuelve máx 5 con Argentina primero.
+
+Jerarquía de la home invertida (pedido del usuario, foco turista):
+primero el botón principal "Ver qué hay cerca mío" (píldora naranja con
+geolocalización + lista de recorridos cercanos) y debajo el secundario
+"¿Querés buscar en otro lado?", un hipervínculo que despliega el
+buscador (autofocus, placeholder "¿En qué ciudad estás?"). Dedupe de
+sugerencias por etiqueta (Nominatim devuelve el mismo lugar con distinto
+place_id como nodo y como relación). El build quedó corrupto en el medio
+(restos de next dev en .next): resuelto con rm -rf .next + rebuild.
