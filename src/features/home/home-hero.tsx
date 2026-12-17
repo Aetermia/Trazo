@@ -70,7 +70,7 @@ function SearchInput({ term, setTerm }: { term: string; setTerm: (value: string)
       onChange={(event) => setTerm(event.target.value)}
       placeholder="¿En qué ciudad estás?"
       aria-label="Buscar ciudades y recorridos"
-      className="min-h-12 w-full rounded-full border border-line-strong bg-paper-raised px-5 text-[16px] shadow-[0_2px_8px_rgba(28,27,24,0.08)] focus:outline-accent"
+      className="min-h-12 w-full rounded-sm border border-line-strong bg-paper-raised px-5 text-[16px] shadow-[0_2px_8px_rgba(28,27,24,0.08)] focus:outline-accent"
     />
   );
 }
@@ -83,7 +83,7 @@ function NoRoutesYet({ place }: { place: PlaceHit }) {
         Todavía no hay recorridos en <span className="font-medium">{place.name}</span>.
       </p>
       <p className="mt-1 text-xs text-ink-soft">Podés ser quien estrene Trazo ahí.</p>
-      <Link href="/crear" className="mt-3 inline-block rounded-full bg-accent px-4 py-2 text-sm text-paper">
+      <Link href="/crear" className="mt-3 inline-block rounded-sm bg-accent px-4 py-2 text-sm text-paper">
         Armá el primero
       </Link>
     </div>

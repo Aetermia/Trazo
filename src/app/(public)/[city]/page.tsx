@@ -112,7 +112,7 @@ function ModeChip({
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
-      className={`rounded-full border px-3 py-1.5 text-sm ${
+      className={`rounded-sm border px-3 py-1.5 text-sm ${
         active ? "border-accent bg-accent text-accent-ink" : "border-line text-ink-soft hover:border-accent"
       }`}
     >

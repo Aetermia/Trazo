@@ -68,7 +68,7 @@ function Header({ route }: { route: RouteDetail }) {
 function BottomPanel({ children }: { children: React.ReactNode }) {
   // The single allowed elevation of the design system (SPEC section 7).
   return (
-    <div className="relative rounded-t-md border-t border-line bg-paper-raised p-4 pb-6 shadow-[0_-4px_24px_rgba(28,27,24,0.18)]">
+    <div className="relative rounded-t-sm border-t border-line bg-paper-raised p-4 pb-6 shadow-[0_-4px_24px_rgba(28,27,24,0.18)]">
       {children}
     </div>
   );

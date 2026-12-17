@@ -582,3 +582,10 @@ buscador (autofocus, placeholder "¿En qué ciudad estás?"). Dedupe de
 sugerencias por etiqueta (Nominatim devuelve el mismo lugar con distinto
 place_id como nodo y como relación). El build quedó corrupto en el medio
 (restos de next dev en .next): resuelto con rm -rf .next + rebuild.
+
+Radio de bordes reducido (pedido del usuario: "nada tan redondeado,
+tampoco cuadrado"): todos los contenedores pill (input de búsqueda,
+botones principales, CTA "Armá el primero", badge de ciudad) y hojas
+inferiores (rounded-t-md → rounded-t-sm) pasan al token --radius (5px).
+Los puntos numerados de paradas quedan circulares (marcadores, no
+contenedores).

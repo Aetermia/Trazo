@@ -22,7 +22,7 @@ export function NearMeBlock({
         type="button"
         onClick={onFind}
         disabled={locating}
-        className="min-h-12 w-full rounded-full bg-accent px-6 text-[16px] font-medium text-paper shadow-[0_4px_12px_rgba(180,80,30,0.35)] hover:brightness-110 disabled:opacity-60"
+        className="min-h-12 w-full rounded-sm bg-accent px-6 text-[16px] font-medium text-paper shadow-[0_4px_12px_rgba(180,80,30,0.35)] hover:brightness-110 disabled:opacity-60"
       >
         {locating ? "Buscando recorridos cerca tuyo…" : "Ver qué hay cerca mío"}
       </button>
