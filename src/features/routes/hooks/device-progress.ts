@@ -39,3 +39,17 @@ export function clearProgress(slug: string): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(keyOf(slug));
 }
+
+const EVENT_PREFIX = "trazo:event:";
+
+/**
+ * True only the first time this event+route+version is seen on the device,
+ * so page reloads don't inflate product metrics.
+ */
+export function shouldLogEvent(routeId: string, event: string, version: number): boolean {
+  if (typeof window === "undefined") return false;
+  const key = `${EVENT_PREFIX}${event}:${routeId}:v${version}`;
+  if (window.localStorage.getItem(key)) return false;
+  window.localStorage.setItem(key, version.toString());
+  return true;
+}

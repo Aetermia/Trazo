@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { RouteStopDetail } from "../types";
 import { loadProgress, saveProgress } from "./device-progress";
+import { validProgressIds } from "./progress-ids";
 
 export type WalkthroughState =
   | { phase: "walking"; index: number }
@@ -74,8 +75,13 @@ function restore(setProgress: WalkthroughArgs["setProgress"], args: RestoreArgs)
 }
 
 function restoredProgress(stops: RouteStopDetail[], saved: { marked: string[]; liked: string[] }): Progress {
-  const marked = new Set(saved.marked);
-  return { marked, liked: new Set(saved.liked), state: stateAfterMarks(stops, marked, 0) };
+  const stopIds = stops.map((stop) => stop.stopId);
+  // Stops may have been reseeded or reordered since the walk started: ids that
+  // no longer exist must not count as visited (device-progress follows the
+  // slug, not the stop contents).
+  const marked = validProgressIds(new Set(saved.marked), stopIds);
+  const liked = validProgressIds(new Set(saved.liked), stopIds);
+  return { marked, liked, state: stateAfterMarks(stops, marked, 0) };
 }
 
 function walkthroughActions(args: WalkthroughArgs): Pick<Walkthrough, "mark" | "toggleLike" | "goTo"> {
