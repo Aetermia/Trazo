@@ -568,3 +568,8 @@ geocoder ("Mar del Plata, Buenos Aires, Argentina"). Si la sugerencia
 coincide con una ciudad cubierta → navega a su página; si no, panel
 "Todavía no hay recorridos en X" con CTA "Armá el primero" a /crear.
 Pendiente para producción: atribución OSM visible en la UI.
+
+Prioridad Argentina en el geocoder: Nominatim no sesga bien por viewbox
+en queries cortas ("mar" devolvía Francia/Portugal/China), así que
+`/api/geocode` ahora lanza dos consultas en paralelo (countrycodes=ar +
+global), deduplica por place_id y devuelve máx 5 con Argentina primero.
