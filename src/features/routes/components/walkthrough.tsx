@@ -29,7 +29,7 @@ export function Walkthrough({ route, isLoggedIn }: { route: RouteDetail; isLogge
   return (
     <div className="relative flex h-dvh flex-col">
       <div className="relative min-h-0 flex-1">
-        <RouteMap stops={mapStops(route)} fill />
+        <RouteMap stops={mapStops(route)} fill currentPosition={current?.position} />
         <Header route={route} />
       </div>
       {walk.state.phase === "completed" ? (

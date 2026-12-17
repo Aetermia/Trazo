@@ -2,10 +2,12 @@ import type { NextConfig } from "next";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 
+// React's dev build needs eval() for debugging features; production never does.
+const devEval = process.env.NODE_ENV !== "production" ? " 'unsafe-eval'" : "";
 const csp = [
   "default-src 'self'",
   // Next injects inline bootstrap scripts; hash-less policy for the MVP.
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${devEval}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://tile.openstreetmap.org https://api.maptiler.com",
   `connect-src 'self' ${supabaseUrl}`,

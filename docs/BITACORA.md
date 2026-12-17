@@ -606,3 +606,12 @@ destruía el mapa de Leaflet y volvía a pedir tiles → parpadeo a gris y
 rate-limit de tile.openstreetmap.org que dejaba el mapa en plano. Fix:
 el efecto depende de una firma de contenido (JSON.stringify(stops)), no
 de la identidad; solo reconstruye si cambia el recorrido real.
+
+Errores del navegador del usuario (dos frentes): (1) "eval() is not
+supported" — corría next dev y la CSP solo permitía script-src self +
+unsafe-inline; ahora unsafe-eval se agrega solo fuera de producción.
+(2) "Map container is already initialized" — carrera del buildMap en
+remounts rápidos; Leaflet no expone registro público, así que el mapa
+queda trackeado en el propio contenedor (__trazoMap) y buildMap remueve
+el anterior antes de crear el nuevo. Limpio .next/dev (artefacto de dev
+que rompía tsc).

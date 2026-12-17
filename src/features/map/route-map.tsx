@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Map as LeafletMap, LayerGroup } from "leaflet";
+import type { LayerGroup, Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./route-map.css";
 
@@ -18,6 +18,8 @@ interface RouteMapProps {
   /** Stretch to the nearest positioned ancestor instead of a fixed height. */
   fill?: boolean;
   zoom?: number;
+  /** Highlights this stop and pans to it when it changes (walkthrough). */
+  currentPosition?: number;
 }
 
 /**
@@ -25,8 +27,14 @@ interface RouteMapProps {
  * (SPEC section 7). Client-side only (SPEC 15). Tiles come from MapTiler
  * when a real key exists, OSM tiles otherwise (placeholder, see DECISIONS).
  */
-export function RouteMap({ stops, height = 380, fill = false, zoom = 14 }: RouteMapProps) {
+export function RouteMap({ stops, height = 380, fill = false, zoom = 14, currentPosition }: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
+  const markersRef = useRef<Map<number, Marker>>(new Map());
+  const leafletRef = useRef<LeafletModule | null>(null);
+  const currentPositionRef = useRef(currentPosition);
+  const prevCurrentRef = useRef<number | undefined>(undefined);
+  currentPositionRef.current = currentPosition;
   // Rebuild only when the route content actually changes: callers pass fresh
   // array identities on every render (and GPS ticks re-render often), and a
   // map rebuild per render would re-request tiles until the tile server
@@ -34,16 +42,40 @@ export function RouteMap({ stops, height = 380, fill = false, zoom = 14 }: Route
   const stopsKey = JSON.stringify(stops);
 
   useEffect(() => {
-    let map: LeafletMap | null = null;
+    let cancelled = false;
 
     (async () => {
-      map = await buildMap(containerRef.current, JSON.parse(stopsKey) as MapStop[], zoom);
+      const L = await import("leaflet");
+      if (cancelled || !containerRef.current) return;
+      const built = buildMap(L, containerRef.current, JSON.parse(stopsKey) as MapStop[], zoom, currentPositionRef.current);
+      if (!built) return;
+      mapRef.current = built.map;
+      markersRef.current = built.markers;
+      leafletRef.current = L;
+      prevCurrentRef.current = currentPositionRef.current;
     })();
 
     return () => {
-      map?.remove();
+      cancelled = true;
+      mapRef.current?.remove();
+      mapRef.current = null;
+      markersRef.current = new Map();
     };
   }, [stopsKey, zoom]);
+
+  useEffect(() => {
+    const L = leafletRef.current;
+    const map = mapRef.current;
+    if (!L || !map || markersRef.current.size === 0) return;
+    markersRef.current.forEach((marker, position) => {
+      marker.setIcon(numberIcon(L, position, position === currentPosition));
+    });
+    if (currentPosition !== undefined && prevCurrentRef.current !== undefined && prevCurrentRef.current !== currentPosition) {
+      const marker = markersRef.current.get(currentPosition);
+      if (marker) map.panTo(marker.getLatLng(), { animate: true });
+    }
+    prevCurrentRef.current = currentPosition;
+  }, [currentPosition]);
 
   return (
     <div
@@ -58,14 +90,21 @@ export function RouteMap({ stops, height = 380, fill = false, zoom = 14 }: Route
 
 type LeafletModule = typeof import("leaflet");
 
-async function buildMap(
+function buildMap(
+  L: LeafletModule,
   container: HTMLDivElement | null,
   stops: MapStop[],
   zoom: number,
-): Promise<LeafletMap | null> {
+  currentPosition: number | undefined,
+): { map: LeafletMap; markers: Map<number, Marker> } | null {
   if (!container || stops.length === 0) return null;
 
-  const L = await import("leaflet");
+  // Race guard: a previous effect run may have created a map after its own
+  // cleanup already ran (StrictMode remounts, fast dependency changes).
+  // Leaflet keeps no public registry, so we track the instance ourselves.
+  const previous = (container as HTMLDivElement & { __trazoMap?: LeafletMap }).__trazoMap;
+  previous?.remove();
+
   // Zoom on the right: the walkthrough title card overlays the top-left.
   const map = L.map(container, { scrollWheelZoom: false, zoomControl: false }).setView(
     [stops[0].lat, stops[0].lng],
@@ -74,10 +113,11 @@ async function buildMap(
   L.control.zoom({ position: "topright" }).addTo(map);
   addTiles(L, map);
   const layer = L.layerGroup().addTo(map);
-  addMarkers(L, layer, stops);
+  const markers = addMarkers(L, layer, stops, currentPosition);
   addPolyline(L, layer, stops);
   fitRoute(L, map, stops);
-  return map;
+  (container as HTMLDivElement & { __trazoMap?: LeafletMap }).__trazoMap = map;
+  return { map, markers };
 }
 
 function addTiles(L: LeafletModule, map: LeafletMap) {
@@ -96,12 +136,18 @@ function tileTemplate(): string {
   return "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 }
 
-function addMarkers(L: LeafletModule, layer: LayerGroup, stops: MapStop[]) {
+function addMarkers(L: LeafletModule, layer: LayerGroup, stops: MapStop[], currentPosition: number | undefined) {
+  const markers = new Map<number, Marker>();
   for (const stop of stops) {
-    L.marker([stop.lat, stop.lng], { icon: numberIcon(L, stop.position) })
+    const marker = L.marker([stop.lat, stop.lng], {
+      icon: numberIcon(L, stop.position, stop.position === currentPosition),
+      zIndexOffset: stop.position === currentPosition ? 1000 : 0,
+    })
       .addTo(layer)
       .bindTooltip(stop.name, { direction: "top", offset: [0, -8] });
+    markers.set(stop.position, marker);
   }
+  return markers;
 }
 
 function addPolyline(L: LeafletModule, layer: LayerGroup, stops: MapStop[]) {
@@ -119,13 +165,16 @@ function fitRoute(L: LeafletModule, map: LeafletMap, stops: MapStop[]) {
   map.fitBounds(L.latLngBounds(stops.map((s) => [s.lat, s.lng])).pad(0.15));
 }
 
-function numberIcon(L: LeafletModule, position: number) {
-  const html = `<span class="route-map-marker tnum">${position}</span>`;
+function numberIcon(L: LeafletModule, position: number, isCurrent: boolean) {
+  const cls = isCurrent ? "route-map-marker is-current tnum" : "route-map-marker tnum";
+  const size = isCurrent ? 38 : 26;
+  const anchor = size / 2;
+  const html = `<span class="${cls}">${position}</span>`;
   return L.divIcon({
     html,
     className: "route-map-marker-wrap",
-    iconSize: [26, 26],
-    iconAnchor: [13, 13],
+    iconSize: [size, size],
+    iconAnchor: [anchor, anchor],
   });
 }
 
