@@ -615,3 +615,11 @@ remounts rápidos; Leaflet no expone registro público, así que el mapa
 queda trackeado en el propio contenedor (__trazoMap) y buildMap remueve
 el anterior antes de crear el nuevo. Limpio .next/dev (artefacto de dev
 que rompía tsc).
+
+Modo debug del walkthrough (?debug=1): chip temporal con fase, paradas
+marcadas y estado de geolocalización; los errores de JS no capturados
+escriben el título de la pestaña (TRAZO-ERR: ...) para reportar sin
+consola. En el camino: refactor de RouteMap (hooks separados, builders
+de Leaflet a build-map.ts) para cumplir los límites de lint; el build
+anterior había quedado cojo porque el grep se comía el fallo del type
+check posterior a la compilación.

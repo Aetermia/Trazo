@@ -28,6 +28,7 @@ export function Walkthrough({ route, isLoggedIn }: { route: RouteDetail; isLogge
 
   return (
     <div className="relative flex h-dvh flex-col">
+      <DebugChip walk={walk} geo={geo} />
       <div className="relative min-h-0 flex-1">
         <RouteMap stops={mapStops(route)} fill currentPosition={current?.position} />
         <Header route={route} />
@@ -39,6 +40,32 @@ export function Walkthrough({ route, isLoggedIn }: { route: RouteDetail; isLogge
           <StopPanel route={route} walk={walk} geo={geo} />
         </BottomPanel>
       )}
+    </div>
+  );
+}
+
+/** Temporary diagnostics (?debug=1): surfaces walk state and any JS error on screen. */
+function DebugChip({ walk, geo }: { walk: ReturnType<typeof useWalkthrough>; geo: { error: string | null; distanceMeters: number | null } }) {
+  useEffect(() => {
+    const report = (label: string, detail: string): void => {
+      document.title = `TRAZO-ERR: ${label}: ${detail}`.slice(0, 120);
+    };
+    const onError = (event: ErrorEvent): void => report("error", event.message);
+    const onRejection = (event: PromiseRejectionEvent): void => report("rejection", String(event.reason));
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
+
+  if (typeof window === "undefined" || !window.location.search.includes("debug=1")) return null;
+  const phase = walk.state.phase === "completed" ? "completado" : `parada ${walk.state.index + 1}`;
+  const geoText = geo.error !== null ? `geo:${geo.error}` : `dist:${geo.distanceMeters ?? "?"}m`;
+  return (
+    <div className="fixed left-2 top-2 z-[1001] rounded-sm bg-black/80 px-2 py-1 text-xs text-white" data-testid="debug-chip">
+      fase: {phase} · marcadas: {walk.marked.size} · {geoText}
     </div>
   );
 }
