@@ -27,18 +27,23 @@ interface RouteMapProps {
  */
 export function RouteMap({ stops, height = 380, fill = false, zoom = 14 }: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Rebuild only when the route content actually changes: callers pass fresh
+  // array identities on every render (and GPS ticks re-render often), and a
+  // map rebuild per render would re-request tiles until the tile server
+  // rate-limits us into a gray map.
+  const stopsKey = JSON.stringify(stops);
 
   useEffect(() => {
     let map: LeafletMap | null = null;
 
     (async () => {
-      map = await buildMap(containerRef.current, stops, zoom);
+      map = await buildMap(containerRef.current, JSON.parse(stopsKey) as MapStop[], zoom);
     })();
 
     return () => {
       map?.remove();
     };
-  }, [stops, zoom]);
+  }, [stopsKey, zoom]);
 
   return (
     <div

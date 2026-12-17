@@ -597,3 +597,12 @@ con el service worker v2 viejo interceptando tiles en el navegador del
 usuario. Endurecido: SW sube a v4 (limpia caches viejas al activar) y el
 registro ahora usa updateViaCache: "none" para que las actualizaciones del
 worker nunca salgan del cache HTTP del navegador.
+
+Bug real encontrado y arreglado (el "mapa plano" del usuario): RouteMap
+tenía el efecto montado sobre la identidad del array de paradas, y los
+llamadores pasan arrays nuevos en cada render (mapStops(route) inline).
+Con el GPS del teléfono emitiendo posiciones cada 1-2s, cada render
+destruía el mapa de Leaflet y volvía a pedir tiles → parpadeo a gris y
+rate-limit de tile.openstreetmap.org que dejaba el mapa en plano. Fix:
+el efecto depende de una firma de contenido (JSON.stringify(stops)), no
+de la identidad; solo reconstruye si cambia el recorrido real.
