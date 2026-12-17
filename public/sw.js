@@ -4,7 +4,7 @@
 // fallback (stale-while-revalidate would serve the partial shell of a
 // streamed RSC response and break hydration). Map tiles are NOT intercepted
 // (D-024: offline light); they use the browser's own HTTP cache.
-const VERSION = "trazo-v3";
+const VERSION = "trazo-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 

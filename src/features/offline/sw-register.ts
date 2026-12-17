@@ -11,17 +11,19 @@ export const SW_UPDATE_EVENT = "trazo:sw-update";
 export function useServiceWorker(): void {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    void navigator.serviceWorker.register("/sw.js").then((registration) => {
-      registration.addEventListener("updatefound", () => {
-        const installing = registration.installing;
-        installing?.addEventListener("statechange", () => {
-          if (installing.state === "installed" && navigator.serviceWorker.controller) {
-            window.dispatchEvent(new Event(SW_UPDATE_EVENT));
-          }
+    void navigator.serviceWorker
+      .register("/sw.js", { updateViaCache: "none" })
+      .then((registration) => {
+        registration.addEventListener("updatefound", () => {
+          const installing = registration.installing;
+          installing?.addEventListener("statechange", () => {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) {
+              window.dispatchEvent(new Event(SW_UPDATE_EVENT));
+            }
+          });
         });
-      });
-      if (registration.waiting) window.dispatchEvent(new Event(SW_UPDATE_EVENT));
-    }, () => undefined);
+        if (registration.waiting) window.dispatchEvent(new Event(SW_UPDATE_EVENT));
+      }, () => undefined);
   }, []);
 }
 

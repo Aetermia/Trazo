@@ -589,3 +589,11 @@ botones principales, CTA "Armá el primero", badge de ciudad) y hojas
 inferiores (rounded-t-md → rounded-t-sm) pasan al token --radius (5px).
 Los puntos numerados de paradas quedan circulares (marcadores, no
 contenedores).
+
+Investigación del reporte "al terminar la traza queda el mapa en plano y
+nada más": el panel de cierre existe y funciona (verificado end-to-end en
+preview, incluido reabrir el recorrido ya completado). El síntoma coincide
+con el service worker v2 viejo interceptando tiles en el navegador del
+usuario. Endurecido: SW sube a v4 (limpia caches viejas al activar) y el
+registro ahora usa updateViaCache: "none" para que las actualizaciones del
+worker nunca salgan del cache HTTP del navegador.
