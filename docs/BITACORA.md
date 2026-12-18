@@ -654,3 +654,9 @@ Logo final del usuario: movió LOGO.svg (letras vectorizadas a paths, sin
 dependencia de fuentes) a public/logo.svg y reemplaza a la versión mía;
 la home lo referencia y trazo-logo.svg quedó eliminado. Fondo del archivo
 #f5f2e6 sobre el papel #F4EFE6: sin costura visible.
+Logo transparente desde el export del usuario: prueba.js (export
+SVG→React con 242 paths, 14 vacíos y fondo horneado) se limpió vía
+script (se descartan paths vacíos y rellenos crema) y la versión
+transparente quedó como public/logo.svg (la home la usa sin cambios);
+el archivo original se preservó en docs/refs/logo-react-export.jsx
+como material fuente.
