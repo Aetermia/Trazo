@@ -649,3 +649,8 @@ la izquierda). El componente TrazoLogo se eliminó; la home usa
 <img src="/trazo-logo.svg">. Los textos usan Arial Black con fallback;
 para fidelidad absoluta en cualquier dispositivo habría que vectorizar
 las letras a paths.
+
+Logo final del usuario: movió LOGO.svg (letras vectorizadas a paths, sin
+dependencia de fuentes) a public/logo.svg y reemplaza a la versión mía;
+la home lo referencia y trazo-logo.svg quedó eliminado. Fondo del archivo
+#f5f2e6 sobre el papel #F4EFE6: sin costura visible.
