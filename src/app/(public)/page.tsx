@@ -1,4 +1,4 @@
-import { HomeHero, TrazoLogo } from "@/features/home";
+import { HomeHero } from "@/features/home";
 import Link from "next/link";
 
 // Public pages are fully data-driven: allow blocking render (Next 16 cacheComponents).
@@ -9,7 +9,7 @@ export default function LandingPage() {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-between px-6 py-10">
       <header className="relative flex flex-col items-center gap-4 pt-10">
-        <TrazoLogo className="h-28" />
+        <img src="/trazo-logo.svg" alt="Trazo" className="h-28" />
         <p className="text-sm text-ink-soft">Recorridos para conocer a pie</p>
       </header>
 

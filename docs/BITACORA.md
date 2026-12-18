@@ -640,3 +640,12 @@ con debounce descarta respuestas viejas (generación). El evento
 "started" se registra una sola vez por dispositivo y versión.
 formatDistance unificada en shared/lib/geo. Doc: odd/tasks/qa-round1.md
 (espejo Engram pendiente, mem_* no disponible).
+
+Logo como archivo SVG (pedido del usuario): public/trazo-logo.svg,
+redibujado para coincidir con la última referencia (A y Z grandes en el
+acento, traza punterta que barre por debajo y sube entre A y Z hasta un
+círculo naranja con X arriba a la derecha, pin de origen pequeño abajo a
+la izquierda). El componente TrazoLogo se eliminó; la home usa
+<img src="/trazo-logo.svg">. Los textos usan Arial Black con fallback;
+para fidelidad absoluta en cualquier dispositivo habría que vectorizar
+las letras a paths.
