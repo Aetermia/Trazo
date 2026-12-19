@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { currentPosition, nearbyRoutes, coveredCity, useRouteSearch, type NearRoute, type PlaceHit, type SearchResults as SearchHits } from "./search";
 import { SearchResults } from "./search-results";
 import { NearMeBlock } from "./near-me";
@@ -13,6 +13,24 @@ export function HomeHero() {
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [city, setCity] = useState("");
+
+  useEffect(() => {
+    async function init() {
+      try {
+        const pos = await currentPosition();
+        const resp = await fetch(`/api/geocode?lat=${pos.coords.latitude}&lng=${pos.coords.longitude}&limit=1`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data?.results?.[0]?.label) setCity(data.results[0].label);
+        }
+      } catch (e) {
+      void e;
+        // keep empty city fallback
+      }
+    }
+    init();
+  }, []);
 
   const onFind = (): void => {
     void findNearby({ setNear, setGeoError, setLocating });
@@ -20,18 +38,12 @@ export function HomeHero() {
 
   return (
     <div className="flex w-full flex-col items-center gap-6 text-center">
+      <div className="text-lg font-medium text-ink">{city || "Ahora estas en tu ubicación"}</div>
       <NearMeBlock state={{ routes: near, geoError, locating }} onFind={onFind} />
-      <div className="w-full">
-        <button
-          type="button"
-          onClick={() => setSearchOpen(!searchOpen)}
-          className="text-sm text-accent underline underline-offset-2"
-          aria-expanded={searchOpen}
-        >
-          ¿Querés buscar en otro lado?
-        </button>
-        {searchOpen ? <PlaceSearch /> : null}
-      </div>
+      <button type="button" onClick={() => setSearchOpen(!searchOpen)} className="text-sm text-accent underline underline-offset-2" aria-expanded={searchOpen}>
+        ¿Querés buscar en otro lado?
+      </button>
+      {searchOpen ? <PlaceSearch /> : null}
     </div>
   );
 }

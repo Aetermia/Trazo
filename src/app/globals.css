@@ -17,7 +17,7 @@
   --accent-ink: #ffffff;
 
   --font-display: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-sans: "Montserrat", system-ui, sans-serif;
 
   --radius: 5px;
 }
