@@ -17,7 +17,7 @@ const ROOT = path.resolve(HERE, "..");
 const PORT = 54321;
 const POSTGREST_PORT = 54323;
 const DB_URI = "postgresql://postgres@127.0.0.1:54322/postgres";
-const POSTGREST = path.join(ROOT, ".local-db", "postgrest", "postgrest.exe");
+const POSTGREST = path.join(ROOT, ".local-db", "postgrest", process.platform === "win32" ? "postgrest.exe" : "postgrest");
 const STATE_DIR = path.join(ROOT, ".local-db", "run");
 const PID_FILE = path.join(STATE_DIR, "gateway.pid");
 const PGRST_PID_FILE = path.join(STATE_DIR, "postgrest.pid");
@@ -64,6 +64,7 @@ function start() {
     console.log("gateway already running");
     return;
   }
+  mkdirSync(STATE_DIR, { recursive: true });
   const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "serve"], {
     detached: true,
     stdio: "ignore",
@@ -107,10 +108,22 @@ function stop() {
   for (const file of [PID_FILE, PGRST_PID_FILE]) {
     const pid = readPid(file);
     if (!pid) continue;
-    if (pid !== process.pid) spawnSync("taskkill", ["/pid", String(pid), "/f", "/t"], { stdio: "ignore" });
+    if (pid !== process.pid) killProcess(pid);
     rmSync(file);
   }
   console.log("gateway stopped");
+}
+
+function killProcess(pid) {
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(pid), "/f", "/t"], { stdio: "ignore" });
+    return;
+  }
+  try {
+    process.kill(pid, "SIGTERM");
+  } catch {
+    // already gone
+  }
 }
 
 const command = process.argv[2] ?? "start";

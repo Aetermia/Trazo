@@ -99,7 +99,7 @@ function Banner({ children }: { children: React.ReactNode }) {
   return (
     <div
       role="note"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-sm border border-line bg-paper-raised p-3 text-sm shadow-lg"
+      className="fixed inset-x-3 bottom-3 z-[1100] mx-auto max-w-md rounded-sm bg-paper-raised p-4 text-sm shadow-lift"
     >
       {children}
     </div>

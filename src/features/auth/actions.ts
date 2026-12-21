@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSsrClient } from "@/shared/lib/supabase-server";
+import { safeNextPath } from "./safe-next";
 
 const emailSchema = z.string().trim().email();
 const tokenSchema = z.string().trim().regex(/^\d{6}$/);
@@ -49,12 +50,13 @@ export async function verifyLoginCode(formData: FormData): Promise<AuthResult> {
 }
 
 /** Google OAuth needs the provider enabled in Supabase (SPEC section 14.4). */
-export async function signInWithGoogle(): Promise<void> {
+export async function signInWithGoogle(formData: FormData): Promise<void> {
   const supabase = await createSsrClient();
-  const origin = (await headers()).get("origin") ?? "http://localhost:3000";
+  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const next = safeNextPath(formData.get("next"));
   const { data } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${origin}/auth/callback` },
+    options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (data?.url) redirect(data.url);
 }

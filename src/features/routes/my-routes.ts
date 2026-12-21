@@ -3,7 +3,8 @@ import { createSsrClient } from "@/shared/lib/supabase-server";
 export interface MyRoute {
   slug: string;
   title: string;
-  status: "draft" | "published";
+  status: "draft" | "published" | "hidden";
+  citySlug: string;
   stopsCount: number;
   ratingCount: number;
   ratingAvg: number | null;
@@ -15,16 +16,16 @@ export async function listMyRoutes(userId: string): Promise<MyRoute[]> {
   const supabase = await createSsrClient();
   const { data: own } = await supabase
     .from("routes")
-    .select("id, title, status, slug")
+    .select("id, title, status, slug, cities(slug)")
     .eq("author_id", userId)
     .order("created_at", { ascending: false });
 
   const rows = own ?? [];
   if (rows.length === 0) return [];
-  return aggregateStats(supabase, rows);
+  return aggregateStats(supabase, rows as unknown as OwnRouteRow[]);
 }
 
-type OwnRouteRow = { id: string; title: string; status: string; slug: string };
+type OwnRouteRow = { id: string; title: string; status: string; slug: string; cities: { slug: string } | null };
 
 type StatRow = {
   stops_count: number | null;
@@ -53,10 +54,11 @@ function toMyRoute(route: OwnRouteRow, stat: StatRow = DEFAULT_STAT): MyRoute {
   return {
     slug: route.slug,
     title: route.title,
-    status: route.status as "draft" | "published",
+    status: route.status as MyRoute["status"],
+    citySlug: route.cities?.slug ?? "",
     stopsCount: stops_count ?? 0,
-    ratingCount: rating_count ?? 0,
-    ratingAvg: rating_avg,
-    completionsCount: completions_count ?? 0,
+    ratingCount: Number(rating_count ?? 0),
+    ratingAvg: rating_avg === null ? null : Number(rating_avg),
+    completionsCount: Number(completions_count ?? 0),
   };
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPublicSupabaseClient } from "@/shared/lib/supabase-public";
+import { calculateTotalMinutes, distanceMeters } from "@/shared/lib/geo";
 
 export interface CityHit {
   slug: string;
@@ -11,6 +12,7 @@ export interface CityHit {
 export interface RouteHit {
   slug: string;
   title: string;
+  citySlug: string;
 }
 
 /** A city suggested by the geocoder that our app may not cover yet. */
@@ -29,6 +31,9 @@ export interface SearchResults {
 
 const EMPTY_RESULTS: SearchResults = { cities: [], routes: [], places: [] };
 
+/** "Near me" means a stop within this distance; farther routes are not near. */
+export const NEAR_RADIUS_M = 50_000;
+
 /** Debounced search: our cities + published routes, and geocoder city suggestions. */
 export function useRouteSearch(term: string, onResults: (results: SearchResults) => void): void {
   const generationRef = useRef(0);
@@ -45,28 +50,34 @@ interface SearchAttempt {
   generationRef: React.RefObject<number>;
 }
 
+/** ilike wildcards typed by the visitor are literal text, not patterns. */
+function likeTerm(query: string): string {
+  return `%${query.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+}
+
 async function runSearch(term: string, attempt: SearchAttempt): Promise<void> {
   const query = term.trim();
   if (query.length < 2) return attempt.onResults(EMPTY_RESULTS);
 
   const supabase = createPublicSupabaseClient();
-  const [cityResult, routeResult, placeResult] = await Promise.all([
-    supabase.from("cities").select("slug, name").ilike("name", `%${query}%`).limit(3),
-    supabase
-      .from("route_stats")
-      .select("slug, title")
-      .eq("status", "published")
-      .ilike("title", `%${query}%`)
-      .limit(5),
+  const [cityResult, routeResult, placeResult, slugs] = await Promise.all([
+    supabase.from("cities").select("slug, name").ilike("name", likeTerm(query)).limit(3),
+    supabase.from("route_stats").select("slug, title, city_id").eq("status", "published").ilike("title", likeTerm(query)).limit(5),
     searchPlaces(query),
+    citySlugs(),
   ]);
   // A newer keystroke started a newer search: this stale response is dropped.
   if (attempt.generationRef.current !== attempt.generation) return;
   attempt.onResults({
     cities: cityResult.data ?? [],
-    routes: routeResult.data ?? [],
+    routes: (routeResult.data ?? []).map((route) => ({ slug: route.slug, title: route.title, citySlug: slugs.get(route.city_id) ?? "" })),
     places: placeResult,
   });
+}
+
+async function citySlugs(): Promise<Map<string, string>> {
+  const { data } = await createPublicSupabaseClient().from("cities").select("id, slug");
+  return new Map((data ?? []).map((city) => [city.id, city.slug]));
 }
 
 /** City suggestions from our /api/geocode proxy (Nominatim). */
@@ -83,9 +94,7 @@ async function searchPlaces(query: string): Promise<PlaceHit[]> {
 
 /** Cities we already cover, matched without accents or case. */
 export function coveredCity(places: PlaceHit[], cities: CityHit[]): CityHit | undefined {
-  return cities.find((city) =>
-    places.some((place) => normalize(place.name) === normalize(city.name)),
-  );
+  return cities.find((city) => places.some((place) => normalize(place.name) === normalize(city.name)));
 }
 
 export function normalize(text: string): string {
@@ -97,78 +106,79 @@ export function normalize(text: string): string {
 
 export function currentPosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
+    if (!("geolocation" in navigator)) return reject(new Error("unavailable"));
     navigator.geolocation.getCurrentPosition(resolve, (error) => {
       reject(new Error(error.code === error.PERMISSION_DENIED ? "denied" : "unavailable"));
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
   });
 }
 
-/**
- * Published routes ordered by how close they are to the user (the distance
- * to their closest stop). The app shows walks, not businesses: a route is
- * "near" when one of its stops is.
- */
-export async function nearbyRoutes(lat: number, lng: number): Promise<NearRoute[]> {
-  const supabase = createPublicSupabaseClient();
-  const { data: routes, error: routesError } = await supabase
-    .from("route_stats")
-    .select("route_id, slug, title, stops_count, walk_minutes_total")
-    .eq("status", "published")
-    .order("is_featured", { ascending: false })
-    .limit(20);
-  if (routesError) throw new Error("query");
-
-  const ids = (routes ?? []).map((route) => route.route_id);
-  const { data: stops } = await supabase
-    .from("route_stops")
-    .select("route_id, places(lat, lng)")
-    .in("route_id", ids)
-    .limit(500);
-
-  const byRoute = closestStopDistances(stops ?? [], { lat, lng });
-
-  return (routes ?? [])
-    .filter((route) => byRoute.has(route.route_id))
-    .map((route) => ({
-      slug: route.slug,
-      title: route.title,
-      stopsCount: route.stops_count ?? 0,
-      totalMinutes: route.walk_minutes_total ?? 0,
-      distanceMeters: byRoute.get(route.route_id) ?? 0,
-    }))
-    .sort((a, b) => a.distanceMeters - b.distanceMeters);
-}
-
 export interface NearRoute {
   slug: string;
   title: string;
+  citySlug: string;
   stopsCount: number;
   totalMinutes: number;
   /** Distance from the user to the route's closest stop, in meters. */
   distanceMeters: number;
 }
 
-type StopRow = { route_id: string; places: { lat: number; lng: number } | null };
+type StopRow = {
+  route_id: string;
+  stay_minutes: number;
+  leg_mode: "walk" | "drive";
+  places: { lat: number; lng: number } | null;
+};
 
-/** Distance (meters) from the user to the closest stop of each route. */
-function closestStopDistances(stops: StopRow[], origin: { lat: number; lng: number }): Map<string, number> {
-  const byRoute = new Map<string, number>();
+/**
+ * Published routes with a stop within NEAR_RADIUS_M of the user, closest
+ * first. The app shows walks, not businesses: a route is near when one of
+ * its stops is.
+ */
+export async function nearbyRoutes(lat: number, lng: number): Promise<NearRoute[]> {
+  const supabase = createPublicSupabaseClient();
+  const [{ data: routes, error }, slugs] = await Promise.all([
+    supabase.from("route_stats").select("route_id, slug, title, city_id, stops_count").eq("status", "published").order("is_featured", { ascending: false }).limit(50),
+    citySlugs(),
+  ]);
+  if (error) throw new Error("query");
+
+  const { data: stops } = await supabase
+    .from("route_stops")
+    .select("route_id, stay_minutes, leg_mode, places(lat, lng)")
+    .in("route_id", (routes ?? []).map((route) => route.route_id))
+    .order("position", { ascending: true })
+    .limit(1000);
+  const byRoute = groupStops((stops ?? []) as unknown as StopRow[]);
+
+  return (routes ?? [])
+    .map((route) => toNearRoute(route, byRoute.get(route.route_id) ?? [], { lat, lng, citySlug: slugs.get(route.city_id) ?? "" }))
+    .filter((route) => route.distanceMeters <= NEAR_RADIUS_M)
+    .sort((a, b) => a.distanceMeters - b.distanceMeters);
+}
+
+function groupStops(stops: StopRow[]): Map<string, StopRow[]> {
+  const byRoute = new Map<string, StopRow[]>();
   for (const stop of stops) {
     if (!stop.places) continue;
-    const distance = haversine(origin, stop.places);
-    const current = byRoute.get(stop.route_id);
-    if (current === undefined || distance < current) byRoute.set(stop.route_id, distance);
+    byRoute.set(stop.route_id, [...(byRoute.get(stop.route_id) ?? []), stop]);
   }
   return byRoute;
 }
 
-export function haversine(from: { lat: number; lng: number }, to: { lat: number; lng: number }): number {
-  const toRad = Math.PI / 180;
-  const dLat = (to.lat - from.lat) * toRad;
-  const dLng = (to.lng - from.lng) * toRad;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(from.lat * toRad) * Math.cos(to.lat * toRad) * Math.sin(dLng / 2) ** 2;
-  return Math.round(6371000 * 2 * Math.asin(Math.sqrt(a)));
+function toNearRoute(
+  route: { slug: string; title: string; stops_count: number | null },
+  stops: StopRow[],
+  origin: { lat: number; lng: number; citySlug: string },
+): NearRoute {
+  const located = stops.map((stop) => ({ ...stop.places!, stayMinutes: stop.stay_minutes, legMode: stop.leg_mode }));
+  const closest = Math.min(Infinity, ...located.map((stop) => distanceMeters(origin, stop)));
+  return {
+    slug: route.slug,
+    title: route.title,
+    citySlug: origin.citySlug,
+    stopsCount: Number(route.stops_count ?? 0),
+    totalMinutes: calculateTotalMinutes(located),
+    distanceMeters: Math.round(closest),
+  };
 }
-

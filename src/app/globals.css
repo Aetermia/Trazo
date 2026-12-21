@@ -2,24 +2,28 @@
 
 /*
  * Trazo design tokens (SPEC section 7): warm paper, ink, one earthy accent.
- * Defined once, consumed by Tailwind v4 via @theme inline.
+ * Softer pass: rounded corners everywhere, gentle shadows, a light accent
+ * tint for highlighted surfaces. Defined once, consumed by Tailwind v4.
  */
 :root {
-  --paper: #f4efe6;
-  --paper-raised: #fbf8f1;
-  --paper-sunken: #e9e2d4;
-  --ink: #1c1b18;
-  --ink-soft: #57534a;
+  --paper: #f6f1e8;
+  --paper-raised: #fffcf6;
+  --paper-sunken: #ece4d5;
+  --ink: #1f1d1a;
+  --ink-soft: #5a554c;
   --ink-faint: #8a8478;
-  --line: rgba(28, 27, 24, 0.16);
-  --line-strong: rgba(28, 27, 24, 0.32);
-  --accent: #b4501e;
+  --line: rgba(31, 29, 26, 0.1);
+  --line-strong: rgba(31, 29, 26, 0.22);
+  --accent: #b9532a;
+  --accent-soft: #f6e2d4;
   --accent-ink: #ffffff;
+  --leaf: #5f7d4e;
+  --leaf-soft: #e3ebd9;
 
   --font-display: var(--font-fraunces), Georgia, serif;
-  --font-sans: "Montserrat", system-ui, sans-serif;
+  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
 
-  --radius: 5px;
+  --radius: 16px;
 }
 
 @theme inline {
@@ -32,14 +36,19 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
+  --color-leaf: var(--leaf);
+  --color-leaf-soft: var(--leaf-soft);
 
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
 
+  /* Every container uses rounded-sm: one token rounds the whole app. */
   --radius-sm: var(--radius);
 
-  /* 4px spacing scale is Tailwind's default; nothing to override. */
+  --shadow-soft: 0 6px 24px rgba(31, 29, 26, 0.07), 0 1px 3px rgba(31, 29, 26, 0.05);
+  --shadow-lift: 0 10px 32px rgba(31, 29, 26, 0.12), 0 2px 6px rgba(31, 29, 26, 0.06);
 }
 
 body {

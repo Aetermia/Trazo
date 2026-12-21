@@ -12,29 +12,44 @@ const inputClass =
  * Login with Google or a 6-digit email code (SPEC v2 rule 6). No magic link:
  * the code creates the session in place, which works inside the installed PWA.
  */
-export function LoginForm() {
+export function LoginForm({ next = "/cuenta" }: { next?: string }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const router = useRouter();
 
-  if (sent) return <CodeStep email={email} onVerified={() => router.refresh()} />;
+  if (sent) {
+    return (
+      <CodeStep
+        email={email}
+        onVerified={() => {
+          router.replace(next);
+          router.refresh();
+        }}
+        onBack={() => setSent(false)}
+      />
+    );
+  }
 
-  return <EmailPanel email={email} setEmail={setEmail} onSent={() => setSent(true)} />;
+  return <EmailPanel email={email} setEmail={setEmail} onSent={() => setSent(true)} next={next} />;
 }
 
 function EmailPanel({
   email,
   setEmail,
   onSent,
+  next,
 }: {
   email: string;
   setEmail: (value: string) => void;
   onSent: () => void;
+  next: string;
 }) {
   return (
     <div className="flex flex-col gap-3">
       <CodeRequestForm email={email} setEmail={setEmail} onSent={onSent} />
+      <p className="text-center text-xs text-ink-faint">o</p>
       <form action={signInWithGoogle}>
+        <input type="hidden" name="next" value={next} />
         <Button type="submit" variant="secondary" className="w-full">
           Entrar con Google
         </Button>
@@ -101,7 +116,7 @@ function EmailField({
   );
 }
 
-function CodeStep({ email, onVerified }: { email: string; onVerified: () => void }) {
+function CodeStep({ email, onVerified, onBack }: { email: string; onVerified: () => void; onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -124,6 +139,9 @@ function CodeStep({ email, onVerified }: { email: string; onVerified: () => void
       <input type="hidden" name="email" value={email} />
       <Button type="submit" disabled={pending}>
         {pending ? "Verificando…" : "Verificar código"}
+      </Button>
+      <Button type="button" variant="ghost" onClick={onBack}>
+        Usar otro email
       </Button>
     </form>
   );

@@ -37,12 +37,12 @@ function UpdateNotice() {
 
   if (!visible) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-3 border-t border-line bg-ink px-4 py-3 text-paper">
+    <div className="fixed inset-x-3 bottom-3 z-[1100] mx-auto flex max-w-md items-center justify-between gap-3 rounded-sm bg-ink px-4 py-3 text-paper shadow-lift">
       <p className="text-sm">Hay una versión nueva de Trazo.</p>
       <button
         type="button"
         onClick={() => void activateUpdateAndReload()}
-        className="min-h-11 rounded-sm border border-paper px-3 text-sm font-medium"
+        className="min-h-11 rounded-full bg-paper px-4 text-sm font-medium text-ink"
       >
         Actualizar
       </button>

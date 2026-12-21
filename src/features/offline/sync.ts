@@ -1,7 +1,7 @@
 "use client";
 
 import { createBrowserSupabaseClient } from "@/shared/lib/supabase-browser";
-import { classifyFlushError } from "./flush";
+import { classifyFlushError, classifyRatingError } from "./flush";
 import { idb } from "./idb";
 import type { QueuedRouteCompletion } from "./idb";
 
@@ -33,9 +33,9 @@ export async function flushCompletionsQueue(): Promise<number> {
 type SupabaseClient = Awaited<ReturnType<typeof import("@/shared/lib/supabase-browser").createBrowserSupabaseClient>>;
 
 /**
- * Idempotent: upserts never duplicate. A stop that no longer exists is a
- * permanent failure: the rating (if any) still syncs on its own and the item
- * leaves the queue instead of retrying forever. Temporary failures retry.
+ * Idempotent: upserts never duplicate. Permanent failures (a stop that no
+ * longer exists, a rating the rules refuse) leave the queue instead of
+ * retrying forever; temporary failures retry.
  */
 async function flushItem(
   supabase: SupabaseClient,
@@ -49,21 +49,17 @@ async function flushItem(
     })),
     { onConflict: "user_id,stop_id" },
   );
-  if (stopsError) {
-    if (classifyFlushError(stopsError.code) === "retry") return "retry";
-    return (await saveQueuedRating(supabase, userId, item)) ? "synced" : "retry";
-  }
-
-  if (item.rating === undefined) return "synced";
-  return (await saveQueuedRating(supabase, userId, item)) ? "synced" : "retry";
+  // A stop that no longer exists: nothing of this walk can sync, drop it.
+  if (stopsError) return classifyFlushError(stopsError.code) === "retry" ? "retry" : "synced";
+  return saveQueuedRating(supabase, userId, item);
 }
 
 async function saveQueuedRating(
   supabase: SupabaseClient,
   userId: string,
   item: QueuedRouteCompletion,
-): Promise<boolean> {
-  if (item.rating === undefined) return true;
+): Promise<"synced" | "retry"> {
+  if (item.rating === undefined) return "synced";
   const { error } = await supabase.from("route_ratings").upsert({
     route_id: item.routeId,
     user_id: userId,
@@ -71,7 +67,8 @@ async function saveQueuedRating(
     rating: item.rating,
     would_recommend: item.wouldRecommend ?? null,
   });
-  return !error;
+  if (!error) return "synced";
+  return classifyRatingError(error.code) === "drop" ? "synced" : "retry";
 }
 
 export function onOnlineSync(callback: () => void): () => void {

@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 const SHEET_PANEL_CLASS =
-  "relative max-h-[80dvh] w-full overflow-y-auto rounded-t-sm border-t border-line bg-paper-raised p-4 pb-6 shadow-[0_-4px_24px_rgba(28,27,24,0.18)]";
+  "relative max-h-[80dvh] w-full overflow-y-auto rounded-t-3xl border-t border-line bg-paper-raised p-4 pb-6 shadow-[0_-4px_24px_rgba(28,27,24,0.18)]";
 
 interface SheetProps {
   open: boolean;

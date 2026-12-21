@@ -18,9 +18,9 @@ const ROUTES = [
     description: "Plazas y parques del eje central de la ciudad, a pie y sin apuro.",
     stops: [
       { osmId: "node/8004548615", stay: 30 }, // Parque Encantado
+      { osmId: "node/8112012164", stay: 20 }, // Jardín de la Paz
       { osmId: "node/8004548616", stay: 15 }, // Plazoleta Pinocho
       { osmId: "node/3724115712", stay: 45 }, // Parque Independencia
-      { osmId: "node/1549832778", stay: 40 }, // Museo de Arte Religioso
     ],
   },
   {
@@ -37,7 +37,7 @@ const ROUTES = [
   {
     slug: "sierras-y-miradores",
     title: "Sierras y miradores",
-    description: "Miradores y reserva natural del borde sierrroso, requiere vehiculo entre paradas.",
+    description: "Miradores y reserva natural del borde serrano, requiere vehículo entre paradas.",
     stops: [
       { osmId: "node/3027938709", stay: 90 }, // Reserva Natural Sierra del Tigre
       { osmId: "node/7018405941", stay: 45 }, // Mirador Cerro Centinela
@@ -67,18 +67,22 @@ async function main() {
     const byOsmId = new Map(places.rows.map((row) => [row.osm_id, row]));
     let walkMinutes = 0;
     const coords = route.stops.map((stop) => byOsmId.get(stop.osmId));
+    // Legs over 1.5 km are driven (SPEC v2 2.3), the same rule the editor suggests.
+    const legModes = coords.map((to, i) => (i > 0 && distanceMeters(coords[i - 1], to) > 1500 ? "drive" : "walk"));
     for (let i = 0; i < coords.length - 1; i += 1) {
-      walkMinutes += walkMinutesBetween(coords[i], coords[i + 1]);
+      walkMinutes += legMinutes(coords[i], coords[i + 1], legModes[i + 1]);
     }
+    const mode = routeMode(legModes.slice(1));
 
     await client.query(
-      `insert into routes (city_id, author_id, slug, title, description, status, walk_minutes_total)
-       values ($1,$2,$3,$4,$5,'draft',$6)
+      `insert into routes (city_id, author_id, slug, title, description, status, walk_minutes_total, mode)
+       values ($1,$2,$3,$4,$5,'draft',$6,$7)
        on conflict (city_id, slug) do update set
          title = excluded.title,
          description = excluded.description,
-         walk_minutes_total = excluded.walk_minutes_total`,
-      [cityId, AUTHOR_ID, route.slug, route.title, route.description, Math.round(walkMinutes)],
+         walk_minutes_total = excluded.walk_minutes_total,
+         mode = excluded.mode`,
+      [cityId, AUTHOR_ID, route.slug, route.title, route.description, Math.round(walkMinutes), mode],
     );
 
     const routeRow = await client.query(
@@ -90,27 +94,36 @@ async function main() {
     await client.query(`delete from route_stops where route_id = $1`, [routeId]);
     for (const [index, stop] of route.stops.entries()) {
       await client.query(
-        `insert into route_stops (route_id, place_id, position, stay_minutes)
-         values ($1,$2,$3,$4)`,
-        [routeId, byOsmId.get(stop.osmId).id, index + 1, stop.stay],
+        `insert into route_stops (route_id, place_id, position, stay_minutes, leg_mode)
+         values ($1,$2,$3,$4,$5)`,
+        [routeId, byOsmId.get(stop.osmId).id, index + 1, stop.stay, legModes[index]],
       );
     }
-    console.log(`Seeded ${route.slug}: ${route.stops.length} stops, walk ~${Math.round(walkMinutes)} min`);
+    console.log(`Seeded ${route.slug}: ${route.stops.length} stops, ${mode}, legs ~${Math.round(walkMinutes)} min`);
   }
 
   await client.end();
 }
 
 // Same math as the domain module (kept in sync; single-purpose script)
-function walkMinutesBetween(from, to) {
+function distanceMeters(from, to) {
   const R = 6_371_000;
   const dLat = ((to.lat - from.lat) * Math.PI) / 180;
   const dLng = ((to.lng - from.lng) * Math.PI) / 180;
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos((from.lat * Math.PI) / 180) * Math.cos((to.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
-  const distance = 2 * R * Math.asin(Math.sqrt(a)) * 1.3;
-  return distance / 75;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+function legMinutes(from, to, mode) {
+  return mode === "drive" ? distanceMeters(from, to) / 400 : (distanceMeters(from, to) * 1.3) / 75;
+}
+
+function routeMode(legModes) {
+  const unique = new Set(legModes);
+  if (unique.size === 1) return legModes[0];
+  return unique.size === 0 ? "walk" : "mixed";
 }
 
 main().catch((error) => {

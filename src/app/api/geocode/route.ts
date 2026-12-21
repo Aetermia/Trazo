@@ -22,7 +22,7 @@ interface PlaceResult {
  */
 export async function GET(request: NextRequest): Promise<Response> {
   const query = request.nextUrl.searchParams.get("q")?.trim() ?? "";
-  if (query.length < 3) return Response.json({ results: [] });
+  if (query.length < 3 || query.length > 80) return Response.json({ results: [] });
 
   const [localHits, worldHits] = await Promise.all([
     searchNominatim(query, "&countrycodes=ar"),
@@ -42,12 +42,17 @@ async function searchNominatim(query: string, extra = ""): Promise<NominatimHit[
   url.searchParams.set("limit", "8");
   for (const [key, value] of new URLSearchParams(extra)) url.searchParams.set(key, value);
 
-  const response = await fetch(url, {
-    headers: { "User-Agent": "Trazo/0.1 (walking-itineraries MVP)" },
-    next: { revalidate: 86400 },
-  });
-  if (!response.ok) return [];
-  return (await response.json()) as NominatimHit[];
+  // Nominatim down or unreachable: no suggestions, never a 500 for the visitor.
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": "Trazo/0.1 (walking-itineraries MVP)" },
+      next: { revalidate: 86400 },
+    });
+    if (!response.ok) return [];
+    return (await response.json()) as NominatimHit[];
+  } catch {
+    return [];
+  }
 }
 
 /** Argentina hits first, deduplicated by label, max 5. */

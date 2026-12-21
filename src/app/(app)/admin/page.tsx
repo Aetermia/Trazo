@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { authGuard } from "@/shared/lib";
 import { AdminSections, listAllRoutes, listOpenReports, listProfiles } from "@/features/admin";
 
+// Reads the session or per-request data: blocking render (Next 16 cacheComponents).
+export const instant = false;
+
 export const metadata = { title: "Admin · Trazo" };
 
 /** Admin console (SPEC v2 S1, S8): routes, report queue, roles. */

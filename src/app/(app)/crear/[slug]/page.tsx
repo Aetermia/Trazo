@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RouteEditor, loadOwnDraft } from "@/features/routes";
 
+// Reads the session or per-request data: blocking render (Next 16 cacheComponents).
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Editar recorrido · Trazo",
 };
@@ -16,9 +19,9 @@ export default async function EditarPage({
   const draft = await loadOwnDraft(slug);
   if (!draft) notFound();
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pb-16 pt-6">
+    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 pb-16 pt-8">
       <header>
-        <h1 className="font-display text-2xl font-semibold">Editar recorrido</h1>
+        <h1 className="font-display text-3xl font-semibold">Editar recorrido</h1>
         <p className="mt-1 text-sm text-ink-soft">
           Cambiá paradas, tiempos y notas. Después publicá desde “Tu cuenta”.
         </p>
@@ -41,6 +44,8 @@ function toEditorState(draft: NonNullable<Awaited<ReturnType<typeof loadOwnDraft
       note: stop.note ?? "",
       legMode: stop.legMode,
       reportsCount: stop.reportsCount,
+      lat: stop.lat,
+      lng: stop.lng,
     })),
   };
 }

@@ -12,7 +12,7 @@ export function RouteComposition({ stops }: RouteCompositionProps) {
     <ul className="flex flex-wrap gap-1.5">
       {entries.map(([group, share]) => (
         <li key={group}>
-          <span className="tnum rounded-sm border border-line bg-paper-sunken px-1.5 py-0.5 text-xs text-ink-soft">
+          <span className="tnum rounded-full bg-leaf-soft px-3 py-1 text-xs font-medium text-leaf">
             {typeLabel(group)} {Math.round(share * 100)}%
           </span>
         </li>

@@ -1,6 +1,8 @@
 "use client";
 
 import type { EditorStop } from "./editor-types";
+import { legSuggestsDrive } from "./editor-summary";
+import { DriveHint, StopControls } from "./stop-controls";
 
 interface StopListEditorProps {
   stops: EditorStop[];
@@ -26,6 +28,7 @@ export function StopListEditor({ stops, onMove, onUpdate, onRemove }: StopListEd
           index={index}
           total={stops.length}
           stop={stop}
+          previous={stops[index - 1]}
           onMove={onMove}
           onUpdate={onUpdate}
           onRemove={onRemove}
@@ -39,6 +42,7 @@ function EditorStopCard({
   index,
   total,
   stop,
+  previous,
   onMove,
   onUpdate,
   onRemove,
@@ -46,6 +50,7 @@ function EditorStopCard({
   index: number;
   total: number;
   stop: EditorStop;
+  previous: EditorStop | undefined;
   onMove: (index: number, direction: -1 | 1) => void;
   onUpdate: (index: number, patch: Partial<EditorStop>) => void;
   onRemove: (index: number) => void;
@@ -54,13 +59,10 @@ function EditorStopCard({
     <li className="flex flex-col gap-2 rounded-sm border border-line bg-paper-raised p-3">
       <div className="flex items-center justify-between gap-2">
         <StopBadge index={index} name={stop.placeName} reports={stop.reportsCount ?? 0} />
-        <div className="flex gap-1">
-          <ReorderButton label="Subir" disabled={index === 0} onClick={() => onMove(index, -1)} />
-          <ReorderButton label="Bajar" disabled={index === total - 1} onClick={() => onMove(index, 1)} />
-          <QuitarButton onClick={() => onRemove(index)} />
-        </div>
+        <StopControls index={index} total={total} onMove={onMove} onRemove={onRemove} />
       </div>
       <StopFields stop={stop} index={index} onUpdate={(patch) => onUpdate(index, patch)} />
+      {legSuggestsDrive(previous, stop) ? <DriveHint onAccept={() => onUpdate(index, { legMode: "drive" })} /> : null}
     </li>
   );
 }
@@ -155,39 +157,5 @@ function NoteInput({ value, onUpdate }: { value: string; onUpdate: (patch: { not
       onChange={(event) => onUpdate({ note: event.target.value })}
       className="h-9 flex-1 rounded-sm border border-line px-2 text-sm"
     />
-  );
-}
-
-function ReorderButton({
-  label,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      className="min-h-11 min-w-11 rounded-sm border border-line text-sm disabled:opacity-30"
-    >
-      {label === "Subir" ? "↑" : "↓"}
-    </button>
-  );
-}
-
-function QuitarButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="min-h-11 px-2 text-sm text-accent hover:underline"
-    >
-      Quitar
-    </button>
   );
 }

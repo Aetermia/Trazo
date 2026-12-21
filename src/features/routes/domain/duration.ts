@@ -1,10 +1,9 @@
 import {
   DRIVE_SUGGESTION_THRESHOLD_M,
-  DRIVE_SPEED_M_PER_MIN,
   WALK_DETOUR_FACTOR,
   WALK_SPEED_M_PER_MIN,
 } from "@/shared/config";
-import { distanceMeters } from "@/shared/lib/geo";
+import { calculateTotalMinutes as totalOf, distanceMeters, legMinutesBetween as legOf } from "@/shared/lib/geo";
 import type { LatLng, LegMode, RouteMode } from "@/shared/types";
 
 export interface StopWithCoords {
@@ -28,10 +27,7 @@ export function walkMinutesBetween(from: LatLng, to: LatLng): number {
 
 /** Time in minutes for one leg, in its own mode (SPEC v2 section 2.5). */
 export function legMinutesBetween(from: LatLng, to: LatLng, mode: LegMode): number {
-  if (mode === "drive") {
-    return distanceMeters(from, to) / DRIVE_SPEED_M_PER_MIN;
-  }
-  return walkMinutesBetween(from, to);
+  return legOf(from, to, mode);
 }
 
 /** Legs longer than the threshold suggest driving (SPEC v2 section 2.3). */
@@ -41,22 +37,10 @@ export function suggestsDrive(from: LatLng, to: LatLng): boolean {
 
 /**
  * Total duration in raw minutes: stay minutes plus each leg in its own mode.
- * Not rounded; callers round for display.
+ * Not rounded; callers round for display. Shared with the home (shared/lib/geo).
  */
 export function calculateTotalMinutes(stops: StopWithCoords[]): number {
-  let total = 0;
-  for (const [index, stop] of stops.entries()) {
-    total += stop.stayMinutes;
-    const next = stops[index + 1];
-    if (next) {
-      total += legMinutesBetween(
-        { lat: stop.lat, lng: stop.lng },
-        { lat: next.lat, lng: next.lng },
-        next.legMode,
-      );
-    }
-  }
-  return total;
+  return totalOf(stops);
 }
 
 /** Route mode from its legs: walk/drive when uniform, mixed otherwise. */
@@ -66,4 +50,10 @@ export function routeModeOf(legModes: LegMode[]): RouteMode {
     return legModes[0] === "drive" ? "drive" : "walk";
   }
   return legModes.length === 0 ? "walk" : "mixed";
+}
+
+/** Travel minutes only (legs, no stay time): what routes.walk_minutes_total stores. */
+export function travelMinutes(stops: StopWithCoords[]): number {
+  const stay = stops.reduce((sum, stop) => sum + stop.stayMinutes, 0);
+  return calculateTotalMinutes(stops) - stay;
 }

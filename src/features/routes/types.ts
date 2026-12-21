@@ -1,9 +1,12 @@
-import type { RouteMode } from "@/shared/types";
+import type { LegMode, RouteMode, RouteStatus } from "@/shared/types";
 
 export interface TraceStop {
   position: number;
   lat: number;
   lng: number;
+  stayMinutes: number;
+  /** How the leg INTO this stop is done; ignored for the first stop. */
+  legMode: LegMode;
 }
 
 export interface RouteCardData {
@@ -22,6 +25,7 @@ export interface RouteCardData {
 }
 
 export type RouteDetail = Omit<RouteCardData, "stops"> & {
+  status: RouteStatus;
   description: string | null;
   publishedAt: string | null;
   stops: RouteStopDetail[];
@@ -32,6 +36,7 @@ export interface RouteStopDetail {
   placeId: string;
   position: number;
   stayMinutes: number;
+  legMode: LegMode;
   note: string | null;
   placeName: string;
   placeLat: number;
@@ -44,6 +49,7 @@ export interface RouteStopDetail {
 
 export interface RouteStatsRow {
   route_id: string;
+  city_id: string;
   slug: string;
   title: string;
   description: string | null;
@@ -67,6 +73,7 @@ export interface StopRow {
   place_id: string;
   position: number;
   stay_minutes: number;
+  leg_mode: LegMode;
   note: string | null;
   places: {
     name: string;

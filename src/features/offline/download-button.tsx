@@ -45,7 +45,7 @@ function DownloadPress({ saved, busy, onDownload }: PressProps) {
 }
 
 function DownloadLabel({ saved, busy }: { saved: boolean; busy: boolean }) {
-  if (saved) return <span>Guardado para offline ✓</span>;
+  if (saved) return <span>Guardado para offline</span>;
   if (busy) return <span>Descargando…</span>;
   return <span>Descargar para offline</span>;
 }

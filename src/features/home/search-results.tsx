@@ -31,7 +31,7 @@ export function SearchResults({
   );
 }
 
-const rowClass = "block w-full rounded-sm border border-line bg-paper-raised p-3 text-left hover:border-accent";
+const rowClass = "block w-full rounded-sm bg-paper-raised p-4 text-left shadow-soft hover:text-accent";
 
 function CityRow({ city }: { city: CityHit }) {
   return (
@@ -49,7 +49,7 @@ function PlaceRow({ place, onSelect }: { place: PlaceHit; onSelect: (place: Plac
     <li>
       <button type="button" onClick={() => onSelect(place)} className={rowClass}>
         <p className="text-sm font-medium">{place.label}</p>
-        <p className="text-xs text-ink-soft">Ciudad · sugerida</p>
+        <p className="text-xs text-ink-soft">Ciudad · todavía sin recorridos</p>
       </button>
     </li>
   );
@@ -58,7 +58,7 @@ function PlaceRow({ place, onSelect }: { place: PlaceHit; onSelect: (place: Plac
 function RouteRow({ route }: { route: RouteHit }) {
   return (
     <li>
-      <Link href={`/tandil/${route.slug}`} className={rowClass}>
+      <Link href={`/${route.citySlug}/${route.slug}`} className={rowClass}>
         <p className="text-sm font-medium">{route.title}</p>
         <p className="text-xs text-ink-soft">Recorrido</p>
       </Link>
