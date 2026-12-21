@@ -3,21 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   "public": {
     Tables: {
-      "_localdb_migrations": {
-      Row: {
-        "name": string,"applied_at": string
-      }
-      ComputedFields: never
-      Insert: {
-        "name": string,"applied_at"?: string
-      }
-      Update: {
-        "name"?: string,"applied_at"?: string
-      }
-      Relationships: [
-      
-      ]
-    },"profiles": {
+      "profiles": {
       Row: {
         "id": string,"display_name": string,"created_at": string,"role": Database["public"]['Enums']["user_role"]
       }
@@ -36,6 +22,34 @@ isOneToOne: false
       referencedRelation: "auth.users"
       referencedColumns: ["id"]
     }
+      ]
+    },"cities": {
+      Row: {
+        "id": string,"slug": string,"name": string,"center_lat": number,"center_lng": number
+      }
+      ComputedFields: never
+      Insert: {
+        "id"?: string,"slug": string,"name": string,"center_lat": number,"center_lng": number
+      }
+      Update: {
+        "id"?: string,"slug"?: string,"name"?: string,"center_lat"?: number,"center_lng"?: number
+      }
+      Relationships: [
+      
+      ]
+    },"_localdb_migrations": {
+      Row: {
+        "name": string,"applied_at": string
+      }
+      ComputedFields: never
+      Insert: {
+        "name": string,"applied_at"?: string
+      }
+      Update: {
+        "name"?: string,"applied_at"?: string
+      }
+      Relationships: [
+      
       ]
     },"places": {
       Row: {
@@ -56,20 +70,6 @@ isOneToOne: false
       referencedRelation: "cities"
       referencedColumns: ["id"]
     }
-      ]
-    },"cities": {
-      Row: {
-        "id": string,"slug": string,"name": string,"center_lat": number,"center_lng": number
-      }
-      ComputedFields: never
-      Insert: {
-        "id"?: string,"slug": string,"name": string,"center_lat": number,"center_lng": number
-      }
-      Update: {
-        "id"?: string,"slug"?: string,"name"?: string,"center_lat"?: number,"center_lng"?: number
-      }
-      Relationships: [
-      
       ]
     },"routes": {
       Row: {
@@ -149,26 +149,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
       ]
-    },"route_ratings": {
+    },"route_events": {
       Row: {
-        "route_id": string,"user_id": string,"route_version": number,"rating": number,"would_recommend": boolean | null,"created_at": string
+        "id": number,"route_id": string,"user_id": string | null,"event": Database["public"]['Enums']["route_event_kind"],"created_at": string
       }
       ComputedFields: never
       Insert: {
-        "route_id": string,"user_id": string,"route_version": number,"rating": number,"would_recommend"?: boolean | null,"created_at"?: string
+        "id"?: number,"route_id": string,"user_id"?: string | null,"event": Database["public"]['Enums']["route_event_kind"],"created_at"?: string
       }
       Update: {
-        "route_id"?: string,"user_id"?: string,"route_version"?: number,"rating"?: number,"would_recommend"?: boolean | null,"created_at"?: string
+        "id"?: number,"route_id"?: string,"user_id"?: string | null,"event"?: Database["public"]['Enums']["route_event_kind"],"created_at"?: string
       }
       Relationships: [
       {
-      foreignKeyName: "route_ratings_route_id_fkey"
+      foreignKeyName: "route_events_route_id_fkey"
       columns: ["route_id"]
 isOneToOne: false
       referencedRelation: "routes"
       referencedColumns: ["id"]
     },{
-      foreignKeyName: "route_ratings_user_id_fkey"
+      foreignKeyName: "route_events_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -201,26 +201,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
       ]
-    },"route_events": {
+    },"route_ratings": {
       Row: {
-        "id": number,"route_id": string,"user_id": string | null,"event": Database["public"]['Enums']["route_event_kind"],"created_at": string
+        "route_id": string,"user_id": string,"route_version": number,"rating": number,"would_recommend": boolean | null,"created_at": string
       }
       ComputedFields: never
       Insert: {
-        "id"?: number,"route_id": string,"user_id"?: string | null,"event": Database["public"]['Enums']["route_event_kind"],"created_at"?: string
+        "route_id": string,"user_id": string,"route_version": number,"rating": number,"would_recommend"?: boolean | null,"created_at"?: string
       }
       Update: {
-        "id"?: number,"route_id"?: string,"user_id"?: string | null,"event"?: Database["public"]['Enums']["route_event_kind"],"created_at"?: string
+        "route_id"?: string,"user_id"?: string,"route_version"?: number,"rating"?: number,"would_recommend"?: boolean | null,"created_at"?: string
       }
       Relationships: [
       {
-      foreignKeyName: "route_events_route_id_fkey"
+      foreignKeyName: "route_ratings_route_id_fkey"
       columns: ["route_id"]
 isOneToOne: false
       referencedRelation: "routes"
       referencedColumns: ["id"]
     },{
-      foreignKeyName: "route_events_user_id_fkey"
+      foreignKeyName: "route_ratings_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -230,9 +230,9 @@ isOneToOne: false
     }
     }
     Views: {
-      "place_report_counts": {
+      "route_public_counts": {
         Row: {
-          "place_id": string,"reports_count": number | null
+          "route_id": string,"rating_count": number | null,"rating_avg": number | null,"completions_count": number | null,"started_count": number | null
         }
         Relationships: [
         
@@ -244,18 +244,19 @@ isOneToOne: false
         Relationships: [
         
         ]
+      },"place_report_counts": {
+        Row: {
+          "place_id": string,"reports_count": number | null
+        }
+        Relationships: [
+        
+        ]
       }
     }
     Functions: {
       "handle_new_user": {
       Args: Record<never, never>
       Returns: undefined
-    },"set_user_role": {
-      Args: { target_user_id: string; new_role: Database["public"]['Enums']["user_role"] }
-      Returns: undefined
-    },"admin_profiles": {
-      Args: Record<never, never>
-      Returns: { id: string; role: Database["public"]['Enums']["user_role"]; email: string }[]
     },"is_admin": {
       Args: Record<never, never>
       Returns: undefined
@@ -264,6 +265,27 @@ isOneToOne: false
       Returns: undefined
     },"enforce_report_daily_limit": {
       Args: Record<never, never>
+      Returns: undefined
+    },"set_user_role": {
+      Args: { target_user_id: string; new_role: Database["public"]['Enums']["user_role"] }
+      Returns: undefined
+    },"has_completed_route": {
+      Args: { target_route_id: string }
+      Returns: undefined
+    },"can_rate_route": {
+      Args: { target_route_id: string }
+      Returns: undefined
+    },"admin_profiles": {
+      Args: Record<never, never>
+      Returns: { id: string; role: Database["public"]['Enums']["user_role"]; email: string }[]
+    },"log_route_event": {
+      Args: { target_route_id: string; kind: Database["public"]['Enums']["route_event_kind"] }
+      Returns: undefined
+    },"guard_route_changes": {
+      Args: Record<never, never>
+      Returns: undefined
+    },"replace_route_stops": {
+      Args: { target_route_id: string; new_stops: Json; travel_minutes: number }
       Returns: undefined
     }
     }

@@ -2,3 +2,9 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   "@embedded-postgres/windows-x64": true
+  # Postgres binaries for the local test db (D-021) on every dev/CI platform:
+  # an unapproved build script makes `pnpm install` fail on Linux (CI).
+  "@embedded-postgres/linux-x64": true
+  "@embedded-postgres/linux-arm64": true
+  "@embedded-postgres/darwin-x64": true
+  "@embedded-postgres/darwin-arm64": true

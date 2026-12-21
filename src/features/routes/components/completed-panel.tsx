@@ -2,29 +2,27 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { logRouteEvent, saveRouteCompletion } from "@/features/ratings";
+import { saveRouteCompletion } from "@/features/ratings";
 import { idb } from "@/features/offline";
 import { Button } from "@/shared/ui";
 import { formatDuration } from "./format";
 import { RatingPicker, RecommendToggle } from "./rating-controls";
+import { CompletionCard } from "./completion-card";
 import { clearProgress } from "../hooks/device-progress";
 import type { RouteDetail } from "../types";
 
+type SaveState = "idle" | "saving" | "saved" | "queued" | "expired" | "own_route" | "error";
+
 /**
  * Completion screen (SPEC v2 rule 7): first the account (Google or 6-digit
- * code), then the single route rating. Without connection the save is queued
- * in IndexedDB and flushed when the network returns.
+ * code), then save the walk with an optional single rating. Without
+ * connection the save is queued in IndexedDB and flushed when it returns.
  */
-export function CompletedPanel({
-  route,
-  isLoggedIn,
-}: {
-  route: RouteDetail;
-  isLoggedIn: boolean;
-}) {
+export function CompletedPanel({ route, isLoggedIn }: { route: RouteDetail; isLoggedIn: boolean }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[1000] rounded-sm border-t border-line bg-paper-raised p-6 pb-8 text-center shadow-[0_-4px_24px_rgba(28,27,24,0.18)]">
-      <p className="font-display text-xl font-semibold">¡Recorrido completado!</p>
+    <div className="fixed inset-x-0 bottom-0 z-[1000] max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-paper-raised p-6 pb-8 text-center shadow-[0_-8px_32px_rgba(31,29,26,0.16)]">
+      <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-paper-sunken" aria-hidden="true" />
+      <p className="font-display mt-1 text-2xl font-semibold">¡Recorrido completado!</p>
       <p className="tnum mt-1 text-sm text-ink-soft">
         {route.stopsCount} paradas · ≈ {formatDuration(route.totalMinutes)} en total
       </p>
@@ -36,15 +34,14 @@ export function CompletedPanel({
 function LoginFirst({ route }: { route: RouteDetail }) {
   return (
     <div className="mt-4">
-      <p className="text-sm text-ink-soft">
-        Guardá tu completado y valorá el recorrido: necesitás una cuenta.
-      </p>
+      <p className="text-sm text-ink-soft">Ingresá para guardar tu completado y contarnos qué te pareció.</p>
       <Link
-        href="/ingresar"
-        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-sm border border-accent bg-accent px-4 font-medium text-accent-ink"
+        href={`/ingresar?next=${encodeURIComponent(`/recorrer/${route.slug}`)}`}
+        className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 font-medium text-accent-ink shadow-soft"
       >
         Ingresar para guardar
       </Link>
+      <p className="mt-2 text-xs text-ink-faint">Tu avance queda en el celular mientras tanto.</p>
       <CompletionCard route={route} rating={null} />
     </div>
   );
@@ -53,122 +50,65 @@ function LoginFirst({ route }: { route: RouteDetail }) {
 function RatingForm({ route }: { route: RouteDetail }) {
   const [rating, setRating] = useState<number | null>(null);
   const [wouldRecommend, setWouldRecommend] = useState(true);
-  const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [state, setState] = useState<SaveState>("idle");
 
   async function save() {
-    if (rating === null) return;
     setState("saving");
-    const saved = await persistCompletion(route, { rating, wouldRecommend });
-    setState(saved);
+    setState(await persistCompletion(route, { rating: rating ?? undefined, wouldRecommend }));
   }
 
-  if (state === "saved") return <CompletionCard route={route} rating={rating} />;
+  if (state === "saved" || state === "queued") {
+    return <CompletionCard route={route} rating={rating} note={state === "queued" ? QUEUED_NOTE : undefined} />;
+  }
 
   return (
-    <div className="mt-4 text-left">
+    <div className="mt-5 text-left">
       <RatingPicker rating={rating} onPick={setRating} />
       <RecommendToggle checked={wouldRecommend} onChange={setWouldRecommend} />
-      {state === "error" ? (
-        <p className="mt-2 text-sm text-red-800" role="alert">
-          No pudimos guardar tu valoración. Probá de nuevo.
-        </p>
-      ) : null}
-      <Button className="mt-3 w-full" onClick={save} disabled={rating === null || state === "saving"}>
-        {state === "saving" ? "Guardando…" : "Guardar valoración"}
+      <SaveFeedback state={state} slug={route.slug} />
+      <Button className="mt-4 w-full" onClick={save} disabled={state === "saving"}>
+        {state === "saving" ? "Guardando…" : "Guardar mi recorrido"}
       </Button>
     </div>
   );
 }
 
-type SaveState = "idle" | "saving" | "saved" | "error";
+const QUEUED_NOTE = "Sin conexión: lo guardamos en tu celular y se sube solo cuando vuelva la señal.";
 
-/** Saves the completion; offline or unauthorized falls back to the IDB queue. */
+function SaveFeedback({ state, slug }: { state: SaveState; slug: string }) {
+  if (state === "expired") {
+    return (
+      <p className="mt-3 text-sm text-red-800" role="alert">
+        Tu sesión venció.{" "}
+        <Link href={`/ingresar?next=${encodeURIComponent(`/recorrer/${slug}`)}`} className="underline">
+          Ingresá de nuevo
+        </Link>{" "}
+        y guardalo.
+      </p>
+    );
+  }
+  if (state === "own_route") return <p className="mt-3 text-sm text-ink-soft">Es tu propio recorrido: no hace falta valorarlo.</p>;
+  if (state === "error") return <p className="mt-3 text-sm text-red-800" role="alert">No pudimos guardarlo. Probá de nuevo.</p>;
+  return null;
+}
+
+/** Saves the completion; only a network failure falls back to the IDB queue. */
 async function persistCompletion(
   route: RouteDetail,
-  input: { rating: number; wouldRecommend: boolean },
+  input: { rating?: number; wouldRecommend: boolean },
 ): Promise<SaveState> {
-  const completion = {
-    routeId: route.routeId,
-    routeVersion: route.version,
-    stopIds: route.stops.map((stop) => stop.stopId),
-    ...input,
-  };
-  let outcome: Awaited<ReturnType<typeof saveRouteCompletion>> | null = null;
+  const completion = { routeId: route.routeId, routeVersion: route.version, stopIds: route.stops.map((stop) => stop.stopId), ...input };
   try {
-    outcome = await saveRouteCompletion(completion);
-  } catch {
-    // network failure: queue below
-  }
-  if (outcome?.ok) {
-    clearProgress(route.slug);
-    return "saved";
-  }
-  if (!outcome || outcome.error === "unauthorized") {
-    await queueForSync(route.slug, completion);
-    clearProgress(route.slug);
-    return "saved";
-  }
-  return "error";
-}
-
-async function queueForSync(
-  slug: string,
-  input: { routeId: string; routeVersion: number; stopIds: string[]; rating: number; wouldRecommend: boolean },
-): Promise<void> {
-  await idb.queueCompletion({ key: `route:${slug}`, ...input });
-}
-
-/** Completion card (S9): summary of what was walked + share. */
-function CompletionCard({
-  route,
-  rating,
-}: {
-  route: RouteDetail;
-  rating: number | null;
-}) {
-  return (
-    <div className="mt-4 rounded-sm border border-line bg-paper p-4 text-left">
-      <p className="font-display text-lg font-semibold">{route.title}</p>
-      <p className="tnum mt-1 text-sm text-ink-soft">
-        {route.stopsCount} paradas · ≈ {formatDuration(route.totalMinutes)}
-        {rating ? ` · tu puntaje: ${rating}/5` : ""}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <ShareButton route={route} />
-        <Link
-          href={`/tandil/${route.slug}`}
-          className="inline-flex min-h-11 items-center justify-center rounded-sm border border-line bg-transparent px-4 font-medium text-ink"
-        >
-          Volver a la ficha
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-function ShareButton({ route }: { route: RouteDetail }) {
-  const [shared, setShared] = useState(false);
-
-  async function share() {
-    const url = `${location.origin}/tandil/${route.slug}`;
-    const story = `${location.origin}/tandil/${route.slug}/story`;
-    void logRouteEvent({ routeId: route.routeId, event: "shared" });
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: route.title, text: `Recorrí ${route.title} con Trazo`, url });
-        setShared(true);
-        return;
-      } catch {
-        // user cancelled the share sheet
-      }
+    const outcome = await saveRouteCompletion(completion);
+    if (outcome.ok) {
+      clearProgress(route.slug);
+      return "saved";
     }
-    await navigator.clipboard?.writeText(story);
-    setShared(true);
+    if (outcome.error === "unauthorized") return "expired";
+    return outcome.error === "own_route" ? "own_route" : "error";
+  } catch {
+    await idb.queueCompletion({ key: `route:${route.slug}`, ...completion, rating: input.rating, wouldRecommend: input.wouldRecommend });
+    clearProgress(route.slug);
+    return "queued";
   }
-
-  return (
-    <Button variant="secondary" onClick={share}>
-      {shared ? "Imagen para story copiada ✓" : "Compartir"}
-    </Button>
-  );
 }

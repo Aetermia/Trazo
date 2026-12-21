@@ -1,172 +1,123 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { authGuard } from "@/shared/lib";
 import { createSsrClient } from "@/shared/lib/supabase-server";
+import { checkPublishability } from "./domain";
+import { routeInputSchema, type RouteInput } from "./route-input";
+import { travelMinutesOf } from "./save-helpers";
 
-type UpsertFail = "unexpected" | "slug_taken";
 type SupabaseServer = Awaited<ReturnType<typeof createSsrClient>>;
+type ExistingRoute = { id: string; author_id: string; status: string; version: number; city_id: string };
+type SaveError = "unauthorized" | "forbidden" | "invalid" | "slug_taken" | "unexpected" | "published_invalid";
 
-const routeInputSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug"),
-  title: z.string().trim().min(1).max(80),
-  description: z.string().trim().max(1500).optional(),
-  // Author-confirmed route mode (SPEC v2 S6: suggestion, author decides).
-  mode: z.enum(["walk", "drive", "mixed"]).optional(),
-  stops: z.array(
-    z.object({
-      // guid, not uuid: seeded places use zero-prefixed ids that strict
-      // uuid (RFC version nibble) would reject.
-      placeId: z.string().guid(),
-      position: z.number().int().positive(),
-      stayMinutes: z.number().int().min(5).max(480),
-      note: z.string().max(1000).optional(),
-      // How the leg INTO this stop is done (S4); walk for the first stop.
-      legMode: z.enum(["walk", "drive"]).optional(),
-    }),
-  ),
-});
+export type SaveRouteResult = { ok: true; slug: string } | { ok: false; error: SaveError };
 
-export type RouteInput = z.infer<typeof routeInputSchema>;
+interface SaveContext {
+  supabase: SupabaseServer;
+  userId: string;
+  input: RouteInput;
+  existing: ExistingRoute | null;
+}
 
-export type SaveRouteResult =
-  | { ok: true; slug: string }
-  | { ok: false; error: "unauthorized" | "forbidden" | "invalid" | "slug_taken" | "unexpected" };
-
-/** Creates or updates a draft route; publication validates SPEC section 2.8. */
+/** Creates or updates a route; a published one must stay publishable. */
 export async function saveDraftRoute(input: RouteInput): Promise<SaveRouteResult> {
-  const session = await authGuard();
-  if (!session.ok) return { ok: false, error: "unauthorized" };
-  if (session.role === "user") return { ok: false, error: "forbidden" };
+  const ctx = await prepareSave(input);
+  if (typeof ctx === "string") return { ok: false, error: ctx };
 
-  const parsed = routeInputSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "invalid" };
+  const routeId = await upsertRoute(ctx);
+  if (routeId === "slug_taken" || routeId === "unexpected") return { ok: false, error: routeId };
 
-  const supabase = await createSsrClient();
-  const routeId = await resolveRouteId(supabase, session.userId, parsed.data);
-  if (typeof routeId !== "string") {
-    return { ok: false, error: routeId === "slug_taken" ? "slug_taken" : "unexpected" };
-  }
-
-  const stopsOk = await replaceStops(supabase, routeId, parsed.data.stops);
+  const stopsOk = await replaceStops(ctx.supabase, routeId, ctx.input.stops);
   if (!stopsOk) return { ok: false, error: "unexpected" };
 
   revalidatePath("/cuenta");
-  return { ok: true, slug: parsed.data.slug };
+  return { ok: true, slug: ctx.input.slug };
 }
 
+/** Session, role, payload and ownership checks before any write. */
+async function prepareSave(input: RouteInput): Promise<SaveContext | SaveError> {
+  const session = await authGuard();
+  if (!session.ok) return "unauthorized";
+  if (session.role === "user") return "forbidden";
+  const parsed = routeInputSchema.safeParse(input);
+  if (!parsed.success) return "invalid";
 
-async function resolveRouteId(
-  supabase: SupabaseServer,
-  userId: string,
-  input: RouteInput,
-): Promise<string | UpsertFail> {
-  const cityId = await firstCityId(supabase);
-  if (!cityId) return "unexpected";
+  const supabase = await createSsrClient();
+  const existing = await findExisting(supabase, parsed.data.slug);
+  if (existing === "unexpected") return "unexpected";
+  return checkExisting({ supabase, userId: session.userId, input: parsed.data, existing });
+}
 
-  const existing = await supabase
+function checkExisting(ctx: SaveContext): SaveContext | SaveError {
+  if (!ctx.existing) return ctx;
+  if (ctx.existing.author_id !== ctx.userId) return "slug_taken";
+  const publishable = checkPublishability({ title: ctx.input.title, stops: ctx.input.stops }).ok;
+  if (ctx.existing.status === "published" && !publishable) return "published_invalid";
+  return ctx;
+}
+
+async function findExisting(supabase: SupabaseServer, slug: string): Promise<ExistingRoute | null | "unexpected"> {
+  const { data, error } = await supabase
     .from("routes")
-    .select("id, author_id, status, version")
-    .eq("slug", input.slug)
+    .select("id, author_id, status, version, city_id")
+    .eq("slug", slug)
+    .limit(1)
     .maybeSingle();
-
-  if (existing.error) return "unexpected";
-  if (existing.data && existing.data.author_id !== userId) return "slug_taken";
-  return await upsertRouteValues(supabase, { cityId, userId, input, existing: existing.data });
+  if (error) return "unexpected";
+  return data;
 }
 
-async function upsertRouteValues(
-  supabase: SupabaseServer,
-  ctx: {
-    cityId: string;
-    userId: string;
-    input: RouteInput;
-    existing: { id: string; status: string; version: number } | null;
-  },
-): Promise<string | UpsertFail> {
-  const { cityId, userId, input, existing } = ctx;
-  const values: Parameters<typeof upsertRoute>[2] = {
+function routeValues(ctx: SaveContext, cityId: string) {
+  const { input, existing, userId } = ctx;
+  return {
     city_id: cityId,
     author_id: userId,
     slug: input.slug,
     title: input.title,
     description: input.description ?? null,
     mode: input.mode ?? "walk",
-    ...nextVersion(existing),
+    // Editing a published route creates a new version (SPEC v2 S5).
+    ...(existing?.status === "published" ? { version: existing.version + 1 } : {}),
   };
-  const id = await upsertRoute(supabase, existing?.id, values);
-  return id ?? "unexpected";
 }
 
-/** Editing a published route creates a new version (SPEC v2 S5). */
-function nextVersion(existing: { status: string; version: number } | null) {
-  if (existing?.status !== "published") return {};
-  return { version: existing.version + 1 };
-}
-
-
-
-async function firstCityId(supabase: SupabaseServer): Promise<string | null> {
-  const { data } = await supabase.from("cities").select("id").limit(1);
-  return data?.[0]?.id ?? null;
-}
-
-async function upsertRoute(
-  supabase: SupabaseServer,
-  existingId: string | undefined,
-  values: {
-    city_id: string;
-    author_id: string;
-    slug: string;
-    title: string;
-    description: string | null;
-    mode: "walk" | "drive" | "mixed";
-    version?: number;
-  },
-) {
-  if (existingId) {
-    const { error } = await supabase.from("routes").update(values).eq("id", existingId);
-    if (error) return null;
-    return existingId;
+async function upsertRoute(ctx: SaveContext): Promise<string | "slug_taken" | "unexpected"> {
+  const { supabase, existing } = ctx;
+  const cityId = existing?.city_id ?? (await cityIdFor(supabase, ctx.input.citySlug));
+  if (!cityId) return "unexpected";
+  const values = routeValues(ctx, cityId);
+  if (existing) {
+    const { error } = await supabase.from("routes").update(values).eq("id", existing.id);
+    return error ? "unexpected" : existing.id;
   }
-  const { data, error } = await supabase
-    .from("routes")
-    .insert({ ...values, status: "draft" })
-    .select("id")
-    .single();
-  if (error) return null;
+  const { data, error } = await supabase.from("routes").insert({ ...values, status: "draft" }).select("id").single();
+  // Another author's draft with this slug is invisible to us (RLS): the unique
+  // index is what tells us the slug is taken.
+  if (error) return error.code === "23505" ? "slug_taken" : "unexpected";
   return data.id;
 }
 
-async function replaceStops(
-  supabase: SupabaseServer,
-  routeId: string,
-  stops: RouteInput["stops"],
-): Promise<boolean> {
-  const { error: deleteError } = await supabase
-    .from("route_stops")
-    .delete()
-    .eq("route_id", routeId);
-  if (deleteError) return false;
-
-  if (stops.length === 0) return true;
-  const { error } = await supabase
-    .from("route_stops")
-    .insert(
-      stops.map((stop) => ({
-        route_id: routeId,
-        place_id: stop.placeId,
-        position: stop.position,
-        stay_minutes: stop.stayMinutes,
-        note: stop.note ?? null,
-        leg_mode: stop.legMode ?? "walk",
-      })),
-    );
-  return !error;
+async function cityIdFor(supabase: SupabaseServer, citySlug: string | undefined): Promise<string | null> {
+  let query = supabase.from("cities").select("id").order("name").limit(1);
+  if (citySlug) query = query.eq("slug", citySlug);
+  const { data } = await query;
+  return data?.[0]?.id ?? null;
 }
 
-
+/** One transaction (RPC): keeps the stops that stay and their completions. */
+async function replaceStops(supabase: SupabaseServer, routeId: string, stops: RouteInput["stops"]): Promise<boolean> {
+  const travel = await travelMinutesOf(supabase, stops);
+  const { error } = await supabase.rpc("replace_route_stops", {
+    target_route_id: routeId,
+    new_stops: stops.map((stop) => ({
+      place_id: stop.placeId,
+      position: stop.position,
+      stay_minutes: stop.stayMinutes,
+      note: stop.note ?? "",
+      leg_mode: stop.legMode ?? "walk",
+    })),
+    travel_minutes: travel,
+  });
+  return !error;
+}

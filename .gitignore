@@ -46,3 +46,4 @@ supabase/.branches
 supabase/.temp
 .local-db/
 .next-server.log
+!.env.example

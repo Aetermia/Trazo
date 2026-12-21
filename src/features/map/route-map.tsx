@@ -47,7 +47,7 @@ export function RouteMap({ stops, height = 380, fill = false, zoom = 14, current
   return (
     <div
       ref={containerRef}
-      className="route-map rounded-sm border border-line"
+      className={fill ? "route-map" : "route-map overflow-hidden rounded-sm border border-line shadow-soft"}
       style={fill ? { position: "absolute", inset: 0 } : { height }}
       role="img"
       aria-label="Mapa del recorrido con marcadores numerados; debajo tenés la lista de paradas."

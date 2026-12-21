@@ -1,43 +1,34 @@
 import { Tag } from "@/shared/ui";
-import { typeLabel, formatDuration, formatRating } from "./format";
+import { typeLabel, formatDuration, formatRating, isBelowRankingMin, modeLabel } from "./format";
 import { RouteTrace } from "./route-trace";
-import type { RouteCardData, RouteStopDetail } from "../types";
-
-const MIN_RATINGS_FOR_RANKING = 5;
-
-interface RouteCardProps {
-  route: RouteCardData;
-  stops?: Pick<RouteStopDetail, "placeLat" | "placeLng" | "position">[];
-}
+import type { RouteCardData } from "../types";
 
 /**
  * List card: the RouteTrace is the visual identity, no photos (SPEC section 7).
  */
-export function RouteCard({ route, stops }: RouteCardProps) {
-  const belowMin = route.ratingCount < MIN_RATINGS_FOR_RANKING;
-
+export function RouteCard({ route }: { route: RouteCardData }) {
   return (
     <a
       href={`/${route.citySlug}/${route.slug}`}
-      className="block rounded-sm border border-line bg-paper-raised p-4 transition-colors hover:border-line-strong"
+      className="group block overflow-hidden rounded-sm border border-line bg-paper-raised shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
     >
-      <CardHead route={route} belowMin={belowMin} />
-      <RouteTrace stops={stops ?? []} className="mt-2 h-32 w-full" />
-      <p className="tnum mt-2 text-sm text-ink-soft">
-        {route.stopsCount} paradas · ≈ {formatDuration(route.totalMinutes)} ·{" "}
-        {formatRating(route.ratingAvg, route.ratingCount)}
-      </p>
+      <div className="bg-accent-soft/40 px-3 pt-2">
+        <RouteTrace stops={route.stops} className="h-28 w-full" />
+      </div>
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-display text-xl leading-snug font-semibold group-hover:text-accent">{route.title}</h3>
+          <Tag tone={isBelowRankingMin(route.ratingCount) ? "neutral" : "accent"}>
+            {formatRating(route.ratingAvg, route.ratingCount)}
+          </Tag>
+        </div>
+        <p className="tnum mt-1.5 text-sm text-ink-soft">
+          {route.stopsCount} paradas · ≈ {formatDuration(route.totalMinutes)} {modeLabel(route.mode)}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <Tag>{typeLabel(route.primaryType)}</Tag>
+        </div>
+      </div>
     </a>
-  );
-}
-
-function CardHead({ route, belowMin }: { route: RouteCardData; belowMin: boolean }) {
-  return (
-    <div className="flex items-start justify-between gap-3">
-      <h3 className="font-display text-lg leading-snug font-semibold">{route.title}</h3>
-      <Tag tone={belowMin ? "neutral" : "accent"}>
-        {belowMin ? "Nuevo" : typeLabel(route.primaryType)}
-      </Tag>
-    </div>
   );
 }

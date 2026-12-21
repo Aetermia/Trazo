@@ -38,16 +38,21 @@ export function buildMap(
   return { map, markers };
 }
 
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const MAPTILER_ATTRIBUTION = '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> ' + OSM_ATTRIBUTION;
+
+/** Visible attribution on every map: OSM license and MapTiler terms (PDF risks table). */
 function addTiles(L: LeafletModule, map: LeafletMap) {
-  L.tileLayer(tileTemplate(), {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
+  const template = tileTemplate();
+  L.tileLayer(template, {
+    attribution: template.includes("maptiler") ? MAPTILER_ATTRIBUTION : OSM_ATTRIBUTION,
     maxZoom: 19,
   }).addTo(map);
 }
 
 function tileTemplate(): string {
   const key = process.env.NEXT_PUBLIC_MAPTILER_KEY ?? "";
-  if (key && !key.startsWith("LOCAL_PLACEHOLDER")) {
+  if (key && !key.startsWith("LOCAL_PLACEHOLDER") && key !== "placeholder") {
     return `https://api.maptiler.com/maps/basic-v2/{z}/{x}/{y}.png?key=${key}`;
   }
   // shortcut: no real MapTiler key locally, OSM tiles; switch on key setup

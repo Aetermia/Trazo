@@ -1,4 +1,5 @@
 /* Markers and tiles of RouteMap: numbered chips in ink+paper (SPEC section 7) */
+.route-map.leaflet-container,
 .route-map .leaflet-container {
   background: var(--paper-sunken);
   font-family: var(--font-sans);

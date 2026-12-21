@@ -24,12 +24,15 @@ export async function AccountOverview() {
   const role = await currentRole(supabase, user?.id);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-8">
-      <h1 className="font-display text-2xl font-semibold">Tu cuenta</h1>
+    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 py-10">
+      <h1 className="font-display text-3xl font-semibold">Tu cuenta</h1>
       <p className="text-sm text-ink-soft">
         Sesión activa con {user?.email ?? "usuario desconocido"} · rol {roleLabels[role]}.
       </p>
       {role === "admin" ? <AdminLink /> : null}
+      <Link href="/" className="rounded-sm bg-paper-raised p-4 text-sm shadow-soft hover:text-accent">
+        Explorar recorridos →
+      </Link>
       <RouteSection routes={routes} canPublish={role !== "user"} />
       <form action={signOut}>
         <Button type="submit" variant="secondary">
@@ -48,7 +51,7 @@ async function currentRole(supabase: Awaited<ReturnType<typeof createSsrClient>>
 
 function AdminLink() {
   return (
-    <Link href="/admin" className="rounded-sm border border-line bg-paper-raised p-3 text-sm hover:border-accent">
+    <Link href="/admin" className="rounded-sm bg-paper-raised p-4 text-sm shadow-soft hover:text-accent">
       Panel de administración →
     </Link>
   );
@@ -59,13 +62,15 @@ function RouteSection({ routes, canPublish }: { routes: MyRoute[]; canPublish: b
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-lg font-semibold">Tus recorridos</h2>
-        <Link href="/crear" className="text-sm text-accent underline underline-offset-2">
-          Crear nuevo
-        </Link>
+        {canPublish ? (
+          <Link href="/crear" className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink">
+            + Crear nuevo
+          </Link>
+        ) : null}
       </div>
       {routes.length === 0 ? (
         <p className="rounded-sm border border-line bg-paper-raised p-4 text-sm text-ink-soft">
-          Todavía no creaste recorridos.
+          {canPublish ? "Todavía no creaste recorridos." : "Por ahora los recorridos los arma el equipo junto a creadores invitados."}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">

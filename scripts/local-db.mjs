@@ -23,17 +23,27 @@ const PORT = 54322;
 const DB_URL = `postgresql://postgres@127.0.0.1:${PORT}/postgres`;
 
 const require = createRequire(import.meta.url);
-const PKG_DIR = path.dirname(require.resolve("@embedded-postgres/windows-x64"));
+// Postgres binaries for this machine (Windows, Linux or macOS; x64 or arm64).
+const PLATFORM_PACKAGE = {
+  win32: "windows",
+  linux: "linux",
+  darwin: "darwin",
+}[process.platform];
+// The platform package is an optional dependency of embedded-postgres: resolve
+// it from there (only the Windows one is also a direct devDependency).
+const requireFromEmbedded = createRequire(require.resolve("embedded-postgres"));
+const PKG_DIR = path.dirname(requireFromEmbedded.resolve(`@embedded-postgres/${PLATFORM_PACKAGE}-${process.arch}`));
 const BIN = path.join(PKG_DIR, "..", "native", "bin");
+const EXE = process.platform === "win32" ? ".exe" : "";
 
 function run(bin, args) {
-  return execFileSync(path.join(BIN, bin), args, { stdio: "pipe" }).toString();
+  return execFileSync(path.join(BIN, bin + EXE), args, { stdio: "pipe" }).toString();
 }
 
 // pg_ctl start launches postgres as its own child: stdio must be ignored so no
 // pipe handle is inherited, or the caller blocks until the server exits.
 function runDetached(bin, args) {
-  const result = spawnSync(path.join(BIN, bin), args, { stdio: "ignore", shell: false });
+  const result = spawnSync(path.join(BIN, bin + EXE), args, { stdio: "ignore", shell: false });
   if (result.error) throw result.error;
 }
 
@@ -152,11 +162,11 @@ async function up() {
   const initialized = existsSync(path.join(DATA_DIR, "PG_VERSION"));
   if (!initialized) {
     mkdirSync(DATA_DIR, { recursive: true });
-    run("initdb.exe", ["-D", DATA_DIR, "-U", "postgres", "-A", "trust", "--encoding=UTF8"]);
+    run("initdb", ["-D", DATA_DIR, "-U", "postgres", "-A", "trust", "--encoding=UTF8"]);
     console.log("cluster initialised");
   }
   if (!(await isReady())) {
-    runDetached("pg_ctl.exe", ["-D", DATA_DIR, `-o`, `-p ${PORT} -h 127.0.0.1`, "-l", LOG_FILE, "start", "-w", "-t", "60"]);
+    runDetached("pg_ctl", ["-D", DATA_DIR, `-o`, `-p ${PORT} -h 127.0.0.1`, "-l", LOG_FILE, "start", "-w", "-t", "60"]);
     await waitForReady();
     console.log("postgres started on port", PORT);
   } else {
@@ -175,7 +185,7 @@ async function up() {
 }
 
 function down() {
-  run("pg_ctl.exe", ["-D", DATA_DIR, "stop", "-m", "fast"]);
+  run("pg_ctl", ["-D", DATA_DIR, "stop", "-m", "fast"]);
   console.log("postgres stopped");
 }
 

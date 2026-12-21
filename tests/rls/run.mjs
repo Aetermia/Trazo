@@ -208,6 +208,23 @@ async function main() {
       check("author cannot rate own route", selfThrew, "insert unexpectedly succeeded");
 
       await admin.query("delete from route_ratings where route_id = $1 and user_id = $2", [PUBLISHED, USER_D]);
+      await admin.query("delete from stop_completions where user_id = $1", [USER_D]);
+      let uncompletedThrew = false;
+      try {
+        await rowsOf(
+          userD,
+          `insert into route_ratings (route_id, user_id, route_version, rating) values ($1, $2, 1, 1)`,
+          [PUBLISHED, USER_D],
+        );
+      } catch {
+        uncompletedThrew = true;
+      }
+      check("cannot rate a route without completing it", uncompletedThrew, "insert unexpectedly succeeded");
+      await rowsOf(
+        userD,
+        "insert into stop_completions (user_id, stop_id) select $1, id from route_stops where route_id = $2",
+        [USER_D, PUBLISHED],
+      );
       await rowsOf(
         userD,
         `insert into route_ratings (route_id, user_id, route_version, rating) values ($1, $2, 1, 4)`,
@@ -231,9 +248,71 @@ async function main() {
       const anonRows = await rowsOf(anon, "select route_id from route_events limit 1");
       check("anon cannot read route events", anonRows.length === 0, `got ${anonRows.length}`);
 
-      await rowsOf(anon, "insert into route_events (route_id, event) values ($1, 'started')", [PUBLISHED]);
+      let directThrew = false;
+      try {
+        await rowsOf(anon, "insert into route_events (route_id, event) values ($1, 'started')", [PUBLISHED]);
+      } catch {
+        directThrew = true;
+      }
+      check("nobody inserts route events directly", directThrew, "direct insert unexpectedly succeeded");
+
+      await rowsOf(anon, "select public.log_route_event($1, 'started')", [PUBLISHED]);
       const data = await rowsOf(userB, "select route_id from route_events where route_id = $1", [PUBLISHED]);
       check("admin reads route events", data.length > 0, `got ${data.length}`);
+
+      await admin.query("delete from route_events where user_id = $1", [USER_D]);
+      for (let i = 0; i < 3; i++) {
+        await rowsOf(userD, "select public.log_route_event($1, 'started')", [PUBLISHED]);
+      }
+      const own = await rowsOf(admin, "select id from route_events where user_id = $1", [USER_D]);
+      check("events deduplicated per user and day", own.length === 1, `got ${own.length}`);
+      await admin.query("delete from route_events where user_id = $1", [USER_D]);
+    }
+
+    // 15a. Public counters: visitors see rating counts (aggregates only)
+    {
+      const rows = await rowsOf(anon, "select rating_count from route_stats where route_id = $1", [PUBLISHED]);
+      check("anon sees rating counts", Number(rows[0]?.rating_count) > 0, `got ${rows[0]?.rating_count}`);
+      const raw = await rowsOf(anon, "select user_id from route_ratings");
+      check("anon cannot read individual ratings", raw.length === 0, `got ${raw.length}`);
+    }
+
+    // 15c. Profiles: no self-promotion through delete + re-insert
+    {
+      let escalated = false;
+      try {
+        await userD.query("begin");
+        await userD.query("delete from profiles where id = $1", [USER_D]);
+        await userD.query("insert into profiles (id, display_name, role) values ($1, 'x x', 'admin')", [USER_D]);
+        const rows = await rowsOf(userD, "select public.is_admin() as admin");
+        escalated = rows[0]?.admin === true;
+      } catch {
+        escalated = false;
+      } finally {
+        await userD.query("rollback");
+      }
+      check("user cannot make themselves admin", !escalated, "escalation succeeded");
+    }
+
+    // 15d. Routes: authors cannot self-feature nor bring back a hidden route
+    {
+      let featureThrew = false;
+      try {
+        await rowsOf(userA, "update routes set is_featured = true where id = $1", [DRAFT]);
+      } catch {
+        featureThrew = true;
+      }
+      check("author cannot feature own route", featureThrew, "update unexpectedly succeeded");
+
+      await admin.query("update routes set status = 'hidden' where id = $1", [PUBLISHED]);
+      let unhideThrew = false;
+      try {
+        await rowsOf(userA, "update routes set status = 'published' where id = $1", [PUBLISHED]);
+      } catch {
+        unhideThrew = true;
+      }
+      await admin.query("update routes set status = 'published' where id = $1", [PUBLISHED]);
+      check("author cannot unhide a hidden route", unhideThrew, "update unexpectedly succeeded");
     }
 
     // 15b. admin_profiles view: only admins see the email list

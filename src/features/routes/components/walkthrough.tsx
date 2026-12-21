@@ -85,8 +85,8 @@ function mapStops(route: RouteDetail) {
 
 function Header({ route }: { route: RouteDetail }) {
   return (
-    <div className="absolute left-3 top-3 z-[1000] rounded-sm border border-line bg-paper-raised px-3 py-2 shadow-[0_2px_8px_rgba(28,27,24,0.2)]">
-      <Link href={`/tandil/${route.slug}`} className="font-display text-sm font-semibold">
+    <div className="absolute left-3 top-3 z-[1000] max-w-[75%] rounded-sm bg-paper-raised/95 px-4 py-2.5 shadow-lift backdrop-blur">
+      <Link href={`/${route.citySlug}/${route.slug}`} className="font-display text-sm font-semibold">
         ← {route.title}
       </Link>
       <p className="tnum text-xs text-ink-soft">
@@ -99,7 +99,8 @@ function Header({ route }: { route: RouteDetail }) {
 function BottomPanel({ children }: { children: React.ReactNode }) {
   // The single allowed elevation of the design system (SPEC section 7).
   return (
-    <div className="relative rounded-t-sm border-t border-line bg-paper-raised p-4 pb-6 shadow-[0_-4px_24px_rgba(28,27,24,0.18)]">
+    <div className="relative z-[1000] -mt-5 rounded-t-3xl bg-paper-raised p-5 pb-7 shadow-[0_-8px_32px_rgba(31,29,26,0.14)]">
+      <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-paper-sunken" aria-hidden="true" />
       {children}
     </div>
   );

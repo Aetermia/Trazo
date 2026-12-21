@@ -6,22 +6,24 @@ type SupabaseServer = Awaited<ReturnType<typeof createSsrClient>>;
 export interface OwnedRoute {
   id: string;
   title: string | null;
+  status: string;
 }
 
-/** Loads the user's route by slug; refuses on ambiguous results. */
+/** The signed-in author's own route by slug (others' public routes don't count). */
 export async function loadOwnRoute(
   supabase: SupabaseServer,
-  _userId: string,
+  userId: string,
   slug: string,
 ): Promise<OwnedRoute | null> {
   const { data } = await supabase
     .from("routes")
-    .select("id, title")
+    .select("id, title, status")
     .eq("slug", slug)
+    .eq("author_id", userId)
     .limit(2);
-  const row = (data ?? [])[0];
-  if (!row || (data ?? []).length > 1) return null;
-  return row as OwnedRoute;
+  const rows = data ?? [];
+  if (rows.length !== 1) return null;
+  return rows[0] as OwnedRoute;
 }
 
 /** Publication gate: SPEC section 2.8 rules against the stored stops. */

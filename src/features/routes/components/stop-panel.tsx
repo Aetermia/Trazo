@@ -45,10 +45,10 @@ function StopHeading({
     <div>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="tnum flex h-7 w-7 items-center justify-center rounded-full border border-accent bg-paper text-sm font-semibold">
+          <span className="tnum flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-ink">
             {stop.position}
           </span>
-          <p className="font-medium">{stop.placeName}</p>
+          <p className="font-display text-lg leading-tight font-semibold">{stop.placeName}</p>
         </div>
         {distanceMeters !== null ? (
           <Tag><span className="tnum">{formatDistance(distanceMeters)}</span></Tag>
@@ -76,7 +76,7 @@ function StopActions({
     <div className="mt-3">
       <MarkButtons stopId={stopId} marked={marked} walk={walk} />
       <p className="mt-1 text-xs text-ink-faint">
-        Se guarda en tu celular: sin cuenta, con o sin conexión.
+        Se guarda en tu celular: sin cuenta y sin conexión.
       </p>
     </div>
   );
@@ -94,7 +94,7 @@ function MarkButtons({
   if (marked) {
     return (
       <div className="flex items-center justify-between gap-2">
-        <p className="tnum text-sm text-accent">✓ Parada marcada como visitada</p>
+        <p className="tnum rounded-full bg-leaf-soft px-3 py-1.5 text-sm font-medium text-leaf">Visitada</p>
         <LikeButton liked={walk.liked.has(stopId)} onToggle={() => walk.toggleLike(stopId)} />
       </div>
     );
@@ -102,7 +102,7 @@ function MarkButtons({
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button onClick={() => walk.mark(stopId)} variant="secondary">
+      <Button onClick={() => walk.mark(stopId)} className="flex-1">
         Marcar como visitada
       </Button>
       <LikeButton liked={walk.liked.has(stopId)} onToggle={() => walk.toggleLike(stopId)} />
@@ -112,8 +112,8 @@ function MarkButtons({
 
 function LikeButton({ liked, onToggle }: { liked: boolean; onToggle: () => void }) {
   return (
-    <Button variant="ghost" aria-pressed={liked} onClick={onToggle}>
-      {liked ? "Te gustó ✓" : "Me gustó"}
+    <Button variant="secondary" aria-pressed={liked} onClick={onToggle} className={liked ? "border-accent bg-accent-soft text-accent" : ""}>
+      {liked ? "Te gustó" : "Me gustó"}
     </Button>
   );
 }

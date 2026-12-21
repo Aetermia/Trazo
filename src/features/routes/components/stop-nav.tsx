@@ -21,7 +21,7 @@ export function StopNav({ route, walk }: StopNavProps) {
         type="button"
         onClick={() => walk.goTo(index - 1)}
         disabled={isFirst}
-        className="min-h-11 px-3 text-sm text-ink-soft disabled:opacity-40"
+        className="min-h-11 rounded-full px-4 text-sm text-ink-soft hover:bg-paper-sunken disabled:opacity-40"
       >
         ← Anterior
       </button>
@@ -32,7 +32,7 @@ export function StopNav({ route, walk }: StopNavProps) {
         type="button"
         onClick={() => walk.goTo(index + 1)}
         disabled={isLast}
-        className="min-h-11 px-3 text-sm text-ink-soft disabled:opacity-40"
+        className="min-h-11 rounded-full px-4 text-sm text-ink-soft hover:bg-paper-sunken disabled:opacity-40"
       >
         Siguiente →
       </button>
